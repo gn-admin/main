@@ -357,6 +357,10 @@ var NebakFormsTransport = (function () {
     payload.recaptcha_action = action;
 
     return recaptchaToken(action).then(function (token) {
+      var siteKey = String(rec.siteKey || '').trim();
+      if (siteKey && !token) {
+        throw new Error('reCAPTCHA no verificado: no se envía el formulario');
+      }
       if (token) {
         payload.recaptcha_token = token;
         // EmailJS valida reCAPTCHA v2 leyendo este parámetro en la plantilla.
