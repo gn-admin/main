@@ -1,0 +1,76 @@
+# MEMORY.md - Grupo Nebak
+
+Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior de `docs/` y `PENDIENTES.md`.
+
+## Proyecto y despliegue
+
+- Sitio estatico de Grupo Nebak desplegado en GitHub Pages desde `gn-admin/main`.
+- URL: https://gn-admin.github.io/main/
+- Rama canonica: `main`.
+- Build: `.github/workflows/pages.yml` (tests, exportacion de datos, prerender, check-links, deploy).
+- No hay service worker propio; el cliente usa `cache: 'no-store'`.
+
+## Arquitectura de datos
+
+- El cliente lee primero JSON estatico (`data/publicaciones.json`) y usa Google Apps Script solo como fallback.
+- `scripts/exportar-datos.js` descarga el canal publico y escribe `data/publicaciones.json`, `data/retiradas.json`, `data/redirects.json`, `data/taxonomias.json` y `data/config-publica.json`.
+- El deploy ejecuta la exportacion con `--soft` antes del prerender.
+- Fichas prerenderizadas en build por `scripts/prerender.js` + `scripts/prerender-paginas.js`.
+- `data/blog-posts.json` sigue siendo fuente rica de historias; `data/animal-posts.json` y `data/blog-list.json` se eliminaron por no estar referenciados.
+
+## SEO
+
+- Se inyectaron metadatos (canonical, Open Graph, Twitter Card, JSON-LD) en las paginas principales.
+- El prerender ahora incluye paginas institucionales y legales en `PAGINAS_FIJAS`.
+- Pruebas SEO en `tests/seo-paginas.test.js` (locales).
+- Sitemap y robots se generan en cada deploy.
+
+## Formularios
+
+- Modo activo: `enabled: true` en `js/forms-config.js`.
+- EmailJS: service `service_k6jkxaq`, plantilla unica `tpl_contacto_general`.
+- reCAPTCHA v2 invisible (site key publica documentada en `local/CONFIDENTIAL.md`).
+- 7 tipos canonicos: contacto-general, adopcion-animal, consulta-animal, acogida, voluntariado, socio, donaciones.
+- Honeypot y limite de 5 envios por sesion/30 minutos en cliente.
+- La secret de reCAPTCHA no se guarda en el repo; solo en EmailJS.
+
+## Busqueda y chat
+
+- `js/busqueda-publicaciones.js` busca por campos y sinonimos con coherencia de especie.
+- El chat ofrece chips de filtro y formularios inline.
+- Limites conocidos: busqueda por palabras, sin tolerancia a errores tipograficos ni semantica.
+
+## Estado operativo pendiente
+
+- Subir `WebPublicaciones.gs` + `Code.gs` a GAS y configurar propiedades del script.
+- Verificar disparo E2E: publicar en el gestor y ejecutar `pages.yml` en menos de 5 min.
+- Confirmar que `main` es la unica canonica indexable.
+- Activar apadrinamiento (decision D2).
+- Revisar anualmente la rotacion de claves de reCAPTCHA.
+
+## Decisiones clave
+
+- R1: `main` usa `?endpoint=publicaciones&status=en_acogida` como puente; `animales-publicos` mantiene `type=animal`.
+- El cliente prefiere datos estaticos y usa GAS solo como fallback.
+- Cron de deploy reducido a cada 6 horas en plan (ver documentacion previa); deploy inmediato al publicar.
+- No reescribir historial de Git para credenciales expuestas; se rota la credencial.
+
+## Seguridad
+
+- No guardar tokens, contrasenas ni IDs sensibles en el repositorio.
+- `.env` y equivalentes deben permanecer ignorados.
+- Las pruebas y datos confidenciales quedan fuera de Git.
+- Publicar o retirar una ficha de prueba puede disparar deploy.
+
+## Archivos obsoletos eliminados
+
+- `docs/*` (consolidado aqui).
+- `README.md` y `PENDIENTES.md` (consolidados).
+- `data/animal-posts.json` y `data/blog-list.json` (no referenciados).
+- `tests/` ya no se versiona (solo local).
+
+## Referencias rapidas
+
+- Auditoria chat/formularios: consolidada en este archivo (ver secciones).
+- Endpoint y SEO: ver plan historico en memoria; el contrato unificado de publicaciones sigue siendo el objetivo.
+- Plantillas EmailJS: una plantilla unica con variables documentadas en `formularios-recaptcha-emailjs` (historico).

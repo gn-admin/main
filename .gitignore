@@ -5,3 +5,15 @@ robots.txt
 
 # Espacio de trabajo de herramientas locales
 .freebuff/
+
+# Tests y fixtures: solo locales, no se suben a GitHub
+tests/
+
+# Documentacion confidencial y notas locales
+local/
+.private/
+docs-local/
+
+# Datos obsoletos ya consolidados (si se conservan localmente)
+data/animal-posts.json
+data/blog-list.json

@@ -25,13 +25,20 @@ const RAIZ = path.resolve(__dirname, '..');
 const SITE_POR_DEFECTO = 'https://gn-admin.github.io/main';
 const PAGINAS_FIJAS = [
   '',
+  'adopciones/',
   'gatos-en-adopcion/',
   'perros-en-adopcion/',
+  'otros-en-adopcion/',
+  'protocolo/',
+  'acoge/',
+  'hazte-socio/',
+  'donaciones/',
+  'colabora/',
   'historias/',
   'sobre-nebak/',
-  'adopciones/',
-  'protocolo/',
-  'contacto/'
+  'contacto/',
+  'politicas-de-cookies/',
+  'copia-de-politica-de-cookies/'
 ];
 const MAX_PAGINAS = 50;
 const ESTADOS_OCULTOS = ['borrador', 'oculto'];
