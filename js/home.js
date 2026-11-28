@@ -162,7 +162,7 @@
           var url = fichaUrl(p);
           var img = imgOf(p);
           var alt = altOf(p);
-          var meta = (p.category || '') + (p.dateFormatted || p.date ? ' · ' + esc(p.dateFormatted || String(p.date).slice(0, 10)) : '');
+          var meta = esc(p.category || '') + (p.dateFormatted || p.date ? ' · ' + esc(p.dateFormatted || String(p.date).slice(0, 10)) : '');
           return '<article class="card reveal event-row is-visible"><img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/logo.jpg\'"><div class="card-body"><p class="meta">' + meta + '</p><h3><a href="' + escAttr(url) + '">' + esc(p.title) + '</a></h3></div></article>';
         }).join('');
       }

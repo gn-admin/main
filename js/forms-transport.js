@@ -19,7 +19,8 @@
 var NebakFormsTransport = (function () {
   'use strict';
 
-  var EMAILJS_SRC = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+  var EMAILJS_SRC = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js';
+  var EMAILJS_INTEGRITY = 'sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS';
   var RECAPTCHA_SRC = 'https://www.google.com/recaptcha/api.js?render=explicit&hl=es';
 
   var HONEYPOT_FIELD = 'website';
@@ -263,12 +264,13 @@ var NebakFormsTransport = (function () {
     return params;
   }
 
-  function loadScript(src) {
+  function loadScript(src, integrity) {
     if (loading[src]) return loading[src];
     loading[src] = new Promise(function (resolve, reject) {
       if (typeof document === 'undefined') { reject(new Error('Sin DOM para cargar ' + src)); return; }
       var script = document.createElement('script');
       script.src = src;
+      if (integrity) { script.integrity = integrity; script.crossOrigin = 'anonymous'; }
       script.async = true;
       script.defer = true;
       script.onload = function () { resolve(); };
@@ -360,7 +362,7 @@ var NebakFormsTransport = (function () {
         // EmailJS valida reCAPTCHA v2 leyendo este parámetro en la plantilla.
         if (rec.version !== 'v3') payload['g-recaptcha-response'] = token;
       }
-      return loadScript(EMAILJS_SRC);
+      return loadScript(EMAILJS_SRC, EMAILJS_INTEGRITY);
     }).then(function () {
       if (!window.emailjs || typeof window.emailjs.send !== 'function') {
         throw new Error('EmailJS no disponible');
@@ -380,7 +382,7 @@ var NebakFormsTransport = (function () {
     if (!config().enabled) return;
     var siteKey = String((config().recaptcha || {}).siteKey || '').trim();
     if (siteKey) loadScript(RECAPTCHA_SRC).catch(function () {});
-    loadScript(EMAILJS_SRC).catch(function () {});
+    loadScript(EMAILJS_SRC, EMAILJS_INTEGRITY).catch(function () {});
   }
 
   var api = {

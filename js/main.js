@@ -301,10 +301,10 @@
             if (flags.urgente) badges.push('Urgente');
             if (flags.cachorro) badges.push('Cachorro');
             if (flags.especial) badges.push('Necesidades especiales');
-            var badgeHtml = badges.length ? '<p class="meta">' + badges.join(' · ') + '</p>' : '<p class="meta">' + (p.category||'Adopción') + '</p>';
+            var badgeHtml = badges.length ? '<p class="meta">' + badges.join(' · ') + '</p>' : '<p class="meta">' + esc(p.category || 'Adopción') + '</p>';
             return '<article class="card listing-card reveal is-visible">' +
-              (img ? '<a href="'+href+'"><img src="'+img+'" alt="'+(p.title||'Animal en adopción')+'" loading="lazy" onerror="window.__nebakImgFallback(this)"></a>' : '') +
-              '<div class="card-body">' + badgeHtml + '<h3>'+(p.title||'')+'</h3><p>'+(p.excerpt||'')+'</p>' +
+              (img ? '<a href="'+href+'"><img src="'+img+'" alt="'+escAttr(p.title||'Animal en adopción')+'" loading="lazy" onerror="window.__nebakImgFallback(this)"></a>' : '') +
+              '<div class="card-body">' + badgeHtml + '<h3>'+esc(p.title||'')+'</h3><p>'+esc(p.excerpt||'')+'</p>' +
               '<a class="card-link" href="'+href+'">Ver ficha →</a></div></article>';
           }).join('');
         }
