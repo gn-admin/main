@@ -47,7 +47,9 @@ var PublicacionesAPI = (function () {
     otros: {
       scope: 'category',
       categories: ['Otros en adopción', 'Otros'],
-      query: { endpoint: 'animales-publicos', status: 'en_adopcion' }
+      // Sin categoría pública propia: se pide el listado de adopciones y el
+      // filtro por especie se aplica en cliente (ver `esOtroPost`).
+      query: { endpoint: 'animales-publicos', status: 'en_adopcion', pageSize: 50 }
     },
     acogidas: {
       scope: 'category',
@@ -177,6 +179,26 @@ var PublicacionesAPI = (function () {
     return post;
   }
 
+  // `foster.active` es un flag derivado del canal (acogida temporal activa).
+  // Puede venir en la raíz o dentro del bloque `animal`; se aceptan las dos
+  // formas para que la ficha y los listados no dependan del formato.
+  function isFosterActive(post) {
+    if (!post || typeof post !== 'object') return false;
+    if (post.foster && post.foster.active) return true;
+    return !!(post.animal && post.animal.foster && post.animal.foster.active);
+  }
+
+  // «Otros» no tiene categoría pública propia: se sirve del listado de
+  // animales en adopción y se queda con las especies que no tienen página
+  // propia (perro y gato). También descarta los adoptados que llegan en el
+  // JSON estático.
+  function esOtroPost(post) {
+    if (!post || !post.slug) return false;
+    if (post.status !== 'en_adopcion') return false;
+    var species = String((post.animal && post.animal.species) || '').toLowerCase().trim();
+    return !!species && species !== 'perro' && species !== 'gato';
+  }
+
   function normalizeDataset(data) {
     var site = (data && data.site) ? data.site : {};
     var posts = (data && Array.isArray(data.posts)) ? data.posts.map(normalizePost).filter(Boolean) : [];
@@ -234,8 +256,14 @@ var PublicacionesAPI = (function () {
         if (!bySection[owner]) bySection[owner] = [];
         bySection[owner].push(post);
       });
+      if (!bySection['acogidas']) bySection['acogidas'] = [];
+      posts.forEach(function (post) {
+        if (!isFosterActive(post)) return;
+        var exists = bySection['acogidas'].some(function (p) { return p.slug === post.slug; });
+        if (!exists) bySection['acogidas'].push(post);
+      });
       realSections().forEach(function (section) {
-        var list = bySection[section] || [];
+        var list = section === 'otros' ? posts.filter(esOtroPost) : (bySection[section] || []);
         realPosts[section] = list;
         realServed[section] = true;
         list.forEach(function (post) { if (post.slug) realBySlug[post.slug] = section; });
@@ -381,7 +409,8 @@ var PublicacionesAPI = (function () {
     var def = SECTIONS[section];
     if (!def || !def.query) return null;
     var query = shallow(def.query);
-    query.pageSize = Math.min(50, Math.max(1, options().pageSize || 24));
+    var pageSize = def.query.pageSize || options().pageSize || 24;
+    query.pageSize = Math.min(50, Math.max(1, pageSize));
     return query;
   }
 
@@ -395,7 +424,9 @@ var PublicacionesAPI = (function () {
       return Promise.resolve([]);
     }
     realPending[section] = requestChannel(query).then(function (res) {
-      realPosts[section] = readEnvelope(res);
+      var rows = readEnvelope(res);
+      if (section === 'otros') rows = rows.filter(esOtroPost);
+      realPosts[section] = rows;
       realPosts[section].forEach(function (post) {
         if (post && post.slug) realBySlug[post.slug] = section;
       });
@@ -473,9 +504,25 @@ var PublicacionesAPI = (function () {
     var def = SECTIONS[section];
     if (!def) return getAllPosts();
     if (modeFor(section) === 'real') {
-      if (realServed[section]) return (realPosts[section] || []).filter(function (p) {
-        return !(p && (p.status === 'gone' || p.redirect));
-      }).slice();
+      if (realServed[section]) {
+        var list = (realPosts[section] || []).filter(function (p) {
+          return !(p && (p.status === 'gone' || p.redirect));
+        });
+        if (section === 'acogidas') {
+          var seen = {};
+          list.forEach(function (p) { if (p && p.slug) seen[p.slug] = true; });
+          Object.keys(realPosts).forEach(function (key) {
+            (realPosts[key] || []).forEach(function (p) {
+              if (!p || p.status === 'gone' || p.redirect) return;
+              if (!isFosterActive(p)) return;
+              if (p.slug && seen[p.slug]) return;
+              seen[p.slug] = true;
+              list.push(p);
+            });
+          });
+        }
+        return list.slice();
+      }
       // Canal caído con fallback: la sección se queda con su fake, igual que
       // el feed, en vez de devolver una lista vacía.
       if (!options().fallbackOnError) return [];

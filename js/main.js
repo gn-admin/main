@@ -298,10 +298,12 @@
             var badges = [];
             if (p.featured) badges.push('Destacado');
             if (p.sponsor && p.sponsor.available) badges.push('Apadrinable');
+            if ((p.foster && p.foster.active) || (p.animal && p.animal.foster && p.animal.foster.active)) badges.push('En acogida');
             if (flags.urgente) badges.push('Urgente');
             if (flags.cachorro) badges.push('Cachorro');
             if (flags.especial) badges.push('Necesidades especiales');
-            var badgeHtml = badges.length ? '<p class="meta">' + badges.join(' · ') + '</p>' : '<p class="meta">' + esc(p.category || 'Adopción') + '</p>';
+            var metaFallback = (seccion === 'otros' && p.animal && p.animal.species) ? p.animal.species : (p.category || 'Adopción');
+            var badgeHtml = badges.length ? '<p class="meta">' + badges.join(' · ') + '</p>' : '<p class="meta">' + esc(metaFallback) + '</p>';
             return '<article class="card listing-card reveal is-visible">' +
               (img ? '<a href="'+href+'"><img src="'+img+'" alt="'+escAttr(p.title||'Animal en adopción')+'" loading="lazy" onerror="window.__nebakImgFallback(this)"></a>' : '') +
               '<div class="card-body">' + badgeHtml + '<h3>'+esc(p.title||'')+'</h3><p>'+esc(p.excerpt||'')+'</p>' +

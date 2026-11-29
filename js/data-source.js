@@ -20,9 +20,9 @@
     staticMode: true,
 
     // 'fake' = data/blog-posts.json | 'real' = canal público.
-    // Activado en las secciones que ya consume el canal (historias, gatos,
-    // perros, home y detalle); acogidas/adoptados/casos siguen en fake
-    // porque sus páginas aún son HTML fijo.
+    // Activado en todas las secciones con página propia. «apadrinamiento»
+    // sigue en fake porque el sitio aún no tiene una sección que lo consuma
+    // (el canal ya expone sponsor.available para la insignia «Apadrinable»).
     defaultMode: 'fake',
 
     // Web App /exec del canal público (solo lectura, sin token).
@@ -33,14 +33,14 @@
     sections: {
       historias:      { mode: 'real' },
       gatos:          { mode: 'real' },
-            perros:          { mode: 'real' },
-      otros:           { mode: 'fake' },
+      perros:          { mode: 'real' },
+      otros:           { mode: 'real' },
       acogidas:       { mode: 'real' },
       adoptados:      { mode: 'real' },
       casosExternos:  { mode: 'real' },
       grupos:         { mode: 'real' },
       eventos:        { mode: 'real' },
-      apadrinamiento: { mode: 'fake' }, // el canal aún no expone este dato
+      apadrinamiento: { mode: 'fake' }, // el sitio aún no tiene sección propia
       home:           { mode: 'real' },
       detalle:        { mode: 'real' }
     },
