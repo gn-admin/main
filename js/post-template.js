@@ -283,6 +283,8 @@
     var pub = post.publication || null;
     var back = backTarget(post, fromParam);
     var metaLine = [post.category || '', post.dateFormatted || post.date || '', post.readTime || ''].filter(Boolean).join(' · ');
+    var fosterActive = (post.foster && post.foster.active) || (post.animal && post.animal.foster && post.animal.foster.active);
+    if (fosterActive) metaLine = (metaLine ? metaLine + ' · ' : '') + 'En acogida';
 
     var hero = ficha ? (
       '<header class="post-hero">' +
