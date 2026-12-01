@@ -37,7 +37,11 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 ## Busqueda y chat
 
 - `js/busqueda-publicaciones.js` busca por campos y sinonimos con coherencia de especie.
-- El chat ofrece chips de filtro y formularios inline.
+- El chat (Nebi) es conversacional: entiende saludo, agradecimiento, peticion de ayuda y respuestas cortas (`si`, `no`, `vale`) sobre la ultima sugerencia.
+- Busca con chips de filtro (todos, adopcion, gatos, perros, acogida, eventos, historias) y muestra tarjetas con portada, categoria y fecha.
+- Solo sugiere formulario cuando no hay resultados o cuando la consulta lo pide; no muestra botones de formulario al abrir.
+- Los formularios inline van por pasos (1/2, 2/2) con validacion por paso, Enter avanza, Atras/Cancelar y reinicio de la conversacion; `convState.gen` invalida respuestas pendientes.
+- Estilos en una sola capa `.chat-*` de `css/main.css` para escritorio, tablet (720-1023 px) y movil (hasta 320 px), con hoja inferior y safe-area.
 - Limites conocidos: busqueda por palabras, sin tolerancia a errores tipograficos ni semantica.
 
 ## Estado operativo pendiente

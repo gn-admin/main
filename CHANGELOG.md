@@ -2,6 +2,12 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-01
+
+- Chat Nebi reescrito: conversacion con respuestas cortas, busqueda con filtros, sugerencia de formulario solo sin resultados y formularios inline por pasos con validacion, Atras/Cancelar y reinicio.
+- Una sola capa de estilos `.chat-*` en `css/main.css`, responsive en escritorio, tablet y movil (320 px) y sin duplicados.
+- La ficha muestra `En acogida` cuando el animal tiene una acogida activa.
+
 ## 2026-11-28
 
 - Inyeccion de metadatos SEO en todas las paginas principales (canonical, Open Graph, Twitter Card, JSON-LD).
