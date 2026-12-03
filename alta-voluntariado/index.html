@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alta de voluntariado | Grupo Nebak</title>
+  <meta name="description" content="Completa los documentos de tu incorporación como voluntario o voluntaria de Grupo Nebak: descarga, firma y sube el documento de tu fase.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#1fbf5b">
+  <link rel="stylesheet" href="../css/main.css?v=15">
+  <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none';">
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header"><div class="container header-inner">
+  <a class="brand" href="../" aria-label="Grupo Nebak, inicio"><img src="../assets/images/logo.jpg" alt="Logo de Grupo Nebak" width="40" height="40"><span>Grupo Nebak</span></a>
+  <div class="header-actions"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Abrir menú"><span></span></button></div>
+  <nav class="site-nav" id="siteNav" aria-label="Navegación principal"><ul class="nav-list">
+    <li><a href="../">Inicio</a></li>
+    <li><a href="../sobre-nebak/">Sobre Nebak</a></li>
+    <li class="nav-dropdown"><button type="button" aria-expanded="false">Adopciones</button><ul class="dropdown-menu"><li><a href="../protocolo/">Protocolo</a></li><li><a href="../gatos-en-adopcion/">Gatos</a></li><li><a href="../perros-en-adopcion/">Perros</a></li><li><a href="../otros-en-adopcion/">Otros</a></li></ul></li>
+    <li class="nav-dropdown"><button type="button" aria-expanded="false">Ayudar</button><ul class="dropdown-menu"><li><a href="../acoge/">Acoger</a></li><li><a href="../hazte-socio/">Voluntariado</a></li><li><a href="../donaciones/">Donar</a></li></ul></li>
+    <li><a href="../historias/">Historias</a></li>
+    <li><a href="../contacto/">Contacto</a></li>
+  </ul></nav>
+</div></header>
+
+<main id="contenido">
+  <section class="page-hero"><div class="container">
+    <p class="eyebrow">Voluntariado</p>
+    <h1>Alta de voluntariado</h1>
+    <p class="lead">Completa los documentos de tu incorporación. Este enlace es personal y caduca: no lo compartas.</p>
+  </div></section>
+
+  <section class="section section--soft"><div class="container alta-layout">
+    <div id="altaCargando" class="alta-card" role="status">Comprobando el enlace…</div>
+
+    <div id="altaError" class="alta-card alta-card--error" role="alert" hidden>
+      <h2 id="altaErrorTitulo">No podemos abrir este enlace</h2>
+      <p id="altaErrorTexto"></p>
+      <p class="alta-note">Si crees que es un error, escribe a <a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a>.</p>
+    </div>
+
+    <div id="altaContenido" hidden>
+      <div class="alta-card">
+        <p class="alta-badge" id="altaFase">Documento</p>
+        <h2 id="altaTitulo">Documento de la fase</h2>
+        <p id="altaMensaje" class="alta-status" role="status" aria-live="polite"></p>
+        <div id="altaDocWrap" hidden>
+          <a id="altaDoc" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Descargar documento</a>
+          <p class="alta-note">Descárgalo, fírmalo y súbelo aquí.</p>
+        </div>
+        <p id="altaSinDoc" class="alta-note" hidden>Si no ves el documento, escríbenos y te lo enviamos.</p>
+      </div>
+
+      <form id="altaDniForm" class="alta-card" novalidate hidden>
+        <h2>Comprueba tu identidad</h2>
+        <p class="alta-note">Introduce el DNI/NIE que indicaste en la solicitud. Solo se usa para comprobar que este enlace es tuyo.</p>
+        <div class="alta-field">
+          <label for="altaDni">DNI/NIE</label>
+          <input id="altaDni" name="dni" type="text" autocomplete="off" spellcheck="false" maxlength="12" required>
+        </div>
+        <p id="altaDniError" class="alta-error" role="alert" hidden></p>
+        <div class="alta-actions"><button id="altaDniBtn" class="btn btn-primary" type="submit">Continuar</button></div>
+      </form>
+
+      <form id="altaSubida" class="alta-card" novalidate hidden>
+        <h2>Sube el documento firmado</h2>
+        <p class="alta-note">Hola, <strong id="altaNombre"></strong>. El archivo quedará guardado de forma privada y solo lo revisará el equipo.</p>
+        <div class="alta-field">
+          <label for="altaArchivo">Documento firmado (PDF o imagen, máx. 5 MB)</label>
+          <input id="altaArchivo" name="archivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+        </div>
+        <p id="altaArchivoError" class="alta-error" role="alert" hidden></p>
+        <div class="alta-actions"><button id="altaSubirBtn" class="btn btn-primary" type="submit">Enviar documento</button></div>
+      </form>
+
+      <div id="altaOk" class="alta-card alta-card--ok" role="status" aria-live="polite" hidden>
+        <h2 id="altaOkTitulo">Documento recibido</h2>
+        <p id="altaOkTexto"></p>
+      </div>
+    </div>
+  </div></section>
+</main>
+
+<footer class="site-footer"><div class="container footer-grid"><div><h3>Grupo Nebak</h3><p>Asociación de adopción de animales y control de colonias de gatos en Irún desde 2018.</p><div class="socials"><a href="https://www.instagram.com/nebakadopciones/"><img src="../assets/images/ig.png" alt="Instagram"></a><a href="https://www.facebook.com/Grupo-Nebak-Adopciones-103775221237263"><img src="../assets/images/fb.png" alt="Facebook"></a><a href="https://www.youtube.com/channel/UCpWZP5Q_lC5PaCnrRw4uQRw/channels"><img src="../assets/images/yt.png" alt="YouTube"></a><a href="https://twitter.com/NebakAdopciones"><img src="../assets/images/tw.png" alt="Twitter"></a><a href="http://t.me/gruponebak"><img src="../assets/images/tg.png" alt="Telegram"></a></div></div><div><h3>Contacto</h3><ul class="footer-links"><li><a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a></li><li>625 140 588 / 600 042 594 / 659 487 771</li><li>Calle Santiago 27 1º izq, 20304 Irún, Gipuzkoa</li></ul></div><div><h3>Enlaces</h3><ul class="footer-links"><li><a href="../historias/">Historias</a></li><li><a href="../politicas-de-cookies/">Política de Cookies</a></li><li><a href="../copia-de-politica-de-cookies/">Política de Privacidad</a></li></ul></div></div><div class="container footer-bottom"><span>© <span data-year></span> Grupo Nebak</span><span>Hecho con cariño por los animales</span></div></footer>
+
+<script src="../js/data-source.js?v=7"></script>
+<script src="../js/alta-voluntariado.js?v=1"></script>
+</body>
+</html>

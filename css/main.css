@@ -1223,3 +1223,31 @@ body.chat-open .chat-toggle { display: none; }
   .chat-body { scroll-behavior: auto; }
   .chat-btn:hover, .chat-toggle:hover { transform: none; }
 }
+
+/* Alta de voluntariado (curso y compromiso) */
+.alta-layout { display: grid; gap: 1rem; max-width: 760px; }
+.alta-card {
+  display: grid; gap: .9rem; background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: clamp(1.2rem, 3vw, 2rem); box-shadow: var(--shadow-sm);
+}
+.alta-card h2 { margin: 0; font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+.alta-badge {
+  width: fit-content; margin: 0; padding: .35rem .7rem; border-radius: 999px;
+  background: var(--brand-soft); color: var(--brand-deep); font-size: .8rem;
+  font-weight: 700; letter-spacing: .02em; text-transform: uppercase;
+}
+.alta-status { margin: 0; color: var(--ink-soft); }
+.alta-note { margin: 0; color: var(--muted); font-size: .92rem; }
+.alta-field { display: grid; gap: .35rem; }
+.alta-field input { max-width: 100%; }
+.alta-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.alta-actions .btn { min-width: 10rem; }
+.alta-error {
+  margin: 0; padding: .7rem .85rem; border-radius: 12px; background: #fdecec;
+  border: 1px solid #f3c2c2; color: #8a1c1c; font-size: .92rem;
+}
+.alta-card--error { border-left: 4px solid #c0392b; }
+.alta-card--ok { border-left: 4px solid var(--brand); background: var(--brand-softer); }
+.alta-card .btn-secondary { justify-self: start; }
+.alta-layout [hidden] { display: none !important; }
+@media (max-width: 520px) { .alta-actions .btn { width: 100%; } }

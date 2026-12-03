@@ -1106,7 +1106,7 @@
         return;
       }
       if (intent.type === 'form-voluntariado') {
-        botSay('El voluntariado nos ayuda en colonias, rescates, traslados y eventos. Te dejo el formulario por si quieres apuntarte:', { delay: 550, then: function () { formVol(intent.entity || ''); } });
+        botSay('El voluntariado nos ayuda en colonias, rescates, traslados y eventos. Te dejo la solicitud oficial:', { delay: 550, then: function () { formVol(intent.entity || ''); } });
         return;
       }
       if (intent.type === 'form-socio') {
@@ -1270,18 +1270,12 @@
         { form_type: 'acogida', concepto: 'Solicitud de acogida' });
     }
     function formVol() {
-      renderForm('Voluntariado', 'Puedes ayudar en colonias, rescates, traslados al veterinario o construcción de casetas, según tu disponibilidad.',
-        [
-          { title: 'Tus datos', fields: '<label>Nombre *<input type="text" name="nombre" required maxlength="100" autocomplete="name"></label>' +
-            '<label>Email *<input type="email" name="email" required maxlength="250" autocomplete="email"></label>' +
-            '<label>Teléfono<input type="tel" name="telefono" maxlength="50" autocomplete="tel"></label>' },
-          { title: 'Tipo y disponibilidad', fields: '<label>Tipo de voluntariado *<select name="tipo_voluntariado" required><option value="">Selecciona una opción</option><option>Colonias felinas / CES</option><option>Rescates y emergencias</option><option>Traslados al veterinario</option><option>Construcción/mantenimiento de casetas</option><option>Difusión y eventos</option><option>Casas de acogida (apoyo)</option><option>Otro</option></select></label>' +
-            '<label>Disponibilidad<input type="text" name="disponibilidad" maxlength="120" placeholder="Días, horarios, puntual o regular"></label>' +
-            '<label>Zona / localidad<input type="text" name="zona" maxlength="120" placeholder="Irún, Hondarribia, Donostia…"></label>' },
-          { title: 'Mensaje', fields: '<label>¿Cómo te gustaría ayudar? *<textarea name="mensaje" required maxlength="4000" placeholder="Cuéntanos tu disponibilidad, zona y cómo te gustaría colaborar…"></textarea></label>' }
-        ],
-        '¡Gracias por tu interés en ser voluntario/a! Te responderemos pronto.',
-        { form_type: 'voluntariado', concepto: 'Voluntariado' });
+      // La solicitud oficial es el Form 1: es la única entrada que el backend
+      // sincroniza con el gestor de voluntariado. El chat no duplica el alta.
+      var url = 'https://docs.google.com/forms/d/16COGCdUdT9y0BNer5t9HSKPHqounbgpGUJZ8CXQumP4/viewform';
+      setStatus('Solicitud de voluntariado');
+      botSay('El alta de voluntariado empieza con la solicitud oficial. Rellénala y te enviaremos por email el enlace del curso y, después, el del compromiso:<br>' +
+        '<a class="chat-link" href="' + url + '" target="_blank" rel="noopener noreferrer">Rellenar la solicitud oficial</a>');
     }
     function formContact(subject) {
       renderForm('Contacto', 'Escríbenos y te responderemos lo antes posible.',
