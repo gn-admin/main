@@ -8,9 +8,9 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#1fbf5b">
-  <link rel="stylesheet" href="../css/main.css?v=15">
+  <link rel="stylesheet" href="../css/main.css?v=16">
   <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data: https://www.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com https://www.google.com; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none';">
 </head>
 <body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -44,50 +44,84 @@
     </div>
 
     <div id="altaContenido" hidden>
-      <div class="alta-card">
-        <p class="alta-badge" id="altaFase">Documento</p>
-        <h2 id="altaTitulo">Documento de la fase</h2>
-        <p id="altaMensaje" class="alta-status" role="status" aria-live="polite"></p>
-        <div id="altaDocWrap" hidden>
-          <a id="altaDoc" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Descargar documento</a>
-          <p class="alta-note">Descárgalo, fírmalo y súbelo aquí.</p>
-        </div>
-        <p id="altaSinDoc" class="alta-note" hidden>Si no ves el documento, escríbenos y te lo enviamos.</p>
-      </div>
+      <ol class="alta-progress" id="altaProgreso" aria-label="Pasos del alta">
+        <li class="alta-progress-step is-active" data-paso="1"><span>1</span> Identificación</li>
+        <li class="alta-progress-step" data-paso="2"><span>2</span> Documento</li>
+      </ol>
 
-      <form id="altaDniForm" class="alta-card" novalidate hidden>
-        <h2>Comprueba tu identidad</h2>
+      <form id="altaDniForm" class="alta-card" novalidate>
+        <div class="alta-step-head">
+          <span class="alta-step-num" aria-hidden="true">1</span>
+          <div>
+            <p class="alta-badge">Identificación</p>
+            <h2>Comprueba tu identidad</h2>
+          </div>
+        </div>
         <p class="alta-note">Introduce el DNI/NIE que indicaste en la solicitud. Solo se usa para comprobar que este enlace es tuyo.</p>
         <div class="alta-field">
           <label for="altaDni">DNI/NIE</label>
-          <input id="altaDni" name="dni" type="text" autocomplete="off" spellcheck="false" maxlength="12" required>
+          <input id="altaDni" name="dni" type="text" autocomplete="off" spellcheck="false" maxlength="12" placeholder="12345678Z" required>
         </div>
         <p id="altaDniError" class="alta-error" role="alert" hidden></p>
-        <div class="alta-actions"><button id="altaDniBtn" class="btn btn-primary" type="submit">Continuar</button></div>
+        <div class="alta-actions"><button id="altaDniBtn" class="btn btn-primary" type="submit">Comprobar DNI</button></div>
+        <p class="alta-secure">Protegido con reCAPTCHA. Tu DNI no se comparte con terceros.</p>
       </form>
 
-      <form id="altaSubida" class="alta-card" novalidate hidden>
-        <h2>Sube el documento firmado</h2>
-        <p class="alta-note">Hola, <strong id="altaNombre"></strong>. El archivo quedará guardado de forma privada y solo lo revisará el equipo.</p>
-        <div class="alta-field">
-          <label for="altaArchivo">Documento firmado (PDF o imagen, máx. 5 MB)</label>
-          <input id="altaArchivo" name="archivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+      <div id="altaSubidaCard" class="alta-card" hidden>
+        <div class="alta-step-head">
+          <span class="alta-step-num" aria-hidden="true">2</span>
+          <div>
+            <p class="alta-badge" id="altaFase">Documento</p>
+            <h2 id="altaTitulo">Documento de la fase</h2>
+          </div>
         </div>
-        <p id="altaArchivoError" class="alta-error" role="alert" hidden></p>
-        <div class="alta-actions"><button id="altaSubirBtn" class="btn btn-primary" type="submit">Enviar documento</button></div>
-      </form>
+        <p id="altaMensaje" class="alta-status" role="status" aria-live="polite"></p>
+        <p id="altaSaludo" class="alta-note" hidden>Hola, <strong id="altaNombre">voluntario/a</strong>. El archivo quedará guardado de forma privada y solo lo revisará el equipo.</p>
+
+        <div id="altaDocWrap" class="alta-doc" hidden>
+          <div class="alta-doc-info">
+            <span class="alta-doc-icon" aria-hidden="true">⇩</span>
+            <div>
+              <strong id="altaDocTitulo">Documento de la fase</strong>
+              <p class="alta-note">Descárgalo, fírmalo y súbelo aquí.</p>
+            </div>
+          </div>
+          <a id="altaDoc" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Descargar documento</a>
+        </div>
+        <p id="altaSinDoc" class="alta-note" hidden>Si no ves el documento, escríbenos y te lo enviamos.</p>
+
+        <form id="altaSubida" novalidate>
+          <div class="alta-field">
+            <label for="altaArchivo">Documento firmado (PDF o imagen, máx. 5 MB)</label>
+            <label class="alta-drop" for="altaArchivo">
+              <span class="alta-drop-icon" aria-hidden="true">＋</span>
+              <span class="alta-drop-text"><strong>Selecciona el documento firmado</strong><small>PDF, JPG, PNG o WebP · máximo 5 MB</small></span>
+              <input id="altaArchivo" name="archivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+            </label>
+            <p id="altaArchivoNombre" class="alta-file-name" hidden></p>
+          </div>
+          <p id="altaArchivoError" class="alta-error" role="alert" hidden></p>
+          <div id="altaSubirAccion" class="alta-actions" hidden>
+            <button id="altaSubirBtn" class="btn btn-primary" type="submit">Subir documento firmado</button>
+          </div>
+          <p class="alta-secure">Protegido con reCAPTCHA.</p>
+        </form>
+      </div>
 
       <div id="altaOk" class="alta-card alta-card--ok" role="status" aria-live="polite" hidden>
+        <span class="alta-ok-mark" aria-hidden="true">✓</span>
         <h2 id="altaOkTitulo">Documento recibido</h2>
         <p id="altaOkTexto"></p>
       </div>
     </div>
+
+    <div id="altaRecaptcha" class="alta-recaptcha" aria-hidden="true"></div>
   </div></section>
 </main>
 
-<footer class="site-footer"><div class="container footer-grid"><div><h3>Grupo Nebak</h3><p>Asociación de adopción de animales y control de colonias de gatos en Irún desde 2018.</p><div class="socials"><a href="https://www.instagram.com/nebakadopciones/"><img src="../assets/images/ig.png" alt="Instagram"></a><a href="https://www.facebook.com/Grupo-Nebak-Adopciones-103775221237263"><img src="../assets/images/fb.png" alt="Facebook"></a><a href="https://www.youtube.com/channel/UCpWZP5Q_lC5PaCnrRw4uQRw/channels"><img src="../assets/images/yt.png" alt="YouTube"></a><a href="https://twitter.com/NebakAdopciones"><img src="../assets/images/tw.png" alt="Twitter"></a><a href="http://t.me/gruponebak"><img src="../assets/images/tg.png" alt="Telegram"></a></div></div><div><h3>Contacto</h3><ul class="footer-links"><li><a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a></li><li>625 140 588 / 600 042 594 / 659 487 771</li><li>Calle Santiago 27 1º izq, 20304 Irún, Gipuzkoa</li></ul></div><div><h3>Enlaces</h3><ul class="footer-links"><li><a href="../historias/">Historias</a></li><li><a href="../politicas-de-cookies/">Política de Cookies</a></li><li><a href="../copia-de-politica-de-cookies/">Política de Privacidad</a></li></ul></div></div><div class="container footer-bottom"><span>© <span data-year></span> Grupo Nebak</span><span>Hecho con cariño por los animales</span></div></footer>
+<footer class="site-footer"><div class="container footer-grid"><div><h3>Grupo Nebak</h3><p>Asociación de adopción de animales y control de colonias de gatos en Irún desde 2018.</p><div class="socials"><a href="https://www.instagram.com/nebakadopciones/"><img src="../assets/images/ig.png" alt="Instagram"></a><a href="https://www.facebook.com/Grupo-Nebak-Adopciones-103775221237263"><img src="../assets/images/fb.png" alt="Facebook"></a><a href="https://www.youtube.com/channel/UCpWZP5Q_lC5PaCnrRw4uQRw/channels"><img src="../assets/images/yt.png" alt="YouTube"></a><a href="https://twitter.com/NebakAdopciones"><img src="../assets/images/tw.png" alt="Twitter"></a><a href="http://t.me/gruponebak"><img src="../assets/images/tg.png" alt="Telegram"></a></div></div><div><h3>Contacto</h3><ul class="footer-links"><li><a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a></li><li>625 140 588 / 600 042 594 / 659 487 771</li><li>Calle Santiago 27 1º izq, 20304 Irún, Gipuzkoa</li></ul></div><div><h3>Enlaces</h3><ul class="footer-links"><li><a href="../historias/">Historias</a></li><li><a href="../politicas-de-cookies/">Política de Cookies</a></li><li><a href="../politica-de-privacidad/">Política de Privacidad</a></li></ul></div></div><div class="container footer-bottom"><span>© <span data-year></span> Grupo Nebak</span><span>Hecho con cariño por los animales</span></div></footer>
 
 <script src="../js/data-source.js?v=7"></script>
-<script src="../js/alta-voluntariado.js?v=1"></script>
+<script src="../js/alta-voluntariado.js?v=2"></script>
 </body>
 </html>

@@ -1,6 +1,13 @@
 /*
  * Alta de voluntariado (fases de curso y compromiso).
  *
+ * Flujo:
+ *   1. El enlace se comprueba al cargar (alta-voluntariado-estado).
+ *   2. Siempre se pide primero el DNI/NIE. Al enviar se valida con reCAPTCHA
+ *      y, si coincide, se muestra SOLO el formulario del documento de la fase.
+ *   3. El documento se descarga desde el enlace de la fase, se firma y se sube
+ *      con un segundo reCAPTCHA.
+ *
  * Contrato con el Web App de Apps Script:
  *   GET  alta-voluntariado-estado?t=...            -> existe, fase, estado
  *   GET  alta-voluntariado-validar?t=...&dni=...   -> ficha de la persona
@@ -21,9 +28,15 @@
   var MIMES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
   var EXTENSIONES = ['.pdf', '.jpg', '.jpeg', '.png', '.webp'];
 
+  // Misma clave pública v2 invisible que usan los formularios del sitio.
+  var RECAPTCHA_SITE_KEY = '6Lf_hiEuAAAAAIPhzqJgNuXEJmO7Rghx6ZTMduI5';
+  var RECAPTCHA_SRC = 'https://www.google.com/recaptcha/api.js?render=explicit&hl=es';
+  var RECAPTCHA_TIMEOUT = 120000;
+
   var token = '';
   var datos = null;
   var dniVerificado = '';
+  var recaptcha = { cargando: null, widget: null, usado: false, pendiente: null, timer: null };
 
   function porId(id) { return document.getElementById(id); }
 
@@ -123,13 +136,32 @@
     return fase === 'compromiso' ? 'Documento de compromiso' : 'Documento de curso';
   }
 
+  function pintarProgreso(paso) {
+    var items = document.querySelectorAll('#altaProgreso .alta-progress-step');
+    for (var i = 0; i < items.length; i++) {
+      var n = parseInt(items[i].getAttribute('data-paso'), 10) || 0;
+      items[i].classList.toggle('is-active', n === paso);
+      items[i].classList.toggle('is-done', n < paso);
+      if (n === paso) items[i].setAttribute('aria-current', 'step');
+      else items[i].removeAttribute('aria-current');
+    }
+  }
+
   function pintarDocumento(d) {
     var descarga = porId('altaDoc');
     var wrap = porId('altaDocWrap');
     var sinDoc = porId('altaSinDoc');
+    var titulo = porId('altaDocTitulo');
     var url = String(d.documento_pdf_url || '');
+    var fase = d.fase === 'compromiso' ? 'compromiso' : 'curso';
     if (/^https?:\/\//i.test(url) && descarga) {
       descarga.href = url;
+      if (/\/folders\//i.test(url)) {
+        descarga.textContent = 'Abrir carpeta del curso';
+      } else {
+        descarga.textContent = fase === 'compromiso' ? 'Abrir documento de compromiso' : 'Descargar documento de curso';
+      }
+      if (titulo) titulo.textContent = fase === 'compromiso' ? 'Documento de compromiso' : 'Documento de curso';
       wrap.hidden = false;
       sinDoc.hidden = true;
     } else {
@@ -137,6 +169,15 @@
       wrap.hidden = true;
       sinDoc.hidden = false;
     }
+  }
+
+  function mostrarOk(titulo, mensaje, completo) {
+    ocultar('altaDniForm', true);
+    ocultar('altaSubidaCard', true);
+    ocultar('altaOk', false);
+    texto('altaOkTitulo', titulo);
+    texto('altaOkTexto', mensaje);
+    if (completo) pintarProgreso(3);
   }
 
   function pintarEstado(d) {
@@ -153,31 +194,33 @@
 
     // Documento ya entregado: no se vuelve a pedir DNI ni se permite otra subida.
     if (d.documento_subido) {
-      ocultar('altaDniForm', true);
-      ocultar('altaSubida', true);
-      ocultar('altaOk', false);
       var recibido = fecha(d.documento_subido_en);
       var validado = !!d.documento_validado;
-      texto('altaOkTitulo', validado ? 'Documento validado' : 'Documento recibido');
-      texto('altaOkTexto', validado
-        ? 'Ya hemos revisado tu documento. ' + (fase === 'curso'
-          ? 'Cuando abramos la siguiente fase recibirás un enlace nuevo para el compromiso.'
-          : 'Tu alta como voluntario o voluntaria ya está completa. ¡Gracias!')
-        : 'Lo hemos recibido' + (recibido ? ' el ' + recibido : '') + '. El equipo lo revisará y te avisará si necesita algo más.');
+      mostrarOk(
+        validado ? 'Documento validado' : 'Documento recibido',
+        validado
+          ? 'Ya hemos revisado tu documento. ' + (fase === 'curso'
+            ? 'Cuando abramos la siguiente fase recibirás un enlace nuevo para el compromiso.'
+            : 'Tu alta como voluntario o voluntaria ya está completa. ¡Gracias!')
+          : 'Lo hemos recibido' + (recibido ? ' el ' + recibido : '') + '. El equipo lo revisará y te avisará si necesita algo más.',
+        true
+      );
       return;
     }
 
     if (!d.puede_subir_documentos) {
-      ocultar('altaDniForm', true);
-      ocultar('altaSubida', true);
-      ocultar('altaOk', false);
-      texto('altaMensaje', d.mensaje || 'Este enlace ya no admite subidas. Escríbenos si necesitas ayuda.');
+      mostrarOk('Enlace sin subidas', d.mensaje || 'Este enlace ya no admite subidas. Escríbenos si necesitas ayuda.', true);
       return;
     }
 
+    // Flujo normal: primero el DNI y, solo si coincide, el documento.
     ocultar('altaOk', true);
-    ocultar('altaSubida', true);
+    ocultar('altaSubidaCard', true);
     ocultar('altaDniForm', false);
+    pintarProgreso(1);
+    var input = porId('altaDni');
+    if (input) input.focus();
+    cargarRecaptcha().catch(function () { /* se reintenta al enviar */ });
   }
 
   function bloquear(boton, bloqueado, textoLibre) {
@@ -191,6 +234,78 @@
     return /^([XYZ]?\d{7,8})[A-Z]$/.test(v);
   }
 
+  function cargarRecaptcha() {
+    if (recaptcha.cargando) return recaptcha.cargando;
+    recaptcha.cargando = new Promise(function (resolve, reject) {
+      if (window.grecaptcha && typeof window.grecaptcha.render === 'function') {
+        resolve();
+        return;
+      }
+      var script = document.createElement('script');
+      script.src = RECAPTCHA_SRC;
+      script.async = true;
+      script.defer = true;
+      script.onload = function () { resolve(); };
+      script.onerror = function () {
+        recaptcha.cargando = null;
+        reject(new Error('No se pudo cargar la verificación de seguridad. Inténtalo de nuevo.'));
+      };
+      document.head.appendChild(script);
+    });
+    return recaptcha.cargando;
+  }
+
+  function resolverRecaptcha(err, valor) {
+    var pendiente = recaptcha.pendiente;
+    if (!pendiente) return;
+    recaptcha.pendiente = null;
+    if (recaptcha.timer) {
+      clearTimeout(recaptcha.timer);
+      recaptcha.timer = null;
+    }
+    if (err) pendiente.reject(err);
+    else pendiente.resolve(valor || '');
+  }
+
+  function tokenRecaptcha() {
+    if (!RECAPTCHA_SITE_KEY) return Promise.resolve('');
+    return cargarRecaptcha().then(function () {
+      return new Promise(function (resolve, reject) {
+        if (!window.grecaptcha || typeof window.grecaptcha.ready !== 'function') {
+          reject(new Error('La verificación de seguridad no está disponible. Recarga la página.'));
+          return;
+        }
+        window.grecaptcha.ready(function () {
+          try {
+            if (recaptcha.widget === null) {
+              var holder = porId('altaRecaptcha');
+              if (!holder) throw new Error('No se encontró el contenedor de reCAPTCHA.');
+              recaptcha.widget = window.grecaptcha.render(holder, {
+                sitekey: RECAPTCHA_SITE_KEY,
+                size: 'invisible',
+                badge: 'bottomright',
+                callback: function (t) { resolverRecaptcha(null, t); },
+                'error-callback': function () { resolverRecaptcha(new Error('reCAPTCHA: error de verificación. Inténtalo de nuevo.')); },
+                'expired-callback': function () { resolverRecaptcha(new Error('reCAPTCHA: la verificación ha caducado. Inténtalo de nuevo.')); }
+              });
+            }
+            recaptcha.pendiente = { resolve: resolve, reject: reject };
+            if (recaptcha.timer) clearTimeout(recaptcha.timer);
+            recaptcha.timer = setTimeout(function () {
+              resolverRecaptcha(new Error('La verificación de seguridad ha tardado demasiado. Inténtalo de nuevo.'));
+            }, RECAPTCHA_TIMEOUT);
+            if (recaptcha.usado) window.grecaptcha.reset(recaptcha.widget);
+            recaptcha.usado = true;
+            window.grecaptcha.execute(recaptcha.widget);
+          } catch (err) {
+            if (recaptcha.pendiente) resolverRecaptcha(err);
+            else reject(err);
+          }
+        });
+      });
+    });
+  }
+
   function alValidarDni(ev) {
     if (ev) ev.preventDefault();
     var input = porId('altaDni');
@@ -201,28 +316,43 @@
     if (!validarDni(valor)) { errorEn('altaDniError', 'El DNI/NIE no tiene un formato válido.'); return; }
 
     bloquear(boton, true, 'Comprobando…');
-    pedir('alta-voluntariado-validar', { t: token, dni: valor }).then(function (d) {
+    tokenRecaptcha().then(function (recaptchaToken) {
+      return pedir('alta-voluntariado-validar', {
+        t: token,
+        dni: valor,
+        recaptcha_token: recaptchaToken,
+        recaptcha_action: 'alta_voluntariado_dni'
+      });
+    }).then(function (d) {
       datos = d;
       dniVerificado = String(d.dni || valor).toUpperCase();
-      ocultar('altaDniForm', true);
-      if (d.documento_subido) { pintarEstado(d); return; }
-      if (!d.puede_subir_documentos) {
-        texto('altaMensaje', d.mensaje || 'Este enlace ya no admite subidas.');
-        ocultar('altaOk', false);
-        texto('altaOkTitulo', 'Documento recibido');
-        texto('altaOkTexto', d.mensaje || 'El equipo revisará tu documento.');
+      if (d.documento_subido || !d.puede_subir_documentos) {
+        pintarEstado(d);
         return;
       }
-      texto('altaNombre', d.nombre || '');
-      ocultar('altaSubida', false);
+
+      var fase = d.fase === 'compromiso' ? 'compromiso' : 'curso';
+      texto('altaFase', fase === 'compromiso' ? 'Fase 2 de 2 · Compromiso' : 'Fase 1 de 2 · Curso');
+      texto('altaTitulo', nombreFase(fase));
+      texto('altaMensaje', d.mensaje || 'Descarga el documento de esta fase, fírmalo y súbelo aquí.');
+      texto('altaNombre', d.nombre || 'voluntario/a');
+      ocultar('altaSaludo', false);
+      pintarDocumento(d);
+
+      ocultar('altaDniForm', true);
+      ocultar('altaOk', true);
+      ocultar('altaSubidaCard', false);
+      pintarProgreso(2);
+      limpiarArchivo();
       var archivo = porId('altaArchivo');
       if (archivo) archivo.focus();
     }).catch(function (err) {
       var mensaje = err && err.message ? err.message : 'No se pudo comprobar el DNI.';
       if (err && err.code === 403) mensaje = 'El DNI/NIE no coincide con el enlace. Revísalo e inténtalo de nuevo.';
+      else if (err && err.code === 'recaptcha') mensaje = err.message || 'No se pudo verificar la seguridad. Recarga la página e inténtalo de nuevo.';
       errorEn('altaDniError', mensaje);
     }).then(function () {
-      bloquear(boton, false, 'Continuar');
+      bloquear(boton, false, 'Comprobar DNI');
     });
   }
 
@@ -232,6 +362,39 @@
       if (n.slice(-EXTENSIONES[i].length) === EXTENSIONES[i]) return true;
     }
     return false;
+  }
+
+  function formatearBytes(n) {
+    if (!n) return '0 KB';
+    if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' KB';
+    return (n / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
+  }
+
+  function limpiarArchivo() {
+    var input = porId('altaArchivo');
+    if (input) input.value = '';
+    actualizarArchivo();
+  }
+
+  function actualizarArchivo() {
+    var input = porId('altaArchivo');
+    var file = input && input.files && input.files[0];
+    var nombre = porId('altaArchivoNombre');
+    var accion = porId('altaSubirAccion');
+    var drop = document.querySelector('.alta-drop');
+    errorEn('altaArchivoError', '');
+    if (file) {
+      if (nombre) {
+        nombre.textContent = file.name + ' · ' + formatearBytes(file.size);
+        nombre.hidden = false;
+      }
+      if (accion) accion.hidden = false;
+      if (drop) drop.classList.add('has-file');
+    } else {
+      if (nombre) { nombre.textContent = ''; nombre.hidden = true; }
+      if (accion) accion.hidden = true;
+      if (drop) drop.classList.remove('has-file');
+    }
   }
 
   function leerArchivo(file) {
@@ -263,32 +426,30 @@
       return;
     }
 
-    bloquear(boton, true, 'Enviando…');
-    leerArchivo(file).then(function (base64) {
-      if (base64.length * 0.75 > MAX_BYTES) {
-        throw new Error('El archivo supera los 5 MB. Prueba con un PDF más ligero.');
-      }
-      return enviar('alta-voluntariado-subir-documento', {
-        t: token,
-        dni: dniVerificado,
-        tipo: datos && datos.tipo_documento ? datos.tipo_documento : 'formacion',
-        archivo_base64: base64,
-        nombre_archivo: file.name,
-        mime_type: file.type || ''
+    bloquear(boton, true, 'Subiendo…');
+    tokenRecaptcha().then(function (recaptchaToken) {
+      return leerArchivo(file).then(function (base64) {
+        if (base64.length * 0.75 > MAX_BYTES) {
+          throw new Error('El archivo supera los 5 MB. Prueba con un PDF más ligero.');
+        }
+        return enviar('alta-voluntariado-subir-documento', {
+          t: token,
+          dni: dniVerificado,
+          tipo: datos && datos.tipo_documento ? datos.tipo_documento : 'formacion',
+          archivo_base64: base64,
+          nombre_archivo: file.name,
+          mime_type: file.type || '',
+          recaptcha_token: recaptchaToken,
+          recaptcha_action: 'alta_voluntariado_documento'
+        });
       });
-    }).then(function (res) {
-      ocultar('altaSubida', true);
-      ocultar('altaDniForm', true);
-      ocultar('altaOk', false);
-      texto('altaOkTitulo', 'Documento recibido');
-      texto('altaOkTexto', 'Hemos guardado tu documento. El equipo lo revisará y te avisará si necesita algo más.');
-      var mensaje = porId('altaMensaje');
-      if (mensaje) mensaje.textContent = 'Documento recibido. El equipo lo revisará y te avisará si necesita algo más.';
-      return res;
+    }).then(function () {
+      mostrarOk('Documento recibido', 'Hemos guardado tu documento. El equipo lo revisará y te avisará si necesita algo más.', true);
+      texto('altaMensaje', 'Documento recibido. El equipo lo revisará y te avisará si necesita algo más.');
     }).catch(function (err) {
       errorEn('altaArchivoError', (err && err.message) || 'No se pudo enviar el documento. Inténtalo de nuevo.');
     }).then(function () {
-      bloquear(boton, false, 'Enviar documento');
+      bloquear(boton, false, 'Subir documento firmado');
     });
   }
 
@@ -344,6 +505,8 @@
     if (formDni) formDni.addEventListener('submit', alValidarDni);
     var formSubida = porId('altaSubida');
     if (formSubida) formSubida.addEventListener('submit', alSubir);
+    var archivo = porId('altaArchivo');
+    if (archivo) archivo.addEventListener('change', actualizarArchivo);
   }
 
   if (document.readyState === 'loading') {

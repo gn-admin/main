@@ -33,6 +33,13 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - 7 tipos canonicos: contacto-general, adopcion-animal, consulta-animal, acogida, voluntariado, socio, donaciones.
 - Honeypot y limite de 5 envios por sesion/30 minutos en cliente.
 - La secret de reCAPTCHA no se guarda en el repo; solo en EmailJS.
+- Alta de voluntariado (`alta-voluntariado/`): flujo propio en dos pasos (DNI -> documento) con reCAPTCHA v2 invisible en ambos pasos; no pasa por EmailJS. Los enlaces de descarga salen de `VOLUNTARIADO_CURSO_PDF_URL` y `VOLUNTARIADO_COMPROMISO_PDF_URL` en GAS.
+
+## Paginas legales
+
+- `politicas-de-cookies/` explica cookies y almacenamiento local: preferencia en `nebak-cookie-consent-v2`, Google Fonts/Maps, reCAPTCHA, EmailJS, Google Forms y enlaces a redes sociales, con su duracion y como gestionarlas.
+- `politica-de-privacidad/` detalla el tratamiento de datos: responsable, datos por canal, bases legales, Google Forms, destinatarios, transferencias, conservacion y derechos. Sustituye a `copia-de-politica-de-cookies/`, que redirige a la nueva ruta.
+- El banner solo guarda la preferencia; no carga analitica ni marketing de terceros mientras no se activen.
 
 ## Busqueda y chat
 
@@ -51,6 +58,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - Confirmar que `main` es la unica canonica indexable.
 - Activar apadrinamiento (decision D2).
 - Revisar anualmente la rotacion de claves de reCAPTCHA.
+- Configurar `RECAPTCHA_SECRET_VOLUNTARIADO` en Apps Script para verificar los tokens del alta publica de voluntariado; sin ella la verificacion se omite y solo queda el aviso en el log.
 
 ## Decisiones clave
 

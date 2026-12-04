@@ -2,6 +2,16 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-04
+
+- Alta de voluntariado rediseñada en dos pasos: primero se pide siempre el DNI/NIE y la comprobación se hace al enviar; si es correcta, se muestra solo el formulario para subir el documento de la fase (curso o compromiso).
+- El enlace de descarga del documento de la fase se muestra dentro del paso de subida, con texto adaptado a si es una carpeta de curso o un documento de compromiso.
+- reCAPTCHA v2 invisible en la comprobación del DNI y en la subida del documento. El backend puede verificar el token con la propiedad `RECAPTCHA_SECRET_VOLUNTARIADO`; si no está configurada, el alta sigue funcionando y queda registrado el aviso.
+- La subida muestra el botón solo cuando hay un archivo seleccionado y confirma con una tarjeta de documento recibido.
+- Política de privacidad trasladada a `politica-de-privacidad/`; la ruta antigua `copia-de-politica-de-cookies/` redirige a la nueva y todos los enlaces internos apuntan ya a `politica-de-privacidad/`.
+- Política de privacidad y política de cookies reescritas con contenido diferenciado y detallado: datos tratados, bases legales, Google Forms, destinatarios, transferencias, conservación y derechos en privacidad; cookies, almacenamiento local, terceros, duración y gestión de preferencias en cookies.
+- El aviso de cookies ahora distingue cookies necesarias de analíticas y marketing; el consentimiento se sigue guardando en `localStorage` (`nebak-cookie-consent-v2`).
+
 ## 2026-12-01
 
 - Chat Nebi reescrito: conversacion con respuestas cortas, busqueda con filtros, sugerencia de formulario solo sin resultados y formularios inline por pasos con validacion, Atras/Cancelar y reinicio.

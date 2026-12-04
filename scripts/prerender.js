@@ -38,7 +38,7 @@ const PAGINAS_FIJAS = [
   'sobre-nebak/',
   'contacto/',
   'politicas-de-cookies/',
-  'copia-de-politica-de-cookies/'
+  'politica-de-privacidad/'
 ];
 const MAX_PAGINAS = 50;
 const ESTADOS_OCULTOS = ['borrador', 'oculto'];
