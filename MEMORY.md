@@ -5,7 +5,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 ## Proyecto y despliegue
 
 - Sitio estatico de Grupo Nebak desplegado en GitHub Pages desde `gn-admin/main`.
-- URL: https://gn-admin.github.io/main/
+- URL: https://www.gruponebak.net/
 - Rama canonica: `main`.
 - Build: `.github/workflows/pages.yml` (tests, exportacion de datos, prerender, check-links, deploy).
 - No hay service worker propio; el cliente usa `cache: 'no-store'`.
@@ -66,6 +66,14 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - El cliente prefiere datos estaticos y usa GAS solo como fallback.
 - Cron de deploy reducido a cada 6 horas en plan (ver documentacion previa); deploy inmediato al publicar.
 - No reescribir historial de Git para credenciales expuestas; se rota la credencial.
+
+## Licencias de imagenes
+
+- `assets/images/nueva/accion-casetas-v2.webp`: Pexels 36782802 (Ozgur Akdeniz), licencia Pexels. Comprobada contra el original de Pexels (misma fotografia, recorte propio). El EXIF "All Right Reserved" es el aviso de camara; la licencia Pexels permite el uso comercial.
+- `assets/images/nueva/accion-rescate-v2a.webp`: Pexels, sesion de Dominik Gryzbon en Trinidad (serie con 30556344), licencia Pexels.
+- `assets/images/nueva/colabora-voluntariado.jpg`: Pexels 11683916 (Mia X), licencia Pexels. Sustituye a la foto del comedero con logo de Chewy.
+- Licencia Pexels: uso gratuito, incluido comercial, sin atribucion obligatoria (https://www.pexels.com/license/).
+- Pendiente: confirmar el origen del resto de fotos del rediseno (aspecto de banco, sin registro).
 
 ## Seguridad
 

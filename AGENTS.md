@@ -5,7 +5,7 @@ Guia operativa para agentes y desarrolladores que trabajen en este repositorio.
 ## Proyecto
 
 - Repositorio de despliegue: `gn-admin/main`
-- URL publica: https://gn-admin.github.io/main/
+- URL publica: https://www.gruponebak.net/
 - Hosting: GitHub Pages (Actions), rama `main`.
 - Sitio estatico: HTML en raiz, `css/`, `js/`, `assets/`, `data/`.
 
