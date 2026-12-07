@@ -72,6 +72,8 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - `assets/images/nueva/accion-casetas-v2.webp`: Pexels 36782802 (Ozgur Akdeniz), licencia Pexels. Comprobada contra el original de Pexels (misma fotografia, recorte propio). El EXIF "All Right Reserved" es el aviso de camara; la licencia Pexels permite el uso comercial.
 - `assets/images/nueva/accion-rescate-v2a.webp`: Pexels, sesion de Dominik Gryzbon en Trinidad (serie con 30556344), licencia Pexels.
 - `assets/images/nueva/colabora-voluntariado.jpg`: Pexels 11683916 (Mia X), licencia Pexels. Sustituye a la foto del comedero con logo de Chewy.
+- `assets/images/nueva/hero-cuidado.jpg` y su recorte `assets/images/og-portada.jpg`: Pexels 46024 (Snapwire), licencia Pexels. Comprobado por dimensiones (1400x824) y comparacion visual con el original.
+- `assets/images/og/*.jpg`: recortes 1200x630 de las imagenes que ya usaba cada pagina (ver ficha de cada archivo de origen).
 - Licencia Pexels: uso gratuito, incluido comercial, sin atribucion obligatoria (https://www.pexels.com/license/).
 - Pendiente: confirmar el origen del resto de fotos del rediseno (aspecto de banco, sin registro).
 
