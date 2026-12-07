@@ -19,7 +19,7 @@ const vm = require('node:vm');
 
 const RAIZ = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(RAIZ, 'data');
-const SITE_URL = (process.env.SITE_URL || 'https://gn-admin.github.io/main').replace(/\/+$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://www.gruponebak.net').replace(/\/+$/, '');
 const MAX_PAGINAS = 50;
 
 const args = process.argv.slice(2);

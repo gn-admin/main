@@ -37,11 +37,11 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Exportar datos estáticos
         env:
-          SITE_URL: https://gn-admin.github.io/main
+          SITE_URL: https://www.gruponebak.net
         run: node scripts/exportar-datos.js --soft
       - name: Prerender fichas y sitemap
         env:
-          SITE_URL: https://gn-admin.github.io/main
+          SITE_URL: https://www.gruponebak.net
         run: node scripts/prerender.js --site-url "$SITE_URL"
       - name: Check links
         run: node scripts/check-links.js .
@@ -58,5 +58,5 @@ jobs:
           enablement: true
       - name: Notify search engines
         run: |
-          curl -sS -o /dev/null "https://www.google.com/ping?sitemap=https://gn-admin.github.io/main/sitemap.xml" || true
-          curl -sS -o /dev/null "https://www.bing.com/ping?sitemap=https://gn-admin.github.io/main/sitemap.xml" || true
+          curl -sS -o /dev/null "https://www.google.com/ping?sitemap=https://www.gruponebak.net/sitemap.xml" || true
+          curl -sS -o /dev/null "https://www.bing.com/ping?sitemap=https://www.gruponebak.net/sitemap.xml" || true

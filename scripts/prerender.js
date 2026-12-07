@@ -22,7 +22,7 @@ const vm = require('node:vm');
 const paginasMod = require(path.join(__dirname, 'prerender-paginas.js'));
 
 const RAIZ = path.resolve(__dirname, '..');
-const SITE_POR_DEFECTO = 'https://gn-admin.github.io/main';
+const SITE_POR_DEFECTO = 'https://www.gruponebak.net';
 const PAGINAS_FIJAS = [
   '',
   'adopciones/',

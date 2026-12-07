@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const PostTemplate = require(path.join(__dirname, '..', 'js', 'post-template.js'));
 
-const SITE_POR_DEFECTO = 'https://gn-admin.github.io/main';
+const SITE_POR_DEFECTO = 'https://www.gruponebak.net';
 
 function esc(v) {
   return PostTemplate.esc(v);

@@ -10,7 +10,7 @@
  *      Email Templates: una plantilla única para los 7 formularios.
  *      El plan gratuito permite 2 plantillas, así que se usa `defaultTemplate`
  *      y `templates` queda vacío (se puede rellenar por tipo si se amplía).
- *   2. reCAPTCHA Admin → crear clave v2 "Invisible" para gn-admin.github.io
+ *   2. reCAPTCHA Admin → crear clave v2 "Invisible" para www.gruponebak.net
  *      (y localhost si se prueba en local) y pegar la site key.
  *   3. En EmailJS, en la plantilla → Settings, marcar
  *      "Enable reCAPTCHA V2 verification".
