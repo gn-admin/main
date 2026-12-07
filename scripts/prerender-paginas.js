@@ -126,10 +126,14 @@ function cabeceraSeo(post, pagina, siteUrl) {
     '<meta name="twitter:title" content="' + esc(tituloSeo(post)) + '">',
     '<meta name="twitter:description" content="' + esc(descripcionSeo(post)) + '">'
   ];
-  if (imagen) {
-    lineas.push('<meta property="og:image" content="' + esc(imagen) + '">');
-    lineas.push('<meta name="twitter:image" content="' + esc(imagen) + '">');
-  }
+  const imagenSocial = siteUrl.replace(/\/$/, '') + '/assets/images/og/logo-social.png';
+  lineas.push('<meta property="og:image" content="' + esc(imagenSocial) + '">');
+  lineas.push('<meta property="og:image:type" content="image/png">');
+  lineas.push('<meta property="og:image:width" content="1200">');
+  lineas.push('<meta property="og:image:height" content="630">');
+  lineas.push('<meta property="og:image:alt" content="Logo de Grupo Nebak">');
+  lineas.push('<meta name="twitter:image" content="' + esc(imagenSocial) + '">');
+  lineas.push('<meta name="twitter:image:alt" content="Logo de Grupo Nebak">');
   lineas.push(jsonLd(post, canonical, siteUrl));
   return lineas.join('\n  ');
 }
