@@ -33,7 +33,6 @@ const PAGINAS_FIJAS = [
   'acoge/',
   'hazte-socio/',
   'donaciones/',
-  'colabora/',
   'historias/',
   'sobre-nebak/',
   'contacto/',

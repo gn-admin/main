@@ -228,13 +228,13 @@
           </div>
           <div class="actions" style="margin-top:0">
             <a class="btn btn-primary" href="adopciones/">Quiero adoptar</a>
-            <a class="btn btn-secondary" href="colabora/">Formas de ayudar</a>
+            <a class="btn btn-secondary" href="#formas-de-ayudar">Formas de ayudar</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section section--alt">
+    <section class="section section--alt" id="formas-de-ayudar" style="scroll-margin-top: calc(var(--header-h) + 1rem)">
       <div class="container">
         <div class="section-head center reveal">
           <p class="eyebrow">Colabora</p>
@@ -412,5 +412,13 @@
 <script src="js/forms-transport.js?v=4"></script>
 <script src="js/main.js?v=30"></script>
 <script src="js/home.js?v=3"></script>
+<script>
+window.addEventListener('load', function () {
+  if (location.hash === '#formas-de-ayudar') {
+    var destino = document.getElementById('formas-de-ayudar');
+    if (destino) destino.scrollIntoView();
+  }
+});
+</script>
 </body>
 </html>
