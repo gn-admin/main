@@ -5,17 +5,16 @@
   "data": {
     "site": {
       "name": "Grupo Nebak",
-      "url": "https://gn-admin.github.io/admin-dashboard"
+      "url": "https://www.gruponebak.net/"
     },
     "contact": {
-      "email": "nebakadopciones@gmail.com",
-      "phone": "612345678"
+      "email": "nebakadopciones@gmail.com"
     },
     "seo": {
       "defaultTitle": "Grupo Nebak · Protección animal",
       "defaultDescription": "Adopciones, acogidas e historias de la protectora Grupo Nebak.",
       "robots": "index,follow",
-      "baseUrl": "https://gn-admin.github.io/admin-dashboard"
+      "baseUrl": "https://www.gruponebak.net/"
     },
     "locales": {
       "default": "es-ES"

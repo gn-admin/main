@@ -20,6 +20,20 @@ const vm = require('node:vm');
 const RAIZ = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(RAIZ, 'data');
 const SITE_URL = (process.env.SITE_URL || 'https://www.gruponebak.net').replace(/\/+$/, '');
+
+// La configuracion publica no debe exponer la URL del panel de gestion ni
+// telefonos de relleno: se normaliza al dominio del sitio y se retira el telefono.
+function sanearConfigPublica(doc) {
+  const datos = doc && doc.data;
+  if (!datos) return doc;
+  if (datos.site) datos.site.url = SITE_URL + '/';
+  if (datos.seo) datos.seo.baseUrl = SITE_URL + '/';
+  if (datos.contact) {
+    delete datos.contact.phone;
+    delete datos.contact.telefono;
+  }
+  return doc;
+}
 const MAX_PAGINAS = 50;
 
 const args = process.argv.slice(2);
@@ -167,21 +181,25 @@ async function exportar() {
 
   for (const item of opcionales) {
     const fixture = leerFixture(item.fixture);
+    let contenido = null;
     if (fixture) {
-      guardar(item.nombre, Object.assign({ generatedAt: new Date().toISOString(), source: 'fixture' }, fixture), errores);
-      continue;
-    }
-    try {
-      const res = await consultar(item.endpoint, {});
-      if (res.status !== 'success') throw new Error(res.error || res.status);
-      guardar(item.nombre, Object.assign({ generatedAt: new Date().toISOString(), source: 'gas-canal' }, res), errores);
-    } catch (err) {
-      if (existe(item.nombre)) {
-        avisos.push(item.nombre + ': ' + err.message + ' (se conserva el anterior)');
-      } else {
-        errores.push(item.nombre + ': ' + err.message);
+      contenido = Object.assign({ generatedAt: new Date().toISOString(), source: 'fixture' }, fixture);
+    } else {
+      try {
+        const res = await consultar(item.endpoint, {});
+        if (res.status !== 'success') throw new Error(res.error || res.status);
+        contenido = Object.assign({ generatedAt: new Date().toISOString(), source: 'gas-canal' }, res);
+      } catch (err) {
+        if (existe(item.nombre)) {
+          avisos.push(item.nombre + ': ' + err.message + ' (se conserva el anterior)');
+        } else {
+          errores.push(item.nombre + ': ' + err.message);
+        }
+        continue;
       }
     }
+    if (item.endpoint === 'config-publica') contenido = sanearConfigPublica(contenido);
+    guardar(item.nombre, contenido, errores);
   }
 
   return { errores, avisos, total: listado.items.length };
