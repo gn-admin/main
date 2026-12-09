@@ -392,10 +392,9 @@
   // Typed contact/form modal system (conceptos para clasificación de email)
   var NebakForms = (function () {
     var modal, dialog, titleEl, introEl, formEl, successEl, conceptEl, pageEl, lastFocus;
-    var typeAliases = { adopt: 'adopcion-animal', acoge: 'acogida', vol: 'voluntariado', donar: 'donaciones' };
+    var typeAliases = { adopt: 'adopcion-animal', acoge: 'acogida', donar: 'donaciones' };
     var types = {
       'contacto-general': { title: 'Contacto general', intro: 'Cuéntanos en qué podemos ayudarte y te responderemos lo antes posible.', subject: 'Contacto general', fields: ['asunto','mensaje'], success: 'Gracias por tu mensaje. Hemos registrado tu consulta general.' },
-      'voluntariado': { title: 'Voluntariado', intro: 'Cuéntanos cómo te gustaría colaborar, tu disponibilidad y tu zona.', subject: 'Voluntariado', fields: ['tipo_voluntariado','disponibilidad','zona','mensaje'], success: 'Gracias por tu interés en el voluntariado. Te responderemos pronto.' },
       'donaciones': { title: 'Consulta sobre donaciones', intro: 'Resuelve tus dudas sobre cómo colaborar con Nebak.', subject: 'Consulta sobre donaciones', fields: ['tipo_donacion','mensaje'], success: 'Gracias por tu interés en donar. Te responderemos con la información solicitada.' },
       'acogida': { title: 'Solicitud de acogida', intro: 'Ofrecer una casa de acogida es un paso muy valioso. Cuéntanos tu situación.', subject: 'Solicitud de acogida', fields: ['tipo_acogida','duracion','convivencia','mensaje'], success: 'Gracias por tu interés en acoger. Te contactaremos lo antes posible.' },
       'adopcion-animal': { title: 'Consulta de adopción', intro: 'Pregúntanos por este animal y te orientaremos sobre el proceso de adopción.', subject: 'Consulta de adopción', fields: ['animal','mensaje'], success: 'Gracias por tu interés en adoptar. Te responderemos con más información.' },
@@ -487,9 +486,6 @@
         case 'email': return '<label>Email *<input type="email" name="email" required maxlength="250" autocomplete="email"></label>';
         case 'telefono': return '<label>Teléfono<input type="tel" name="telefono" maxlength="50" autocomplete="tel"></label>';
         case 'asunto': return '<label>Asunto<input type="text" name="asunto" maxlength="250" value="'+esc((ctx&&ctx.subject)||cfg.subject||'')+'"></label>';
-        case 'tipo_voluntariado': return '<label>Tipo de voluntariado *<select name="tipo_voluntariado" required><option value="">Selecciona una opción</option><option>Colonias felinas / CES</option><option>Rescates y emergencias</option><option>Traslados al veterinario</option><option>Construcción/mantenimiento de casetas</option><option>Difusión y eventos</option><option>Casas de acogida (apoyo)</option><option>Otro</option></select></label>';
-        case 'disponibilidad': return '<label>Disponibilidad<input type="text" name="disponibilidad" placeholder="Días, horarios, puntual o regular"></label>';
-        case 'zona': return '<label>Zona / localidad<input type="text" name="zona" placeholder="Irún, Hondarribia, Donostia..."></label>';
         case 'tipo_donacion': return '<label>Tipo de consulta de donación *<select name="tipo_donacion" required><option value="">Selecciona una opción</option><option>Donación puntual / transferencia</option><option>Teaming (1 €/mes)</option><option>Hacerme socio/a o cuota</option><option>Donación de material</option><option>Dudas generales sobre donaciones</option><option>Otra colaboración</option></select></label>';
         case 'modalidad_socio': return '<label>Modalidad *<select name="modalidad_socio" required><option value="">Selecciona una opción</option><option>5 €/mes</option><option>60 €/año</option><option>Quiero información</option></select></label>';
         case 'tipo_acogida': return '<label>Tipo de acogida<input type="text" name="tipo_acogida" placeholder="Gato, perro, cachorro, urgencia, cuidados..."></label>';
@@ -837,8 +833,8 @@
     function pushFormQuicks() {
       appendBlock('<div class="chat-opts">' +
         '<button class="chat-opt" type="button" data-chat-form="adopcion-animal">Solicitud de adopción</button>' +
-        '<button class="chat-opt" type="button" data-chat-form="acogida">Solicitud de acogida</button>' +
-        '<button class="chat-opt" type="button" data-chat-form="voluntariado">Formulario de voluntariado</button>' +
+        '<button class="chat-opt" type="button" data-chat-form="acogida">Solicitud de acogida (formulario oficial)</button>' +
+        '<button class="chat-opt" type="button" data-chat-form="voluntariado">Voluntariado (solicitud oficial)</button>' +
         '<button class="chat-opt" type="button" data-chat-form="donaciones">Consulta sobre donaciones</button>' +
         '<button class="chat-opt" type="button" data-chat-form="socio">Hacerme socio/a</button>' +
         '<button class="chat-opt" type="button" data-chat-form="contacto-general">Contacto</button>' +
@@ -866,7 +862,7 @@
         convState.lastSearch = { query: '', filter: '' };
         convState.pendingForm = null;
         convState.lastSuggestion = null;
-        appendMsg('<strong>Hola, soy Nebi 👋</strong><br>Busco fichas de animales, grupos y casos, eventos e historias, y te abro el formulario que necesites.', 'bot', { ts: false });
+        appendMsg('<strong>Hola, soy Nebi 👋</strong><br>Busco fichas de animales, grupos y casos, eventos e historias, y te paso el formulario o enlace oficial que necesites.', 'bot', { ts: false });
         var gen = convState.gen;
         window.setTimeout(function () {
           if (gen !== convState.gen) return;
@@ -936,8 +932,8 @@
 
     function sugerenciaForm(q, filtro, items) {
       var t = normalize(q || '');
-      if (/acog/.test(t) || filtro === 'acogida') return { type: 'acogida', label: 'Solicitud de acogida' };
-      if (/volunt|colabor/.test(t)) return { type: 'voluntariado', label: 'Formulario de voluntariado' };
+      if (/acog/.test(t) || filtro === 'acogida') return { type: 'acogida', label: 'Formulario oficial de acogida' };
+      if (/volunt|colabor/.test(t)) return { type: 'voluntariado', label: 'Solicitud oficial de voluntariado' };
       if (/socio/.test(t)) return { type: 'socio', label: 'Hacerme socio/a' };
       if (/donar|donacion|donación|donativo|teaming|bizum|cuota|material/.test(t)) return { type: 'donaciones', label: 'Consulta sobre donaciones' };
       if (/contact|consulta|duda|pregunta/.test(t)) return { type: 'contacto-general', label: 'Contacto' };
@@ -1032,8 +1028,8 @@
             appendBlock('<div class="chat-opts">' +
               '<button class="chat-opt" type="button" data-chat-retry>Reintentar la búsqueda</button>' +
               '<button class="chat-opt" type="button" data-chat-form="adopcion-animal">Solicitud de adopción</button>' +
-              '<button class="chat-opt" type="button" data-chat-form="acogida">Solicitud de acogida</button>' +
-              '<button class="chat-opt" type="button" data-chat-form="voluntariado">Formulario de voluntariado</button>' +
+              '<button class="chat-opt" type="button" data-chat-form="acogida">Solicitud de acogida (formulario oficial)</button>' +
+              '<button class="chat-opt" type="button" data-chat-form="voluntariado">Voluntariado (solicitud oficial)</button>' +
             '</div>');
             setStatus('Sin conexión');
             scrollToBottom();
@@ -1068,7 +1064,7 @@
       // Respuestas cortas sobre la última sugerencia (conversación natural).
       if (convState.lastSuggestion && /^(si|sii|claro|vale|ok|okey|perfecto|de acuerdo|adelante|me interesa|quiero|venga|por supuesto|hazlo)$/.test(t)) {
         var sug = convState.lastSuggestion;
-        botSay('Perfecto, te abro el formulario de ' + escHtml(String(sug.label || 'contacto').toLowerCase()) + '.', { delay: 450, then: function () { chatForm(sug.type); } });
+        botSay('Perfecto, te paso la información de ' + escHtml(String(sug.label || 'contacto').toLowerCase()) + '.', { delay: 450, then: function () { chatForm(sug.type); } });
         return;
       }
       if (/^(no|nop|no gracias|otra cosa|nada|busco otra cosa|mejor no)$/.test(t)) {
@@ -1081,7 +1077,7 @@
       var intent = matchIntent(t);
 
       if (intent.type === 'saludo') {
-        botSay('¡Hola! 👋 Soy Nebi, el asistente de Grupo Nebak. Puedo buscar animales en adopción o acogida, enseñarte eventos e historias, y abrirte los formularios que necesites. ¿Qué te apetece?', { then: pushQuicks });
+        botSay('¡Hola! 👋 Soy Nebi, el asistente de Grupo Nebak. Puedo buscar animales en adopción o acogida, enseñarte eventos e historias, y pasarte el formulario o enlace oficial que necesites. ¿Qué te apetece?', { then: pushQuicks });
         return;
       }
       if (intent.type === 'agradecimiento') {
@@ -1093,7 +1089,7 @@
         return;
       }
       if (intent.type === 'ayuda') {
-        botSay('Puedo buscar animales en adopción o acogida, enseñarte eventos e historias, y abrirte el formulario que necesites: adopción, acogida, voluntariado, donaciones, socio/a o contacto. Dime qué te interesa.', { then: pushQuicks });
+        botSay('Puedo buscar animales en adopción o acogida, enseñarte eventos e historias, y pasarte el formulario o enlace oficial que necesites: adopción, donaciones, socio/a o contacto, y los formularios de acogida y voluntariado. Dime qué te interesa.', { then: pushQuicks });
         return;
       }
 
@@ -1102,11 +1098,11 @@
         return;
       }
       if (intent.type === 'form-acogida') {
-        botSay('Perfecto, te abro la solicitud de acogida.', { delay: 550, then: function () { formAcoge(); } });
+        botSay('Perfecto, te dejo el formulario oficial de acogida.', { delay: 550, then: function () { formAcoge(); } });
         return;
       }
       if (intent.type === 'form-voluntariado') {
-        botSay('El voluntariado nos ayuda en colonias, rescates, traslados y eventos. Te dejo la solicitud oficial:', { delay: 550, then: function () { formVol(intent.entity || ''); } });
+        botSay('El voluntariado nos ayuda en colonias, rescates, traslados y eventos. Te cuento los pasos y te dejo la solicitud oficial:', { delay: 550, then: function () { formVol(); } });
         return;
       }
       if (intent.type === 'form-socio') {
@@ -1126,7 +1122,7 @@
         return;
       }
       if (intent.type === 'buscar-acogida') {
-        doSearch('', 'acogida', 'Estas son las fichas en acogida. Si quieres ofrecer acogida, te abro el formulario al final.');
+        doSearch('', 'acogida', 'Estas son las fichas en acogida. Si quieres ofrecer acogida, al final te dejo el formulario oficial.');
         return;
       }
       if (intent.type === 'buscar-eventos') {
@@ -1138,7 +1134,7 @@
         return;
       }
       if (intent.type === 'form-ambiguo') {
-        botSay('¿Qué formulario necesitas? Puedo abrirte el de adopción, acogida, voluntariado, donaciones, socio/a o contacto:', { then: pushFormQuicks });
+        botSay('¿Qué necesitas? Puedo abrirte el formulario de adopción, donaciones, socio/a o contacto, o darte el enlace oficial de acogida y voluntariado:', { then: pushFormQuicks });
         return;
       }
 
@@ -1255,27 +1251,25 @@
         '¡Gracias! Hemos recibido tu solicitud de adopción. Te responderemos lo antes posible.',
         { form_type: 'adopcion-animal', concepto: animal ? ('Consulta de adopción: ' + animal) : 'Solicitud de adopción' });
     }
+    // Formularios oficiales externos: la acogida y el alta de voluntariado se
+    // gestionan en Google Forms, así que el chat no duplica esos formularios.
+    var urlFormAcogida = 'https://docs.google.com/forms/d/e/1FAIpQLSfRFiKU5k0mMDCXTgPgwrv-xd5dap6yF0wIJ4f9qWxxtvVjKQ/viewform';
+    var urlFormVoluntariado = 'https://docs.google.com/forms/d/16COGCdUdT9y0BNer5t9HSKPHqounbgpGUJZ8CXQumP4/viewform';
+
     function formAcoge() {
-      renderForm('Acogida temporal', 'Ofrece un hogar temporal mientras el animal encuentra familia. Los gastos veterinarios se acuerdan con la protectora.',
-        [
-          { title: 'Tus datos', fields: '<label>Nombre *<input type="text" name="nombre" required maxlength="100" autocomplete="name"></label>' +
-            '<label>Email *<input type="email" name="email" required maxlength="250" autocomplete="email"></label>' +
-            '<label>Teléfono<input type="tel" name="telefono" maxlength="50" autocomplete="tel"></label>' },
-          { title: 'Detalles de acogida', fields: '<label>Tipo de acogida<input type="text" name="tipo_acogida" maxlength="120" placeholder="Gato, perro, urgencia, cuidados…"></label>' +
-            '<label>Tiempo disponible<input type="text" name="duracion" maxlength="120" placeholder="¿Durante cuánto tiempo podrías acoger?"></label>' +
-            '<label>Convivencia<input type="text" name="convivencia" maxlength="200" placeholder="Otros animales, niños, vivienda…"></label>' +
-            '<label>Mensaje *<textarea name="mensaje" required maxlength="4000" placeholder="¿Tienes otros animales o niños? ¿Qué tipo de acogida puedes ofrecer?"></textarea></label>' }
-        ],
-        '¡Gracias! Hemos recibido tu interés en acoger. Te contactaremos pronto.',
-        { form_type: 'acogida', concepto: 'Solicitud de acogida' });
+      setStatus('Solicitud de acogida');
+      botSay('La solicitud de acogida se hace en el formulario oficial. Rellénalo y te contactaremos para orientarte:<br>' +
+        '<a class="chat-link" href="' + urlFormAcogida + '" target="_blank" rel="noopener noreferrer">Rellenar el formulario de acogida</a>');
     }
     function formVol() {
-      // La solicitud oficial es el Form 1: es la única entrada que el backend
-      // sincroniza con el gestor de voluntariado. El chat no duplica el alta.
-      var url = 'https://docs.google.com/forms/d/16COGCdUdT9y0BNer5t9HSKPHqounbgpGUJZ8CXQumP4/viewform';
+      // La solicitud oficial es la única entrada que el backend sincroniza con
+      // el gestor de voluntariado. El chat no duplica el alta.
       setStatus('Solicitud de voluntariado');
-      botSay('El alta de voluntariado empieza con la solicitud oficial. Rellénala y te enviaremos por email el enlace del curso y, después, el del compromiso:<br>' +
-        '<a class="chat-link" href="' + url + '" target="_blank" rel="noopener noreferrer">Rellenar la solicitud oficial</a>');
+      botSay('El alta de voluntariado se hace en tres pasos:<br>' +
+        '<strong>1. Solicitud.</strong> Rellena el formulario oficial con tus datos, disponibilidad y la actividad que te interesa.<br>' +
+        '<strong>2. Curso.</strong> Si encaja, recibirás un enlace personal para descargar, firmar y subir el documento del curso.<br>' +
+        '<strong>3. Compromiso.</strong> Al validar el curso recibirás el enlace del compromiso; con él se completa el alta.<br>' +
+        '<a class="chat-link" href="' + urlFormVoluntariado + '" target="_blank" rel="noopener noreferrer">Rellenar la solicitud oficial</a>');
     }
     function formContact(subject) {
       renderForm('Contacto', 'Escríbenos y te responderemos lo antes posible.',
