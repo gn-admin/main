@@ -25,7 +25,6 @@ const RAIZ = path.resolve(__dirname, '..');
 const SITE_POR_DEFECTO = 'https://www.gruponebak.net';
 const PAGINAS_FIJAS = [
   '',
-  'adopciones/',
   'gatos-en-adopcion/',
   'perros-en-adopcion/',
   'otros-en-adopcion/',
