@@ -127,14 +127,18 @@ function cabeceraSeo(post, pagina, siteUrl) {
     '<meta name="twitter:title" content="' + esc(tituloSeo(post)) + '">',
     '<meta name="twitter:description" content="' + esc(descripcionSeo(post)) + '">'
   ];
-  const imagenSocial = siteUrl.replace(/\/$/, '') + '/assets/images/og/logo-social.png';
+  const logoSocial = siteUrl.replace(/\/$/, '') + '/assets/images/og/logo-social.png';
+  const imagenSocial = imagen || logoSocial;
+  const altSocial = (imagen && (post.imageAlt || (post.coverImage && post.coverImage.alt) || post.title)) || 'Logo de Grupo Nebak';
   lineas.push('<meta property="og:image" content="' + esc(imagenSocial) + '">');
-  lineas.push('<meta property="og:image:type" content="image/png">');
-  lineas.push('<meta property="og:image:width" content="1200">');
-  lineas.push('<meta property="og:image:height" content="630">');
-  lineas.push('<meta property="og:image:alt" content="Logo de Grupo Nebak">');
+  if (imagenSocial === logoSocial) {
+    lineas.push('<meta property="og:image:type" content="image/png">');
+    lineas.push('<meta property="og:image:width" content="1200">');
+    lineas.push('<meta property="og:image:height" content="630">');
+  }
+  lineas.push('<meta property="og:image:alt" content="' + esc(altSocial) + '">');
   lineas.push('<meta name="twitter:image" content="' + esc(imagenSocial) + '">');
-  lineas.push('<meta name="twitter:image:alt" content="Logo de Grupo Nebak">');
+  lineas.push('<meta name="twitter:image:alt" content="' + esc(altSocial) + '">');
   lineas.push(jsonLd(post, canonical, siteUrl));
   return lineas.join('\n  ');
 }
