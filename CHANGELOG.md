@@ -9,6 +9,7 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 - Fichas de «otros en adopción»: el enlace «Volver» apunta a `otros-en-adopcion/` (antes caía en historias) y la ficha se renderiza con el formato de animal en adopción.
 - Acogida: el formulario propio de `acoge/` se sustituye por un botón al formulario oficial de Google Forms.
 - Chat: se elimina el formulario de acogida y se ofrece el enlace oficial; el voluntariado pasa a mostrar los tres pasos del alta (solicitud, curso y compromiso) y el enlace a su formulario oficial.
+- Historias: los grupos (`animal_grupo`) dejan de tener un apartado propio y aparecen como una historia más del mismo feed, con su etiqueta «Grupo». En el texto de ayuda se añade el acceso a «Otras especies» de adopciones.
 
 ## 2026-12-04
 

@@ -43,11 +43,21 @@
     var c = norm(cat);
     if (c.indexOf('adopt') !== -1) return 'is-adopted';
     if (c.indexOf('acog') !== -1) return 'is-foster';
+    if (c.indexOf('grupo') !== -1) return 'is-group';
     if (c.indexOf('gato') !== -1 || c.indexOf('perro') !== -1) return 'is-adoption';
     if (c.indexOf('evento') !== -1) return 'is-event';
     if (c.indexOf('d.e.p') !== -1 || c.indexOf('dep') !== -1 || c.indexOf('sc') !== -1) return 'is-memory';
     if (c.indexOf('caso') !== -1) return 'is-case';
     return 'is-default';
+  }
+
+  // Los grupos se muestran como una historia más dentro del mismo feed.
+  function isGroupPost(post) {
+    return !!(post && (post.isGroup === true || String(post.type || '') === 'animal_grupo'));
+  }
+
+  function displayCategory(post) {
+    return isGroupPost(post) ? 'Grupo' : ((post && post.category) || 'Historias');
   }
 
   function card(post) {
@@ -56,7 +66,7 @@
       ? HistoriasAPI.fallbackImage(post.image)
       : (post.image || 'assets/images/logo.jpg');
     if (image && image.indexOf('http') !== 0 && image.indexOf('../') !== 0) image = raizRelativa() + image;
-    var cat = post.category || 'Historias';
+    var cat = displayCategory(post);
     var date = post.dateFormatted || post.date || '';
     return '<article class="card post-card story-feed-card reveal is-visible ' + categoryTone(cat) + '">' +
       '<a class="story-feed-media" href="' + url + '" aria-label="' + esc(post.title) + '">' +
@@ -75,7 +85,7 @@
     var seen = {};
     var out = [];
     posts.forEach(function (p) {
-      var c = (p.category || '').trim();
+      var c = displayCategory(p).trim();
       if (!c || seen[c]) return;
       seen[c] = true;
       out.push(c);
@@ -111,7 +121,7 @@
 
     HistoriasAPI.load().then(function () {
       var posts = HistoriasAPI.getAllPosts().filter(function (p) {
-        return !isExcludedCategory(p.category);
+        return isGroupPost(p) || !isExcludedCategory(p.category);
       });
       if (counter) counter.textContent = posts.length + (posts.length === 1 ? ' historia' : ' historias');
 
@@ -130,9 +140,9 @@
       function filtered() {
         var q = norm(state.q);
         var list = posts.filter(function (p) {
-          if (state.cat !== 'all' && (p.category || '') !== state.cat) return false;
+          if (state.cat !== 'all' && displayCategory(p) !== state.cat) return false;
           if (!q) return true;
-          var hay = norm([p.title, p.excerpt, p.category, (p.tags || []).join(' ')].join(' '));
+          var hay = norm([p.title, p.excerpt, displayCategory(p), (p.tags || []).join(' ')].join(' '));
           return hay.indexOf(q) !== -1;
         });
         if (state.sort === 'old') list = list.slice().reverse();

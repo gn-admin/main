@@ -424,6 +424,7 @@ input:focus, textarea:focus { border-color: var(--brand); outline: none; box-sha
 .legend-dot.is-event { background: #d6a11a; }
 .legend-dot.is-memory { background: #7b8794; }
 .legend-dot.is-case { background: #b36a2e; }
+.legend-dot.is-group { background: #6b4fa8; }
 .legend-dot.is-default { background: var(--brand); }
 .historias-intro { margin-bottom: 1rem; }
 .historias-note { margin: 0; }
@@ -442,6 +443,7 @@ input:focus, textarea:focus { border-color: var(--brand); outline: none; box-sha
 .story-feed-card.is-event .story-badge { color: #8a6507; }
 .story-feed-card.is-memory .story-badge { color: #4b5563; }
 .story-feed-card.is-case .story-badge { color: #7a4b1e; }
+.story-feed-card.is-group .story-badge { color: #5b3f96; }
 @media (min-width: 900px) {
   .historias-hero .lead { max-width: 62ch; }
 }

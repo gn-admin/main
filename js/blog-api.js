@@ -3,20 +3,40 @@ var HistoriasAPI = (function () {
   'use strict';
   var FALLBACK_IMAGE = 'assets/images/logo.jpg';
 
+  // El feed de historias es el resto editorial más los grupos, que se muestran
+  // como una historia más (sin apartado propio).
+  var SECCIONES = ['historias', 'grupos'];
+
   function api() {
     return (typeof PublicacionesAPI !== 'undefined') ? PublicacionesAPI : null;
+  }
+
+  function mergePosts(a) {
+    var out = [];
+    var seen = {};
+    SECCIONES.forEach(function (s) {
+      (a.getPostsFor(s) || []).forEach(function (p) {
+        if (!p || !p.slug || seen[p.slug]) return;
+        seen[p.slug] = true;
+        out.push(p);
+      });
+    });
+    out.sort(function (x, y) {
+      return String(y.date || '').localeCompare(String(x.date || ''));
+    });
+    return out;
   }
 
   function load() {
     var a = api();
     if (!a) return Promise.resolve({ site: {}, posts: [] });
-    return a.load(['historias']).then(function () {
-      return { site: a.getSiteConfig(), posts: a.getPostsFor('historias') };
+    return a.load(SECCIONES).then(function () {
+      return { site: a.getSiteConfig(), posts: mergePosts(a) };
     });
   }
-  // El índice de historias lee la sección 'historias' (el resto editorial), no
-  // el catálogo completo: así una sección en real no arrastra datos locales.
-  function getAllPosts() { var a = api(); return a ? a.getPostsFor('historias') : []; }
+  // El índice de historias lee 'historias' y 'grupos', no el catálogo completo:
+  // así una sección en real no arrastra datos locales.
+  function getAllPosts() { var a = api(); return a ? mergePosts(a) : []; }
   function getPostBySlug(slug) { var a = api(); return a ? a.getPostBySlug(slug) : null; }
   // Detalle asíncrono: usa 'publicacion&slug=' en modo real y cae al listado.
   function loadPost(slug) {

@@ -199,6 +199,12 @@ var PublicacionesAPI = (function () {
     return !!species && species !== 'perro' && species !== 'gato';
   }
 
+  // Los grupos (`animal_grupo`) comparten categoría con la especie (perros,
+  // gatos), pero además forman su propia sección para el feed de historias.
+  function esGrupoPost(post) {
+    return !!(post && (post.isGroup === true || String(post.type || '') === 'animal_grupo'));
+  }
+
   function normalizeDataset(data) {
     var site = (data && data.site) ? data.site : {};
     var posts = (data && Array.isArray(data.posts)) ? data.posts.map(normalizePost).filter(Boolean) : [];
@@ -261,6 +267,15 @@ var PublicacionesAPI = (function () {
         if (!isFosterActive(post)) return;
         var exists = bySection['acogidas'].some(function (p) { return p.slug === post.slug; });
         if (!exists) bySection['acogidas'].push(post);
+      });
+      // Un grupo pertenece a su categoría de especie y también a «grupos», que
+      // es el feed que consume historias. Así la tarjeta no desaparece de
+      // perros/gatos y sí aparece como una historia más.
+      if (!bySection['grupos']) bySection['grupos'] = [];
+      posts.forEach(function (post) {
+        if (!esGrupoPost(post)) return;
+        var exists = bySection['grupos'].some(function (p) { return p.slug === post.slug; });
+        if (!exists) bySection['grupos'].push(post);
       });
       realSections().forEach(function (section) {
         var list = section === 'otros' ? posts.filter(esOtroPost) : (bySection[section] || []);
@@ -538,6 +553,7 @@ var PublicacionesAPI = (function () {
         continue;
       }
       if (fakeSectionFor(post) === section) out.push(post);
+      else if (section === 'grupos' && esGrupoPost(post)) out.push(post);
     }
     return out;
   }
