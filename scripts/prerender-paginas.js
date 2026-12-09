@@ -28,6 +28,7 @@ function seccionDe(post) {
   const categoria = String((post && post.category) || '');
   if (/gatos/i.test(categoria)) return 'gatos';
   if (/perros/i.test(categoria)) return 'perros';
+  if (/otros/i.test(categoria)) return 'otros';
   return 'historias';
 }
 
@@ -177,7 +178,7 @@ function generarHtml(post, pagina, shell, siteUrl) {
   );
   html = html.replace(
     '</body>',
-    '<script src="../js/post-template.js?v=22"></script>\n' +
+    '<script src="../js/post-template.js?v=25"></script>\n' +
     '<script>PostTemplate.initCarousels(document);</script>\n\n' +
     '</body>'
   );

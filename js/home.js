@@ -118,13 +118,20 @@
     var api = (typeof PublicacionesAPI !== 'undefined') ? PublicacionesAPI : null;
     if (!api) return;
 
-    var sections = ['gatos', 'perros', 'acogidas', 'eventos', 'historias'];
+    var sections = ['gatos', 'perros', 'otros', 'acogidas', 'eventos', 'historias'];
     api.load(sections).then(function () {
-      // Animals for marquee + carousel
-      var animals = [];
-      ['gatos', 'perros', 'acogidas'].forEach(function (s) {
-        animals = animals.concat(api.getPostsFor(s) || []);
+      // Animals for marquee + carousel. Se combinan por turnos para que las
+      // especies de «otros» no queden siempre detrás de perros y gatos.
+      var groups = ['gatos', 'perros', 'otros', 'acogidas'].map(function (s) {
+        return api.getPostsFor(s) || [];
       });
+      var animals = [];
+      var max = groups.reduce(function (n, list) { return Math.max(n, list.length); }, 0);
+      for (var i = 0; i < max; i++) {
+        groups.forEach(function (list) {
+          if (list[i]) animals.push(list[i]);
+        });
+      }
       animals = uniquePosts(animals);
 
       // Marquee: only names + icon

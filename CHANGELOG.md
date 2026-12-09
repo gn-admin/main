@@ -2,6 +2,12 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-09
+
+- Inicio: la marquesina y el carrusel de animales incluyen también las especies de «otros en adopción» (no solo perros y gatos). Los animales se combinan por turnos entre secciones para que las otras especies aparezcan pronto.
+- En la marquesina, los animales que no son perro ni gato usan el icono genérico de huella (🐾).
+- Fichas de «otros en adopción»: el enlace «Volver» apunta a `otros-en-adopcion/` (antes caía en historias) y la ficha se renderiza con el formato de animal en adopción.
+
 ## 2026-12-04
 
 - Alta de voluntariado rediseñada en dos pasos: primero se pide siempre el DNI/NIE y la comprobación se hace al enviar; si es correcta, se muestra solo el formulario para subir el documento de la fase (curso o compromiso).

@@ -152,10 +152,12 @@
     var cat = String(post.category || '');
     if (from === 'gatos') return { href: '../gatos-en-adopcion/', label: 'Volver a gatos en adopción' };
     if (from === 'perros') return { href: '../perros-en-adopcion/', label: 'Volver a perros en adopción' };
+    if (from === 'otros') return { href: '../otros-en-adopcion/', label: 'Volver a otros en adopción' };
     if (from === 'eventos') return { href: '../', label: 'Volver al inicio' };
     if (from === 'historias') return { href: '../historias/', label: 'Volver a historias' };
     if (cat === 'Gatos en adopción') return { href: '../gatos-en-adopcion/', label: 'Volver a gatos en adopción' };
     if (cat === 'Perros en adopción') return { href: '../perros-en-adopcion/', label: 'Volver a perros en adopción' };
+    if (cat === 'Otros en adopción' || cat === 'Otros') return { href: '../otros-en-adopcion/', label: 'Volver a otros en adopción' };
     if (/evento/i.test(cat)) return { href: '../', label: 'Volver al inicio' };
     return { href: '../historias/', label: 'Volver a historias' };
   }
@@ -164,6 +166,7 @@
     var cat = String(post.category || '');
     if (cat === 'Adoptados') return false;
     return !!post.publication || cat === 'Gatos en adopción' || cat === 'Perros en adopción' ||
+      cat === 'Otros en adopción' || cat === 'Otros' ||
       cat === 'Acogida' || cat === 'Acogidas' || cat === 'Caso externo';
   }
 
