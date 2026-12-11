@@ -36,6 +36,7 @@
   var token = '';
   var datos = null;
   var dniVerificado = '';
+  var documentoCache = null;
   var recaptcha = { cargando: null, widget: null, usado: false, pendiente: null, timer: null };
 
   function porId(id) { return document.getElementById(id); }
@@ -136,6 +137,38 @@
     return fase === 'compromiso' ? 'Documento de compromiso' : 'Documento de curso';
   }
 
+  // Extrae el ID de un enlace de archivo de Drive. Sirve para saber si el
+  // documento de la fase se puede pedir al Web App y editar en el navegador.
+  function driveIdDocumento(url) {
+    var u = String(url || '');
+    var m = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i);
+    if (m) return m[1];
+    m = u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]+)/i);
+    return m ? m[1] : '';
+  }
+
+  function base64ABytes(b64) {
+    var bin = window.atob(String(b64 || ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  // El PDF de la fase se pide una sola vez al Web App (base64) y se reutiliza
+  // mientras dure la página. Evita descargarlo y volver a subirlo a mano.
+  function cargarDocumentoFase() {
+    if (documentoCache) return Promise.resolve(documentoCache);
+    return pedir('alta-voluntariado-documento', { t: token, dni: dniVerificado }).then(function (d) {
+      var bytes = base64ABytes(d && d.archivo_base64);
+      if (!bytes.length) throw new Error('No se pudo cargar el documento de esta fase.');
+      documentoCache = bytes;
+      return bytes;
+    }).catch(function (err) {
+      if (err && (err.code === 403 || err.code === 404 || err.code === 409 || err.code === 410)) throw err;
+      throw new Error('No se pudo preparar el documento para editarlo. Descárgalo y ábrelo con «Abrir otro».');
+    });
+  }
+
   function pintarProgreso(paso) {
     var items = document.querySelectorAll('#altaProgreso .alta-progress-step');
     for (var i = 0; i < items.length; i++) {
@@ -152,6 +185,8 @@
     var wrap = porId('altaDocWrap');
     var sinDoc = porId('altaSinDoc');
     var titulo = porId('altaDocTitulo');
+    var editar = porId('altaEditar');
+    var nota = porId('altaDocNota');
     var url = String(d.documento_pdf_url || '');
     var fase = d.fase === 'compromiso' ? 'compromiso' : 'curso';
     if (/^https?:\/\//i.test(url) && descarga) {
@@ -162,13 +197,35 @@
         descarga.textContent = fase === 'compromiso' ? 'Abrir documento de compromiso' : 'Descargar documento de curso';
       }
       if (titulo) titulo.textContent = fase === 'compromiso' ? 'Documento de compromiso' : 'Documento de curso';
+      var editable = !!driveIdDocumento(url);
+      if (editar) editar.hidden = !editable;
+      if (nota) nota.textContent = editable
+        ? 'Descárgalo y fírmalo, o edítalo aquí mismo y envíalo sin salir.'
+        : 'Descárgalo, fírmalo y súbelo aquí.';
       wrap.hidden = false;
       sinDoc.hidden = true;
     } else {
       if (descarga) descarga.removeAttribute('href');
+      if (editar) editar.hidden = true;
+      if (nota) nota.textContent = 'Descárgalo, fírmalo y súbelo aquí.';
       wrap.hidden = true;
       sinDoc.hidden = false;
     }
+  }
+
+  function abrirEditor() {
+    if (!datos || !window.NebakPdfEditor) return;
+    var url = String(datos.documento_pdf_url || '');
+    if (!driveIdDocumento(url)) return;
+    var fase = datos.fase === 'compromiso' ? 'compromiso' : 'curso';
+    errorEn('altaArchivoError', '');
+    window.NebakPdfEditor.open({
+      loader: cargarDocumentoFase,
+      downloadUrl: url,
+      title: nombreFase(fase),
+      filename: 'documento-' + fase + '-firmado.pdf',
+      onSubmit: function (file) { return subirArchivo(file); }
+    });
   }
 
   function mostrarOk(titulo, mensaje, completo) {
@@ -312,6 +369,7 @@
     var boton = porId('altaDniBtn');
     var valor = input ? input.value : '';
     errorEn('altaDniError', '');
+    documentoCache = null;
     if (!valor.trim()) { errorEn('altaDniError', 'Introduce tu DNI/NIE.'); return; }
     if (!validarDni(valor)) { errorEn('altaDniError', 'El DNI/NIE no tiene un formato válido.'); return; }
 
@@ -410,24 +468,21 @@
     });
   }
 
-  function alSubir(ev) {
-    if (ev) ev.preventDefault();
-    var input = porId('altaArchivo');
-    var boton = porId('altaSubirBtn');
-    var file = input && input.files && input.files[0];
-    errorEn('altaArchivoError', '');
-    if (!file) { errorEn('altaArchivoError', 'Selecciona el documento firmado.'); return; }
+  function validarArchivo(file) {
+    if (!file) throw new Error('Selecciona el documento firmado.');
     if (file.size > MAX_BYTES) {
-      errorEn('altaArchivoError', 'El archivo supera los 5 MB. Prueba con un PDF más ligero o una foto de menor tamaño.');
-      return;
+      throw new Error('El archivo supera los 5 MB. Prueba con un PDF más ligero o una foto de menor tamaño.');
     }
     if (MIMES.indexOf(String(file.type || '').toLowerCase()) === -1 && !extensionValida(file.name)) {
-      errorEn('altaArchivoError', 'Solo se admiten PDF o imágenes JPG, PNG o WebP.');
-      return;
+      throw new Error('Solo se admiten PDF o imágenes JPG, PNG o WebP.');
     }
+  }
 
-    bloquear(boton, true, 'Subiendo…');
-    tokenRecaptcha().then(function (recaptchaToken) {
+  function subirArchivo(file) {
+    return Promise.resolve().then(function () {
+      validarArchivo(file);
+      return tokenRecaptcha();
+    }).then(function (recaptchaToken) {
       return leerArchivo(file).then(function (base64) {
         if (base64.length * 0.75 > MAX_BYTES) {
           throw new Error('El archivo supera los 5 MB. Prueba con un PDF más ligero.');
@@ -446,7 +501,18 @@
     }).then(function () {
       mostrarOk('Documento recibido', 'Hemos guardado tu documento. El equipo lo revisará y te avisará si necesita algo más.', true);
       texto('altaMensaje', 'Documento recibido. El equipo lo revisará y te avisará si necesita algo más.');
-    }).catch(function (err) {
+    });
+  }
+
+  function alSubir(ev) {
+    if (ev) ev.preventDefault();
+    var input = porId('altaArchivo');
+    var boton = porId('altaSubirBtn');
+    var file = input && input.files && input.files[0];
+    errorEn('altaArchivoError', '');
+
+    bloquear(boton, true, 'Subiendo…');
+    subirArchivo(file).catch(function (err) {
       errorEn('altaArchivoError', (err && err.message) || 'No se pudo enviar el documento. Inténtalo de nuevo.');
     }).then(function () {
       bloquear(boton, false, 'Subir documento firmado');
@@ -507,6 +573,8 @@
     if (formSubida) formSubida.addEventListener('submit', alSubir);
     var archivo = porId('altaArchivo');
     if (archivo) archivo.addEventListener('change', actualizarArchivo);
+    var editar = porId('altaEditar');
+    if (editar) editar.addEventListener('click', abrirEditor);
   }
 
   if (document.readyState === 'loading') {

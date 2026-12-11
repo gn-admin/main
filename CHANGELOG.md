@@ -2,6 +2,12 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-11
+
+- Alta de voluntariado: el documento de la fase (curso o compromiso) se puede editar y firmar online sin descargarlo antes. El botón «Editar y firmar online» abre un editor a pantalla completa con texto, imagen, firma, tick y X; el resultado se descarga o se envía directamente con el mismo flujo de subida y reCAPTCHA.
+- El PDF se pide al Web App (`alta-voluntariado-documento`) en base64, reutilizando el supertoken y el DNI ya verificados. El editor carga pdf.js y pdf-lib bajo demanda desde cdnjs y usa la paleta verde de la marca.
+- Requiere desplegar en Apps Script los cambios de `Code.gs` y `Voluntarios.gs` (nuevo endpoint) antes de publicar la web.
+
 ## 2026-12-09
 
 - Inicio: la marquesina y el carrusel de animales incluyen también las especies de «otros en adopción» (no solo perros y gatos). Los animales se combinan por turnos entre secciones para que las otras especies aparezcan pronto.

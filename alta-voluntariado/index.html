@@ -8,9 +8,9 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#1fbf5b">
-  <link rel="stylesheet" href="../css/main.css?v=17">
+  <link rel="stylesheet" href="../css/main.css?v=19">
   <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data: https://www.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com https://www.google.com; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com https://www.google.com; worker-src 'self' blob:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none';">
 </head>
 <body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -74,10 +74,13 @@
             <span class="alta-doc-icon" aria-hidden="true">⇩</span>
             <div>
               <strong id="altaDocTitulo">Documento de la fase</strong>
-              <p class="alta-note">Descárgalo, fírmalo y súbelo aquí.</p>
+              <p id="altaDocNota" class="alta-note">Descárgalo y fírmalo, o edítalo aquí mismo y envíalo sin salir.</p>
             </div>
           </div>
-          <a id="altaDoc" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Descargar documento</a>
+          <div class="alta-doc-actions">
+            <a id="altaDoc" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Descargar documento</a>
+            <button id="altaEditar" class="btn btn-primary" type="button" hidden>Editar y firmar online</button>
+          </div>
         </div>
         <p id="altaSinDoc" class="alta-note" hidden>Si no ves el documento, escríbenos y te lo enviamos.</p>
 
@@ -112,7 +115,77 @@
 
 <footer class="site-footer"><div class="container footer-grid"><div><h3>Grupo Nebak</h3><p>Asociación de adopción de animales y control de colonias de gatos en Irún desde 2018.</p><div class="socials"><a href="https://www.instagram.com/nebakadopciones/"><img src="../assets/images/ig.png" alt="Instagram"></a><a href="https://www.facebook.com/Grupo-Nebak-Adopciones-103775221237263"><img src="../assets/images/fb.png" alt="Facebook"></a><a href="https://www.youtube.com/channel/UCpWZP5Q_lC5PaCnrRw4uQRw/channels"><img src="../assets/images/yt.png" alt="YouTube"></a><a href="https://twitter.com/NebakAdopciones"><img src="../assets/images/tw.png" alt="Twitter"></a><a href="http://t.me/gruponebak"><img src="../assets/images/tg.png" alt="Telegram"></a></div></div><div><h3>Contacto</h3><ul class="footer-links"><li><a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a></li><li>625 140 588 / 600 042 594 / 659 487 771</li></ul></div><div><h3>Enlaces</h3><ul class="footer-links"><li><a href="../">Inicio</a></li><li><a href="../politicas-de-cookies/">Política de Cookies</a></li><li><a href="../politica-de-privacidad/">Política de Privacidad</a></li></ul></div></div><div class="container footer-bottom"><span>© <span data-year></span> Grupo Nebak</span><span>Hecho con cariño por los animales</span></div></footer>
 
+<div id="pdfEd" class="pdfed" role="dialog" aria-modal="true" aria-labelledby="pdfEdTitle" hidden>
+  <div class="pdfed-top">
+    <div class="pdfed-brand">
+      <img src="../assets/images/logo.jpg" alt="" width="30" height="30">
+      <div>
+        <h2 id="pdfEdTitle">Editar documento</h2>
+        <p id="pdfEdFname" class="pdfed-fname"></p>
+      </div>
+    </div>
+    <div class="pdfed-top-actions">
+      <label class="btn btn-secondary pdfed-btn" for="pdfEdInput">Abrir otro</label>
+      <input id="pdfEdInput" type="file" accept="application/pdf" hidden>
+      <button id="pdfEdDownload" class="btn btn-secondary pdfed-btn" type="button" disabled>Descargar</button>
+      <button id="pdfEdSend" class="btn btn-primary pdfed-btn" type="button" hidden>Enviar documento</button>
+      <button id="pdfEdClose" class="pdfed-close" type="button" aria-label="Cerrar el editor">✕</button>
+    </div>
+  </div>
+
+  <div class="pdfed-tools" role="toolbar" aria-label="Herramientas del editor">
+    <div class="pdfed-group">
+      <button id="pdfEdText" class="pdfed-tb" type="button" title="Añadir texto">Texto</button>
+      <button id="pdfEdImg" class="pdfed-tb" type="button" title="Añadir imagen">Imagen</button>
+      <input id="pdfEdImgInput" type="file" accept="image/*" hidden>
+      <button id="pdfEdSign" class="pdfed-tb" type="button" title="Crear y colocar tu firma">Firma</button>
+      <button id="pdfEdTick" class="pdfed-tb" type="button" title="Marcar casillas con un tick">Tick</button>
+      <button id="pdfEdCross" class="pdfed-tb" type="button" title="Marcar casillas con una X">X</button>
+    </div>
+    <div class="pdfed-group">
+      <button id="pdfEdUndo" class="pdfed-tb" type="button" title="Deshacer (Ctrl+Z)" disabled>↶</button>
+      <button id="pdfEdRedo" class="pdfed-tb" type="button" title="Rehacer (Ctrl+Y)" disabled>↷</button>
+    </div>
+    <div class="pdfed-group">
+      <button id="pdfEdZoomOut" class="pdfed-tb" type="button" title="Alejar">−</button>
+      <span id="pdfEdZoomLbl" class="pdfed-zoom">100%</span>
+      <button id="pdfEdZoomIn" class="pdfed-tb" type="button" title="Acercar">＋</button>
+      <button id="pdfEdZoomFit" class="pdfed-tb" type="button" title="Ajustar al ancho">Ajustar</button>
+    </div>
+    <div id="pdfEdSel" class="pdfed-group pdfed-sel">
+      <span id="pdfEdTextProps" class="pdfed-props">
+        <label class="pdfed-fld" id="pdfEdFsLbl">Tamaño <input id="pdfEdFs" type="number" min="6" max="200" value="16"></label>
+        <label class="pdfed-fld">Color <input id="pdfEdFc" type="color" value="#000000"></label>
+      </span>
+      <button id="pdfEdDup" class="pdfed-tb" type="button" title="Duplicar (Ctrl+D)">Duplicar</button>
+      <button id="pdfEdDel" class="pdfed-tb pdfed-danger" type="button" title="Borrar (Supr)">Borrar</button>
+    </div>
+  </div>
+
+  <p id="pdfEdStatus" class="pdfed-status" role="status" aria-live="polite">Cargando documento…</p>
+  <div id="pdfEdMain" class="pdfed-main">
+    <div id="pdfEdEmpty" class="pdfed-empty">Cargando documento…</div>
+  </div>
+
+  <div id="pdfEdSignModal" class="pdfed-modal">
+    <div class="pdfed-box" role="dialog" aria-modal="true" aria-labelledby="pdfEdSignTitle">
+      <h3 id="pdfEdSignTitle">Crea tu firma</h3>
+      <p class="pdfed-modal-note">Dibuja con el ratón o el dedo. El fondo será transparente.</p>
+      <canvas id="pdfEdPad" width="1000" height="400"></canvas>
+      <div class="pdfed-sign-row">
+        <input id="pdfEdPc" type="color" value="#111827" title="Color del trazo">
+        <label class="pdfed-fld">Grosor <input id="pdfEdPw" type="range" min="1" max="12" value="3"></label>
+        <button id="pdfEdPClear" class="btn btn-secondary pdfed-btn" type="button">Borrar</button>
+        <span class="pdfed-spacer"></span>
+        <button id="pdfEdPCancel" class="btn btn-secondary pdfed-btn" type="button">Cancelar</button>
+        <button id="pdfEdPOk" class="btn btn-primary pdfed-btn" type="button">Usar firma</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="../js/data-source.js?v=7"></script>
-<script src="../js/alta-voluntariado.js?v=2"></script>
+<script src="../js/editor-pdf.js?v=1"></script>
+<script src="../js/alta-voluntariado.js?v=4"></script>
 </body>
 </html>

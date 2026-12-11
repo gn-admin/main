@@ -34,6 +34,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - Honeypot y limite de 5 envios por sesion/30 minutos en cliente.
 - La secret de reCAPTCHA no se guarda en el repo; solo en EmailJS.
 - Alta de voluntariado (`alta-voluntariado/`): flujo propio en dos pasos (DNI -> documento) con reCAPTCHA v2 invisible en ambos pasos; no pasa por EmailJS. Los enlaces de descarga salen de `VOLUNTARIADO_CURSO_PDF_URL` y `VOLUNTARIADO_COMPROMISO_PDF_URL` en GAS.
+- El documento de la fase se puede editar online sin descargarlo antes: el cliente pide el PDF al endpoint `alta-voluntariado-documento` (GAS, base64) y lo abre con pdf.js/pdf-lib; el editor permite texto, imagen, firma y marcas, y descarga o sube el resultado con el flujo existente.
 
 ## Paginas legales
 
