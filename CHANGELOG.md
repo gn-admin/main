@@ -2,6 +2,16 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-12
+
+- Firma del contrato de adopcion en la web publica (`firma-contrato/`): flujo en tres pasos (DNI/NIE -> codigo por email -> firma). Tras verificar se puede descargar el contrato para firmarlo a mano y subir el PDF o una foto, o abrirlo en el editor PDF y firmarlo online.
+- El correo inicial solo lleva el enlace; el codigo se genera y se envia al introducir el DNI en la pagina, para que el primer codigo no quede invalidado por el paso siguiente.
+- El reenvio del codigo exige el email del contrato y que coincida con el DNI del adoptante; los intentos de DNI/codigo y los envios de correo quedan limitados en el servidor.
+- reCAPTCHA v2 invisible en DNI, reenvio, verificacion y guardado. El backend usa `RECAPTCHA_SECRET_CONTRATO` y, si no existe, `RECAPTCHA_SECRET_VOLUNTARIADO`.
+- Nuevos endpoints publicos de Apps Script: `contrato-firma-estado`, `contrato-firma-dni`, `contrato-firma-reenviar` y `contrato-firma-documento`; `contrato-firma-verificar` acepta DNI + OTP y `contrato-firma-guardar` acepta el PDF editado online o un archivo subido, ademas del modo legado con `firma`.
+- Los enlaces nuevos apuntan a `https://www.gruponebak.net/firma-contrato/?token=...`. La pagina antigua `firma.html` redirige en produccion al flujo nuevo (en local sigue disponible para las pruebas).
+- Requiere desplegar `Code.gs` en Apps Script y publicar la web antes de enviar enlaces nuevos.
+
 ## 2026-12-11
 
 - Alta de voluntariado: el documento de la fase (curso o compromiso) se puede editar y firmar online sin descargarlo antes. El botón «Editar y firmar online» abre un editor a pantalla completa con texto, imagen, firma, tick y X; el resultado se descarga o se envía directamente con el mismo flujo de subida y reCAPTCHA.

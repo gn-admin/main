@@ -36,6 +36,15 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - Alta de voluntariado (`alta-voluntariado/`): flujo propio en dos pasos (DNI -> documento) con reCAPTCHA v2 invisible en ambos pasos; no pasa por EmailJS. Los enlaces de descarga salen de `VOLUNTARIADO_CURSO_PDF_URL` y `VOLUNTARIADO_COMPROMISO_PDF_URL` en GAS.
 - El documento de la fase se puede editar online sin descargarlo antes: el cliente pide el PDF al endpoint `alta-voluntariado-documento` (GAS, base64) y lo abre con pdf.js/pdf-lib; el editor permite texto, imagen, firma y marcas, y descarga o sube el resultado con el flujo existente.
 
+## Firma del contrato de adopción
+
+- Pagina publica `firma-contrato/`: pasos DNI/NIE -> codigo OTP por email -> elegir firma manual (descargar y subir PDF/foto) o firma online con el editor PDF (`pdf.js` + `pdf-lib`).
+- El modelo del contrato se construye en el navegador con `js/contrato-textos.js` + `js/contrato-modelo.js` (copias de `admin-dashboard`) y el PDF sin firmar lo renderiza GAS con `generarPdfModelo`.
+- Endpoints publicos en `Code.gs`: `contrato-firma-estado` (GET), `contrato-firma-dni`, `contrato-firma-reenviar`, `contrato-firma-documento`, `contrato-firma-verificar` y `contrato-firma-guardar`.
+- El enlace personal nuevo es `https://www.gruponebak.net/firma-contrato/?token=...`; `iniciarFirmaContrato` usa `CONFIG.PUBLIC_WEB_BASE_URL`. La pagina antigua `firma.html` redirige en produccion y se mantiene en local para las pruebas.
+- reCAPTCHA v2 invisible con la misma site key publica del sitio. El secreto se lee de `RECAPTCHA_SECRET_CONTRATO`; si falta, se usa `RECAPTCHA_SECRET_VOLUNTARIADO` y, si tampoco existe, se deja pasar.
+- Limites: 5 intentos de OTP por codigo, 10 intentos de DNI, 8 envios de codigo por contrato y caducidad de 24 h.
+
 ## Paginas legales
 
 - `politicas-de-cookies/` explica cookies y almacenamiento local: preferencia en `nebak-cookie-consent-v2`, Google Fonts/Maps, reCAPTCHA, EmailJS, Google Forms y enlaces a redes sociales, con su duracion y como gestionarlas.

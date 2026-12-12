@@ -56,4 +56,5 @@ node scripts/exportar-datos.js --soft
 - Las versiones de assets (`?v=...`) deben incrementarse al cambiar JS/CSS relevantes.
 - El modo de formularios esta activo (`enabled: true`) con EmailJS + reCAPTCHA v2.
 - El alta de voluntariado (`alta-voluntariado/`) usa su propio flujo DNI -> documento con reCAPTCHA v2 invisible en ambos pasos; no pasa por EmailJS.
+- La firma del contrato de adopción vive en `firma-contrato/` (DNI -> OTP -> descarga/editor PDF). Los endpoints públicos son `contrato-firma-*` y el enlace nuevo es `PUBLIC_WEB_BASE_URL/firma-contrato/?token=...`.
 - El cliente lee primero JSON estatico (`data/publicaciones.json`) y usa GAS solo como fallback.

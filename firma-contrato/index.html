@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Firma del contrato de adopción | Grupo Nebak</title>
+  <meta name="description" content="Revisa y firma online el contrato de adopción de Grupo Nebak, o descárgalo para firmarlo a mano y subirlo.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#1fbf5b">
+  <link rel="stylesheet" href="../css/main.css?v=21">
+  <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com https://www.google.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.google.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none';">
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header"><div class="container header-inner">
+  <a class="brand" href="../" aria-label="Grupo Nebak, inicio"><img src="../assets/images/logo.jpg" alt="Logo de Grupo Nebak" width="40" height="40"><span>Grupo Nebak</span></a>
+</div></header>
+
+<main id="contenido">
+  <section class="page-hero"><div class="container">
+    <p class="eyebrow">Adopción</p>
+    <h1>Firma del contrato de adopción</h1>
+    <p class="lead">Este enlace es personal y caduca. Revisa el contrato y elige cómo firmarlo: a mano o con el editor online.</p>
+  </div></section>
+
+  <section class="section section--soft"><div class="container alta-layout firma-layout">
+    <div id="fcCargando" class="alta-card" role="status">Comprobando el enlace…</div>
+
+    <div id="fcError" class="alta-card alta-card--error" role="alert" hidden>
+      <h2 id="fcErrorTitulo">No podemos abrir este enlace</h2>
+      <p id="fcErrorTexto"></p>
+      <p class="alta-note">Si crees que es un error, escribe a <a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a>.</p>
+    </div>
+
+    <div id="fcContenido" hidden>
+      <ol class="alta-progress" id="fcProgreso" aria-label="Pasos de la firma">
+        <li class="alta-progress-step is-active" data-paso="1"><span>1</span> Identificación</li>
+        <li class="alta-progress-step" data-paso="2"><span>2</span> Código</li>
+        <li class="alta-progress-step" data-paso="3"><span>3</span> Firma</li>
+      </ol>
+
+      <div id="fcResumen" class="alta-card firma-resumen" hidden>
+        <p class="alta-badge">Contrato de adopción</p>
+        <h2>Contrato de <span id="fcAnimal">tu animal</span></h2>
+        <p class="alta-note">Adoptante: <strong id="fcNombre"></strong> · Estado: <strong id="fcEstado"></strong></p>
+      </div>
+
+      <form id="fcDniForm" class="alta-card" novalidate>
+        <div class="alta-step-head">
+          <span class="alta-step-num" aria-hidden="true">1</span>
+          <div>
+            <p class="alta-badge">Identificación</p>
+            <h2>Comprueba tu identidad</h2>
+          </div>
+        </div>
+        <p id="fcDniNota" class="alta-note">Introduce el DNI/NIE que indicaste en la adopción. Solo se usa para comprobar que este enlace es tuyo.</p>
+        <div class="alta-field">
+          <label for="fcDni">DNI/NIE</label>
+          <input id="fcDni" name="dni" type="text" autocomplete="off" spellcheck="false" maxlength="12" placeholder="12345678Z" required>
+        </div>
+        <p id="fcDniError" class="alta-error" role="alert" hidden></p>
+        <div class="alta-actions"><button id="fcDniBtn" class="btn btn-primary" type="submit">Comprobar DNI</button></div>
+        <p class="alta-secure">Protegido con reCAPTCHA. Tu DNI no se comparte con terceros.</p>
+      </form>
+
+      <form id="fcOtpForm" class="alta-card" hidden novalidate>
+        <div class="alta-step-head">
+          <span class="alta-step-num" aria-hidden="true">2</span>
+          <div>
+            <p class="alta-badge">Código por email</p>
+            <h2>Introduce el código</h2>
+          </div>
+        </div>
+        <p class="alta-note">Hemos enviado un código de 6 dígitos a <strong id="fcOtpEmail">tu correo</strong>. Escríbelo aquí para continuar.</p>
+        <div class="alta-field">
+          <label for="fcOtp">Código de verificación</label>
+          <input id="fcOtp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" maxlength="6" placeholder="000000" required>
+        </div>
+        <p id="fcOtpError" class="alta-error" role="alert" hidden></p>
+        <div class="alta-actions">
+          <button id="fcOtpBtn" class="btn btn-primary" type="submit">Verificar código</button>
+          <button id="fcPedirOtro" class="btn btn-secondary" type="button">¿No has recibido el código?</button>
+        </div>
+        <div id="fcReenvio" class="firma-reenvio" hidden>
+          <p class="alta-note">Escribe el email del contrato y te enviaremos otro código. Debe coincidir con el DNI y el adoptante; si no coincide, no se puede continuar.</p>
+          <div class="alta-field">
+            <label for="fcEmail">Email del contrato</label>
+            <input id="fcEmail" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="tucorreo@ejemplo.com" required>
+          </div>
+          <p id="fcReenvioError" class="alta-error" role="alert" hidden></p>
+          <p id="fcReenvioOk" class="firma-aviso" role="status" aria-live="polite" hidden></p>
+          <div class="alta-actions"><button id="fcReenviarBtn" class="btn btn-secondary" type="button">Enviar otro código</button></div>
+        </div>
+        <p class="alta-secure">Protegido con reCAPTCHA.</p>
+      </form>
+
+      <div id="fcFirmaCard" class="alta-card" hidden>
+        <div class="alta-step-head">
+          <span class="alta-step-num" aria-hidden="true">3</span>
+          <div>
+            <p class="alta-badge">Firma</p>
+            <h2>¿Cómo quieres firmar?</h2>
+          </div>
+        </div>
+        <p class="alta-note">Puedes descargar el contrato y firmarlo a mano, o firmarlo ahora mismo con el editor online. En los dos casos el documento quedará guardado de forma privada.</p>
+
+        <div class="firma-opciones">
+          <label class="firma-opcion">
+            <input id="fcModoManual" type="radio" name="fcModo" value="manual" checked>
+            <span><strong>Descargar y firmar a mano</strong><small>Descarga el contrato, fírmalo y sube el PDF o una foto del documento firmado.</small></span>
+          </label>
+          <label class="firma-opcion">
+            <input id="fcModoOnline" type="radio" name="fcModo" value="online">
+            <span><strong>Firmar online</strong><small>Abre el contrato en el editor, dibuja tu firma y colócala en la página.</small></span>
+          </label>
+        </div>
+
+        <div id="fcManual" class="firma-panel">
+          <div class="alta-doc">
+            <div class="alta-doc-info">
+              <span class="alta-doc-icon" aria-hidden="true">⇩</span>
+              <div>
+                <strong>Contrato sin firmar</strong>
+                <p class="alta-note">Descárgalo, fírmalo a mano y sube el documento firmado.</p>
+              </div>
+            </div>
+            <div class="alta-doc-actions">
+              <button id="fcDescargar" class="btn btn-secondary" type="button">Descargar contrato</button>
+            </div>
+          </div>
+          <p id="fcManualMsg" class="alta-status" role="status" aria-live="polite"></p>
+          <form id="fcSubida" novalidate>
+            <div class="alta-field">
+              <label for="fcArchivo">Contrato firmado (PDF o imagen, máx. 5 MB)</label>
+              <label class="alta-drop" for="fcArchivo">
+                <span class="alta-drop-icon" aria-hidden="true">＋</span>
+                <span class="alta-drop-text"><strong>Selecciona el contrato firmado</strong><small>PDF, JPG, PNG o WebP · máximo 5 MB</small></span>
+                <input id="fcArchivo" name="archivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+              </label>
+              <p id="fcArchivoNombre" class="alta-file-name" hidden></p>
+            </div>
+            <p id="fcManualError" class="alta-error" role="alert" hidden></p>
+            <div id="fcSubirAccion" class="alta-actions" hidden>
+              <button id="fcSubirBtn" class="btn btn-primary" type="submit">Subir contrato firmado</button>
+            </div>
+            <p class="alta-secure">Protegido con reCAPTCHA.</p>
+          </form>
+        </div>
+
+        <div id="fcOnline" class="firma-panel" hidden>
+          <p class="alta-note">El editor cargará el contrato. Usa el botón <strong>Firma</strong> para dibujar tu firma, colócala donde corresponda y pulsa <strong>Enviar documento</strong>.</p>
+          <p id="fcOnlineError" class="alta-error" role="alert" hidden></p>
+          <div class="alta-actions"><button id="fcEditar" class="btn btn-primary" type="button">Abrir editor y firmar</button></div>
+        </div>
+      </div>
+
+      <div id="fcOk" class="alta-card alta-card--ok" role="status" aria-live="polite" hidden>
+        <span class="alta-ok-mark" aria-hidden="true">✓</span>
+        <h2 id="fcOkTitulo">Contrato firmado</h2>
+        <p id="fcOkTexto"></p>
+      </div>
+    </div>
+
+    <div id="fcRecaptcha" class="alta-recaptcha" aria-hidden="true"></div>
+  </div></section>
+</main>
+
+<footer class="site-footer"><div class="container footer-grid"><div><h3>Grupo Nebak</h3><p>Asociación de adopción de animales y control de colonias de gatos en Irún desde 2018.</p><div class="socials"><a href="https://www.instagram.com/nebakadopciones/"><img src="../assets/images/ig.png" alt="Instagram"></a><a href="https://www.facebook.com/Grupo-Nebak-Adopciones-103775221237263"><img src="../assets/images/fb.png" alt="Facebook"></a><a href="https://www.youtube.com/channel/UCpWZP5Q_lC5PaCnrRw4uQRw/channels"><img src="../assets/images/yt.png" alt="YouTube"></a><a href="https://twitter.com/NebakAdopciones"><img src="../assets/images/tw.png" alt="Twitter"></a><a href="http://t.me/gruponebak"><img src="../assets/images/tg.png" alt="Telegram"></a></div></div><div><h3>Contacto</h3><ul class="footer-links"><li><a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a></li><li>625 140 588 / 600 042 594 / 659 487 771</li></ul></div><div><h3>Enlaces</h3><ul class="footer-links"><li><a href="../">Inicio</a></li><li><a href="../politicas-de-cookies/">Política de Cookies</a></li><li><a href="../politica-de-privacidad/">Política de Privacidad</a></li></ul></div></div><div class="container footer-bottom"><span>© <span data-year></span> Grupo Nebak</span><span>Hecho con cariño por los animales</span></div></footer>
+
+<div id="pdfEd" class="pdfed" role="dialog" aria-modal="true" aria-labelledby="pdfEdTitle" hidden>
+  <div class="pdfed-top">
+    <div class="pdfed-brand">
+      <img src="../assets/images/logo.jpg" alt="" width="30" height="30">
+      <div>
+        <h2 id="pdfEdTitle">Editar documento</h2>
+        <p id="pdfEdFname" class="pdfed-fname"></p>
+      </div>
+    </div>
+    <div class="pdfed-top-actions">
+      <label class="btn btn-secondary pdfed-btn" for="pdfEdInput">Abrir otro</label>
+      <input id="pdfEdInput" type="file" accept="application/pdf" hidden>
+      <button id="pdfEdDownload" class="btn btn-secondary pdfed-btn" type="button" disabled>Descargar</button>
+      <button id="pdfEdSend" class="btn btn-primary pdfed-btn" type="button" hidden>Enviar documento</button>
+      <button id="pdfEdClose" class="pdfed-close" type="button" aria-label="Cerrar el editor">✕</button>
+    </div>
+  </div>
+
+  <div class="pdfed-tools" role="toolbar" aria-label="Herramientas del editor">
+    <div class="pdfed-group">
+      <button id="pdfEdText" class="pdfed-tb" type="button" title="Añadir texto">Texto</button>
+      <button id="pdfEdImg" class="pdfed-tb" type="button" title="Añadir imagen">Imagen</button>
+      <input id="pdfEdImgInput" type="file" accept="image/*" hidden>
+      <button id="pdfEdSign" class="pdfed-tb" type="button" title="Crear y colocar tu firma">Firma</button>
+      <button id="pdfEdTick" class="pdfed-tb" type="button" title="Marcar casillas con un tick">Tick</button>
+      <button id="pdfEdCross" class="pdfed-tb" type="button" title="Marcar casillas con una X">X</button>
+    </div>
+    <div class="pdfed-group">
+      <button id="pdfEdUndo" class="pdfed-tb" type="button" title="Deshacer (Ctrl+Z)" disabled>↶</button>
+      <button id="pdfEdRedo" class="pdfed-tb" type="button" title="Rehacer (Ctrl+Y)" disabled>↷</button>
+    </div>
+    <div class="pdfed-group">
+      <button id="pdfEdZoomOut" class="pdfed-tb" type="button" title="Alejar">−</button>
+      <span id="pdfEdZoomLbl" class="pdfed-zoom">100%</span>
+      <button id="pdfEdZoomIn" class="pdfed-tb" type="button" title="Acercar">＋</button>
+      <button id="pdfEdZoomFit" class="pdfed-tb" type="button" title="Ajustar al ancho">Ajustar</button>
+    </div>
+    <div id="pdfEdSel" class="pdfed-group pdfed-sel">
+      <span id="pdfEdTextProps" class="pdfed-props">
+        <label class="pdfed-fld" id="pdfEdFsLbl">Tamaño <input id="pdfEdFs" type="number" min="6" max="200" value="16"></label>
+        <label class="pdfed-fld">Color <input id="pdfEdFc" type="color" value="#000000"></label>
+      </span>
+      <button id="pdfEdDup" class="pdfed-tb" type="button" title="Duplicar (Ctrl+D)">Duplicar</button>
+      <button id="pdfEdDel" class="pdfed-tb pdfed-danger" type="button" title="Borrar (Supr)">Borrar</button>
+    </div>
+  </div>
+
+  <p id="pdfEdStatus" class="pdfed-status" role="status" aria-live="polite">Cargando documento…</p>
+  <div id="pdfEdMain" class="pdfed-main">
+    <div id="pdfEdEmpty" class="pdfed-empty">Cargando documento…</div>
+  </div>
+
+  <div id="pdfEdSignModal" class="pdfed-modal">
+    <div class="pdfed-box" role="dialog" aria-modal="true" aria-labelledby="pdfEdSignTitle">
+      <h3 id="pdfEdSignTitle">Crea tu firma</h3>
+      <p class="pdfed-modal-note">Dibuja con el ratón o el dedo. El fondo será transparente.</p>
+      <canvas id="pdfEdPad" width="1000" height="400"></canvas>
+      <div class="pdfed-sign-row">
+        <input id="pdfEdPc" type="color" value="#111827" title="Color del trazo">
+        <label class="pdfed-fld">Grosor <input id="pdfEdPw" type="range" min="1" max="12" value="3"></label>
+        <button id="pdfEdPClear" class="btn btn-secondary pdfed-btn" type="button">Borrar</button>
+        <span class="pdfed-spacer"></span>
+        <button id="pdfEdPCancel" class="btn btn-secondary pdfed-btn" type="button">Cancelar</button>
+        <button id="pdfEdPOk" class="btn btn-primary pdfed-btn" type="button">Usar firma</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/data-source.js?v=7"></script>
+<script src="../js/contrato-textos.js?v=1"></script>
+<script src="../js/contrato-modelo.js?v=1"></script>
+<script src="../js/editor-pdf.js?v=1"></script>
+<script src="../js/firma-contrato.js?v=1"></script>
+</body>
+</html>
