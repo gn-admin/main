@@ -40,6 +40,7 @@
   var libsPromise = null;
   var lastFocus = null;
   var renderSeq = 0;
+  var editorListo = false;
 
   function status(msg) { var el = $('Status'); if (el) el.textContent = msg; }
 
@@ -103,6 +104,8 @@
     tool = null;
     pendingImg = null;
     pdfBytes = null;
+    editorListo = false;
+    renderSeq++;
     select(null);
     actualizarUndoRedo();
     setTool(null);
@@ -135,6 +138,8 @@
 
   function cerrar() {
     if (!root) return;
+    editorListo = false;
+    renderSeq++;
     root.classList.remove('is-open');
     root.hidden = true;
     document.body.classList.remove('pdfed-open');
@@ -161,6 +166,9 @@
   }
 
   function mostrarErrorCarga(err) {
+    editorListo = false;
+    $('Download').disabled = true;
+    $('Send').disabled = true;
     var empty = $('Empty');
     empty.hidden = false;
     empty.textContent = (err && err.message ? err.message + ' ' : '') + 'Puedes descargarlo y abrirlo con «Abrir». ';
@@ -180,10 +188,21 @@
     fileName = String(name || 'documento.pdf').replace(/[\\/:*?"<>|]+/g, '-');
     $('Fname').textContent = fileName;
     $('Empty').hidden = true;
-    $('Download').disabled = false;
-    $('Send').disabled = false;
+    $('Download').disabled = true;
+    $('Send').disabled = true;
+    editorListo = false;
     status('Preparando el documento…');
-    return render().catch(function (err) {
+    var seq = renderSeq + 1;
+    return render().then(function () {
+      if (seq !== renderSeq) return;
+      editorListo = true;
+      $('Download').disabled = false;
+      if (opts && typeof opts.onSubmit === 'function') $('Send').disabled = false;
+    }).catch(function (err) {
+      if (seq !== renderSeq) return;
+      editorListo = false;
+      $('Download').disabled = true;
+      $('Send').disabled = true;
       mostrarErrorCarga(err);
     });
   }
@@ -795,8 +814,8 @@
         pg.drawImage(img, { x: it.x * k, y: size.height - (it.y + it.h) * k, width: it.w * k, height: it.h * k });
       }
     }
-    try { return await doc.save(); }
-    catch (err) { return await doc.save({ updateFieldAppearances: false }); }
+    try { return await doc.save({ useObjectStreams: false }); }
+    catch (err) { return await doc.save({ useObjectStreams: false, updateFieldAppearances: false }); }
   }
 
   function descargarBytes(bytes, name) {
@@ -812,6 +831,10 @@
   }
 
   $('Download').onclick = async function () {
+    if (!editorListo || !pdfBytes) {
+      status('Espera a que termine de cargar el documento.');
+      return;
+    }
     var btn = $('Download');
     btn.disabled = true;
     status('Generando PDF…');
@@ -827,6 +850,10 @@
 
   $('Send').onclick = async function () {
     if (!opts || typeof opts.onSubmit !== 'function') return;
+    if (!editorListo || !pdfBytes) {
+      status('Espera a que termine de cargar el documento.');
+      return;
+    }
     var btn = $('Send');
     btn.disabled = true;
     $('Download').disabled = true;
