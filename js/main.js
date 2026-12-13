@@ -723,7 +723,11 @@
 
     function _composer() { return body.querySelector('.chat-composer'); }
     function _insertBeforeComposer(node) { var c = _composer(); if (c) body.insertBefore(node, c); else body.appendChild(node); }
-    var AVATAR_MINI = '<span class="chat-avatar-mini" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse class="fill-soft" cx="12" cy="15.2" rx="4.6" ry="3.7"/><circle cx="7.8" cy="9.2" r="1.5"/><circle cx="12" cy="8" r="1.6"/><circle cx="16.2" cy="9.2" r="1.5"/><path d="M7.5 15c0-2.6 2.1-4.3 4.5-4.3s4.5 1.7 4.5 4.3c0 2.1-2 3.8-4.5 3.8s-4.5-1.7-4.5-3.8Z"/></svg></span>';
+    function avatarMini() {
+      var navidad = !!(window.NebakNavidad && typeof window.NebakNavidad.activa === 'function' && window.NebakNavidad.activa());
+      var file = navidad ? 'nebi-navidad.svg' : 'nebi.svg';
+      return '<span class="chat-avatar-mini" aria-hidden="true"><img class="chat-logo chat-logo-mini" src="' + raizRelativa() + 'assets/images/' + file + '" alt="" width="18" height="18" decoding="async"></span>';
+    }
 
     function nowStr() {
       var d = new Date();
@@ -754,7 +758,7 @@
       if (role === 'bot' && opts.announce) {
         msg.setAttribute('aria-live', 'polite');
       }
-      msg.innerHTML = (role === 'user' ? '' : AVATAR_MINI) +
+      msg.innerHTML = (role === 'user' ? '' : avatarMini()) +
         '<span class="chat-msg-body">' + html + '</span>' +
         (opts.ts !== false ? '<span class="chat-ts">' + nowStr() + '</span>' : '');
       _insertBeforeComposer(msg);
@@ -784,7 +788,7 @@
       setStatus('Escribiendo…');
       var node = document.createElement('div');
       node.className = 'chat-msg chat-typing';
-      node.innerHTML = AVATAR_MINI + '<span class="chat-msg-body"><span class="chat-dots" aria-label="Escribiendo"><span></span><span></span><span></span></span></span>';
+      node.innerHTML = avatarMini() + '<span class="chat-msg-body"><span class="chat-dots" aria-label="Escribiendo"><span></span><span></span><span></span></span></span>';
       _insertBeforeComposer(node);
       scrollToBottom();
       return node;

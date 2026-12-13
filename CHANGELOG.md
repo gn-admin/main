@@ -6,6 +6,8 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
 - Decoracion navide√±a opcional en todo el sitio (nieve, guirnaldas con bolas, luces, gorro en el logo y en el chat, franja de caramelo y felicitacion en el footer). Se desactiva con `prefers-reduced-motion` y al imprimir.
 - Nuevo `js/navidad.js` con control por `?navidad=1`, `?navidad=0` y `?navidad=auto` (se recuerda en el navegador).
+- Chat: el avatar usa el logo de Nebi (`assets/images/nebi.svg`) y cambia a `nebi-navidad.svg` cuando el tema navideÒo est· activo; `js/navidad.js` sincroniza el logo al aplicar el tema.
+- La preferencia local de Navidad queda ligada al `NAVIDAD_MODE` del despliegue, para que un cambio global no quede tapado por el navegador.
 - Tema global para el despliegue: `scripts/build-tema.js` genera `js/tema-config.js` desde `NAVIDAD_MODE` (.env local o variable de repositorio de GitHub Actions). Cambiar la variable y desplegar (o esperar al cron horario) cambia el front sin tocar codigo. `workflow_dispatch` admite el input `navidad`.
 - Chat: usa la altura real del aviso de cookies (`--chat-cookie-space`) en todos los anchos, sin hueco fijo de 6.5rem.
 - Chat sin aviso visible: la clase `has-cookie` ahora depende de la altura medida del banner (no solo de mostrarlo/ocultarlo), as√≠ que si una extension o un CSS lo ocultan el boton vuelve a su sitio; el valor de respaldo baja a 1rem.

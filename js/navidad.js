@@ -4,7 +4,9 @@
  * Prioridad:
  *   1. ?navidad=1|0 -> enciende o apaga y lo recuerda en este navegador.
  *      ?navidad=auto -> borra esa preferencia y vuelve al modo global.
- *   2. Preferencia guardada en localStorage.
+ *   2. Preferencia guardada en localStorage, solo mientras no cambie el tema
+ *      del despliegue: al cambiar NAVIDAD_MODE se descarta y manda el nuevo
+ *      valor (así apagar la Navidad desde GitHub afecta a todos).
  *   3. Tema global de js/tema-config.js (NAVIDAD_MODE del despliegue).
  *   4. Temporada: del 1 de diciembre al 6 de enero.
  *
@@ -31,17 +33,57 @@
     reducido = false;
   }
 
+  function modoGlobal() {
+    var tema = (typeof window !== 'undefined') ? window.NEBAK_TEMA : null;
+    if (!tema) return null;
+    var valor = tema.navidad;
+    if (valor === undefined || valor === null) valor = tema.tema;
+    if (valor === undefined || valor === null) return null;
+    var s = String(valor).toLowerCase().trim();
+    if (/^(auto|temporada|season)$/.test(s)) return 'auto';
+    if (/^(1|on|si|sí|true|yes)$/.test(s)) return true;
+    if (/^(0|off|no|false)$/.test(s)) return false;
+    return null;
+  }
+
+  // Valor del despliegue en forma de cadena ('1', '0' o 'auto'). La preferencia
+  // del navegador se guarda junto a este valor para poder invalidarla cuando el
+  // tema global cambie.
+  function modoGlobalClave() {
+    var global = modoGlobal();
+    if (global === true) return '1';
+    if (global === false) return '0';
+    return 'auto';
+  }
+
   function leerPreferencia() {
     try {
-      var v = window.localStorage.getItem(CLAVE);
-      if (v === '1') return true;
-      if (v === '0') return false;
-    } catch (e) { /* almacenamiento no disponible */ }
+      var bruto = window.localStorage.getItem(CLAVE);
+      if (!bruto) return null;
+      // Formato antiguo ('1'/'0' suelto): se descarta para que el valor del
+      // despliegue se aplique también a quien ya tenía una preferencia.
+      if (bruto === '1' || bruto === '0') {
+        window.localStorage.removeItem(CLAVE);
+        return null;
+      }
+      var datos = JSON.parse(bruto);
+      if (!datos || (datos.v !== '1' && datos.v !== '0')) {
+        window.localStorage.removeItem(CLAVE);
+        return null;
+      }
+      if (datos.g !== modoGlobalClave()) {
+        window.localStorage.removeItem(CLAVE);
+        return null;
+      }
+      return datos.v === '1';
+    } catch (e) { /* almacenamiento no disponible o datos corruptos */ }
     return null;
   }
 
   function guardarPreferencia(valor) {
-    try { window.localStorage.setItem(CLAVE, valor ? '1' : '0'); } catch (e) { /* ignore */ }
+    try {
+      window.localStorage.setItem(CLAVE, JSON.stringify({ v: valor ? '1' : '0', g: modoGlobalClave() }));
+    } catch (e) { /* ignore */ }
   }
 
   function parametro(params) {
@@ -58,21 +100,6 @@
     var mes = hoy.getMonth() + 1;
     var dia = hoy.getDate();
     return mes === 12 || (mes === 1 && dia <= 6);
-  }
-
-  // Valor fijado en el despliegue (js/tema-config.js). Devuelve true, false,
-  // 'auto' o null si no hay configuración.
-  function modoGlobal() {
-    var tema = (typeof window !== 'undefined') ? window.NEBAK_TEMA : null;
-    if (!tema) return null;
-    var valor = tema.navidad;
-    if (valor === undefined || valor === null) valor = tema.tema;
-    if (valor === undefined || valor === null) return null;
-    var s = String(valor).toLowerCase().trim();
-    if (/^(auto|temporada|season)$/.test(s)) return 'auto';
-    if (/^(1|on|si|sí|true|yes)$/.test(s)) return true;
-    if (/^(0|off|no|false)$/.test(s)) return false;
-    return null;
   }
 
   function decidir() {
@@ -153,6 +180,21 @@
     grid.insertBefore(aviso, grid.firstChild);
   }
 
+  // Logo de Nebi: normal o con gorro segun el tema activo. El HTML trae el
+  // normal por defecto y aqui se cambia el src (sin recargar la pagina).
+  function sincronizarLogoChat() {
+    var logos = document.querySelectorAll('img.chat-logo');
+    if (!logos.length) return;
+    var destino = activo ? 'nebi-navidad.svg' : 'nebi.svg';
+    for (var i = 0; i < logos.length; i++) {
+      var el = logos[i];
+      var src = el.getAttribute('src') || '';
+      if (src.indexOf(destino) !== -1) continue;
+      var nuevo = src.replace(/nebi(?:-navidad)?\.svg/, destino);
+      if (nuevo) el.setAttribute('src', nuevo);
+    }
+  }
+
   function sincronizarScroll() {
     if (!document.body) return;
     document.body.classList.toggle('xmas-scrolled', (window.pageYOffset || 0) > 30);
@@ -162,6 +204,7 @@
     if (!document.body) return;
     document.body.classList.toggle('xmas', activo);
     document.documentElement.classList.toggle('xmas', activo);
+    sincronizarLogoChat();
     if (!activo) {
       document.body.classList.remove('xmas-scrolled');
       return;
