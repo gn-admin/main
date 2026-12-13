@@ -2,6 +2,16 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-13
+
+- Decoracion navideña opcional en todo el sitio (nieve, guirnaldas con bolas, luces, gorro en el logo y en el chat, franja de caramelo y felicitacion en el footer). Se desactiva con `prefers-reduced-motion` y al imprimir.
+- Nuevo `js/navidad.js` con control por `?navidad=1`, `?navidad=0` y `?navidad=auto` (se recuerda en el navegador).
+- Tema global para el despliegue: `scripts/build-tema.js` genera `js/tema-config.js` desde `NAVIDAD_MODE` (.env local o variable de repositorio de GitHub Actions). Cambiar la variable y desplegar (o esperar al cron horario) cambia el front sin tocar codigo. `workflow_dispatch` admite el input `navidad`.
+- Chat: usa la altura real del aviso de cookies (`--chat-cookie-space`) en todos los anchos, sin hueco fijo de 6.5rem.
+- Footer: sin margen superior ni `padding-bottom` del aviso de cookies; `body` en columna flex y `html` en blanco para que no quede una franja de fondo al final de las paginas.
+- Header sticky restaurado: se quita `overflow-x` de `body` (el recorte queda en `html`).
+- Firma del contrato: corregidos los radios del paso 3, que el reset global de `input` estiraba a un 100% y empujaba el texto fuera de la tarjeta en escritorio y movil.
+
 ## 2026-12-12
 
 - Firma del contrato de adopcion en la web publica (`firma-contrato/`): flujo en tres pasos (DNI/NIE -> codigo por email -> firma). Tras verificar se puede descargar el contrato para firmarlo a mano y subir el PDF o una foto, o abrirlo en el editor PDF y firmarlo online.

@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      navidad:
+        description: 'Tema navideño: auto, 1 (siempre) o 0 (nunca). Vacío usa la variable NAVIDAD_MODE.'
+        required: false
+        default: ''
   schedule:
     - cron: '0 * * * *'
 
@@ -35,6 +40,10 @@ jobs:
           node-version: 22
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Aplicar tema navideño
+        env:
+          NAVIDAD_MODE: ${{ github.event.inputs.navidad || vars.NAVIDAD_MODE }}
+        run: node scripts/build-tema.js
       - name: Exportar datos estáticos
         env:
           SITE_URL: https://www.gruponebak.net

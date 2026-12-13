@@ -561,6 +561,10 @@
     var boton = porId('fcOtpBtn');
     var valor = String(input ? input.value : '').replace(/\s+/g, '');
     errorEn('fcOtpError', '');
+    if (!dniVerificado) {
+      errorEn('fcOtpError', 'Primero valida tu DNI/NIE.');
+      return;
+    }
     if (!/^\d{6}$/.test(valor)) {
       errorEn('fcOtpError', 'El código tiene 6 dígitos. Revísalo e inténtalo de nuevo.');
       return;
@@ -601,6 +605,10 @@
     var email = String(input ? input.value : '').trim();
     errorEn('fcReenvioError', '');
     ocultar('fcReenvioOk', true);
+    if (!dniVerificado) {
+      errorEn('fcReenvioError', 'Primero valida tu DNI/NIE.');
+      return;
+    }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       errorEn('fcReenvioError', 'Escribe un email válido.');
       return;
