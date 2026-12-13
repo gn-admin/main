@@ -244,7 +244,7 @@
     ocultar('altaContenido', false);
 
     var fase = d.fase === 'compromiso' ? 'compromiso' : 'curso';
-    texto('altaFase', fase === 'compromiso' ? 'Fase 2 de 2 · Compromiso' : 'Fase 1 de 2 · Curso');
+    texto('altaFase', nombreFase(fase));
     texto('altaTitulo', nombreFase(fase));
     texto('altaMensaje', d.mensaje || '');
     pintarDocumento(d);
@@ -256,9 +256,9 @@
       mostrarOk(
         validado ? 'Documento validado' : 'Documento recibido',
         validado
-          ? 'Ya hemos revisado tu documento. ' + (fase === 'curso'
-            ? 'Cuando abramos la siguiente fase recibirás un enlace nuevo para el compromiso.'
-            : 'Tu alta como voluntario o voluntaria ya está completa. ¡Gracias!')
+          ? (fase === 'curso'
+            ? 'Ya hemos revisado tu documento. Si necesitas hacer algo más, te enviaremos un enlace nuevo.'
+            : 'Todo correcto. Tu alta como voluntario o voluntaria ya está completa. ¡Gracias!')
           : 'Lo hemos recibido' + (recibido ? ' el ' + recibido : '') + '. El equipo lo revisará y te avisará si necesita algo más.',
         true
       );
@@ -390,7 +390,7 @@
       }
 
       var fase = d.fase === 'compromiso' ? 'compromiso' : 'curso';
-      texto('altaFase', fase === 'compromiso' ? 'Fase 2 de 2 · Compromiso' : 'Fase 1 de 2 · Curso');
+      texto('altaFase', nombreFase(fase));
       texto('altaTitulo', nombreFase(fase));
       texto('altaMensaje', d.mensaje || 'Descarga el documento de esta fase, fírmalo y súbelo aquí.');
       texto('altaNombre', d.nombre || 'voluntario/a');
@@ -499,8 +499,12 @@
         });
       });
     }).then(function () {
-      mostrarOk('Documento recibido', 'Hemos guardado tu documento. El equipo lo revisará y te avisará si necesita algo más.', true);
-      texto('altaMensaje', 'Documento recibido. El equipo lo revisará y te avisará si necesita algo más.');
+      var esCompromiso = datos && datos.tipo_documento === 'compromiso';
+      var mensaje = esCompromiso
+        ? 'Hemos recibido tu compromiso. Si todo está correcto, no tendrás que hacer nada más. El equipo te avisará si falta algo.'
+        : 'Hemos recibido tu documento. El equipo lo revisará y te avisará si necesita algo más.';
+      mostrarOk('Documento recibido', mensaje, true);
+      texto('altaMensaje', mensaje);
     });
   }
 
