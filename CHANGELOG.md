@@ -8,6 +8,7 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 - Nuevo `js/navidad.js` con control por `?navidad=1`, `?navidad=0` y `?navidad=auto` (se recuerda en el navegador).
 - Tema global para el despliegue: `scripts/build-tema.js` genera `js/tema-config.js` desde `NAVIDAD_MODE` (.env local o variable de repositorio de GitHub Actions). Cambiar la variable y desplegar (o esperar al cron horario) cambia el front sin tocar codigo. `workflow_dispatch` admite el input `navidad`.
 - Chat: usa la altura real del aviso de cookies (`--chat-cookie-space`) en todos los anchos, sin hueco fijo de 6.5rem.
+- Chat sin aviso visible: la clase `has-cookie` ahora depende de la altura medida del banner (no solo de mostrarlo/ocultarlo), así que si una extension o un CSS lo ocultan el boton vuelve a su sitio; el valor de respaldo baja a 1rem.
 - Footer: sin margen superior ni `padding-bottom` del aviso de cookies; `body` en columna flex y `html` en blanco para que no quede una franja de fondo al final de las paginas.
 - Header sticky restaurado: se quita `overflow-x` de `body` (el recorte queda en `html`).
 - Firma del contrato: corregidos los radios del paso 3, que el reset global de `input` estiraba a un 100% y empujaba el texto fuera de la tarjeta en escritorio y movil.

@@ -631,16 +631,21 @@
       if (analyticsInput) analyticsInput.checked = !!(c && c.analytics);
       if (marketingInput) marketingInput.checked = !!(c && c.marketing);
     }
-    // El chat móvil flota sobre el aviso: se mide su altura real porque a 320 px
-    // envuelve más líneas y en horizontal no cabe el hueco fijo que había (16rem).
+    // El chat flota sobre el aviso: se mide su altura real porque a 320 px
+    // envuelve más líneas y en horizontal no cabe el hueco fijo que había.
+    // `has-cookie` se sincroniza aquí (y no solo al mostrar/ocultar) para que
+    // una extensión que oculte el aviso o un CSS que no cargue no dejen el chat
+    // elevado sin banner visible.
     function syncCookieSpace() {
       var root = document.documentElement;
-      var h = banner.classList.contains('is-visible') ? Math.ceil(banner.getBoundingClientRect().height) : 0;
+      var visible = banner.classList.contains('is-visible');
+      var h = visible ? Math.ceil(banner.getBoundingClientRect().height) : 0;
+      document.body.classList.toggle('has-cookie', h > 0);
       if (h > 0) root.style.setProperty('--chat-cookie-space', (h + 12) + 'px');
       else root.style.removeProperty('--chat-cookie-space');
     }
-    function showBanner() { banner.classList.add('is-visible'); banner.setAttribute('aria-hidden', 'false'); document.body.classList.add('has-cookie'); syncCookieSpace(); }
-    function hideBanner() { banner.classList.remove('is-visible'); banner.setAttribute('aria-hidden', 'true'); document.body.classList.remove('has-cookie'); syncCookieSpace(); }
+    function showBanner() { banner.classList.add('is-visible'); banner.setAttribute('aria-hidden', 'false'); syncCookieSpace(); }
+    function hideBanner() { banner.classList.remove('is-visible'); banner.setAttribute('aria-hidden', 'true'); syncCookieSpace(); }
     function openModal() { applyConsent(readConsent() || { analytics: false, marketing: false }); modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); }
     function closeModal() { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); }
     function saveConsent(c, msg) {

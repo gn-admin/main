@@ -875,8 +875,10 @@ body.modal-open { overflow: hidden; }
   gap: .6rem;
 }
 /* El hueco lo mide main.js (--chat-cookie-space) porque el banner cambia de
-   alto según el ancho; un valor fijo dejaba el chat demasiado alto o tapado. */
-body.has-cookie .chat-widget { bottom: calc(min(var(--chat-cookie-space, 6.5rem), 60dvh) + env(safe-area-inset-bottom)); }
+   alto según el ancho; un valor fijo dejaba el chat demasiado alto o tapado.
+   El respaldo es pequeño a propósito: si la clase has-cookie quedara suelta
+   sin banner visible, el chat no debe subir. */
+body.has-cookie .chat-widget { bottom: calc(min(var(--chat-cookie-space, 1rem), 60dvh) + env(safe-area-inset-bottom)); }
 body.chat-open .chat-toggle { display: none; }
 
 .chat-toggle {
