@@ -68,12 +68,14 @@
     if (image && image.indexOf('http') !== 0 && image.indexOf('../') !== 0) image = raizRelativa() + image;
     var cat = displayCategory(post);
     var date = post.dateFormatted || post.date || '';
+    var badges = (window.NebakBadges && typeof window.NebakBadges.html === 'function') ? window.NebakBadges.html(post) : '';
     return '<article class="card post-card story-feed-card reveal is-visible ' + categoryTone(cat) + '">' +
       '<a class="story-feed-media" href="' + url + '" aria-label="' + esc(post.title) + '">' +
         '<img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="lazy" onerror="window.__nebakImgFallback(this)">' +
         '<span class="story-badge">' + esc(cat) + '</span>' +
       '</a>' +
       '<div class="card-body story-feed-body">' +
+        badges +
         (date ? '<p class="meta story-feed-date">' + esc(date) + '</p>' : '') +
         '<h3><a href="' + url + '">' + esc(post.title) + '</a></h3>' +
         '<p>' + esc(excerptOf(post)) + '</p>' +

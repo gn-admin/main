@@ -2,6 +2,17 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-14
+
+- Publicaciones: insignias `Ayuntamiento` y `Apadrinable` en las tarjetas de los listados de adopción, el carrusel del inicio, el listado de historias y la cabecera de la ficha. Se calculan en `window.NebakBadges` (`js/main.js`) según el origen y `sponsor.available`.
+- Inicio: al pulsar `Ver animales en adopción` (hero) o los botones de gatos/perros/otros se abre un modal accesible: primero especie y después origen (`Propios` / `Ayuntamiento` / `Todos`). Al confirmar lleva a la página con `?origen=...`; sin JavaScript los botones siguen siendo enlaces normales al listado.
+- Paginas de adopcion: el grupo de chips de `Perfil` incluye ahora `Propios` y `Ayuntamiento`; el filtro y la URL (`?origen=`) se sincronizan sin recargar, y el chip vuelve a `Todos` al pulsar de nuevo.
+- `js/main.js`: `originOf()` detecta el origen por campos (`origen`, `origin`, `procedencia`, `perfil`, `profile`) o etiquetas con `ayuntamiento`/`municipal`; el resto se considera propio de la protectora. Las fichas del ayuntamiento muestran la insignia `Ayuntamiento`.
+- `js/post-template.js`: el `metaLine` de las fichas marca `Ayuntamiento` cuando corresponde (cliente y prerender comparten plantilla).
+- Mensaje de listado vacio con filtro activo: invita a volver a `Todos` en lugar de mostrar el texto generico.
+- Navidad: acento sutil en los chips de origen activos y en las tarjetas del modal dentro de `body.xmas` (sin cambios en `js/navidad.js`).
+- Versiones de assets: `main.css?v=33`, `main.js?v=37`, `home.js?v=5`, `blog-render-index.js?v=4`, `post-template.js?v=27`.
+
 ## 2026-12-13
 
 - Decoracion navideÃ±a opcional en todo el sitio (nieve, guirnaldas con bolas, luces, gorro en el logo y en el chat, franja de caramelo y felicitacion en el footer). Se desactiva con `prefers-reduced-motion` y al imprimir.

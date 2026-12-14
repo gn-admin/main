@@ -143,15 +143,25 @@
         marquee.innerHTML = chips.concat(chips).join('');
       }
 
-      // Carousel: animal cards
+      // Carousel: máximo 10, urgentes primero y luego los más recientes publicados.
+      var carouselAnimals = animals.slice().sort(function (a, b) {
+        var ua = (a && a.urgent) ? 1 : 0;
+        var ub = (b && b.urgent) ? 1 : 0;
+        if (ua !== ub) return ub - ua;
+        var da = String((a && (a.publishedAt || a.date || a.updatedAt)) || '');
+        var db = String((b && (b.publishedAt || b.date || b.updatedAt)) || '');
+        return db.localeCompare(da);
+      }).slice(0, 10);
+
       if (track) {
-        track.innerHTML = animals.map(function (p) {
+        track.innerHTML = carouselAnimals.map(function (p) {
           var url = fichaUrl(p);
           var img = imgOf(p);
           var alt = altOf(p);
           var meta = p.category || 'Adopción';
           var excerpt = p.excerpt || '';
-          return '<div class="carousel-slide"><article class="card"><a href="' + escAttr(url) + '"><img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/logo.jpg\'"></a><div class="card-body"><p class="meta">' + esc(meta) + '</p><h3>' + esc(p.title) + '</h3><p>' + esc(excerpt) + '</p><a class="card-link" href="' + escAttr(url) + '">Conocer historia →</a></div></article></div>';
+          var badges = (window.NebakBadges && typeof window.NebakBadges.html === 'function') ? window.NebakBadges.html(p) : '';
+          return '<div class="carousel-slide"><article class="card"><a href="' + escAttr(url) + '"><img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/logo.jpg\'"></a><div class="card-body">' + badges + '<p class="meta">' + esc(meta) + '</p><h3>' + esc(p.title) + '</h3><p>' + esc(excerpt) + '</p><a class="card-link" href="' + escAttr(url) + '">Conocer historia →</a></div></article></div>';
         }).join('');
         var carouselRoot = track.closest('[data-carousel]');
         if (carouselRoot) initCarousel(carouselRoot);

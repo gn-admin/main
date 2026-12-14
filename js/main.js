@@ -8,6 +8,42 @@
 
   // La canónica de una ficha es su página estática; si aún no existe, se usa
   // el enlace dinámico antiguo.
+  // Origen y apadrinamiento: mismo criterio en listados, inicio, historias y ficha.
+  function origenDe(post) {
+    var vals = [];
+    function push(v) {
+      if (v == null) return;
+      if (typeof v === 'string' || typeof v === 'number') { vals.push(v); return; }
+      if (Array.isArray(v)) { v.forEach(push); return; }
+      if (typeof v === 'object') {
+        ['value', 'slug', 'label', 'name', 'title'].forEach(function (k) { if (v[k] != null) push(v[k]); });
+      }
+    }
+    ['origen', 'origin', 'procedencia', 'perfil', 'profile'].forEach(function (k) { if (post) push(post[k]); });
+    if (post && post.animal) {
+      ['origen', 'origin', 'procedencia', 'perfil', 'profile'].forEach(function (k) { push(post.animal[k]); });
+    }
+    if (post && Array.isArray(post.tags)) push(post.tags);
+    return /ayuntamiento|municipal/.test([].concat(vals).join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? 'ayuntamiento' : 'nebak';
+  }
+
+  function esApadrinable(post) {
+    return !!(post && post.sponsor && post.sponsor.available);
+  }
+
+  function insigniasHTML(post) {
+    var items = [];
+    if (origenDe(post) === 'ayuntamiento') items.push('<span class="badge badge--ayuntamiento">Ayuntamiento</span>');
+    if (esApadrinable(post)) items.push('<span class="badge badge--apadrinable">Apadrinable</span>');
+    return items.length ? '<p class="badges">' + items.join('') + '</p>' : '';
+  }
+
+  window.NebakBadges = {
+    origenDe: origenDe,
+    apadrinable: esApadrinable,
+    html: insigniasHTML
+  };
+
   function raizRelativa() {
     var link = document.querySelector('link[rel="stylesheet"][href*="main.css"]');
     if (link) {
@@ -209,6 +245,27 @@
         var chipsWrap = document.querySelector('[data-adoption-chips="'+cat+'"]');
         var meta = document.querySelector('[data-adoption-meta="'+cat+'"]');
         var state = { q:'', filter:'all', sort:'recent' };
+        // Preselección por URL: ?origen=ayuntamiento|nebak (también acepta ?perfil=).
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var origenParam = norm(params.get('origen') || params.get('perfil') || '');
+          if (/ayuntamiento|municipal/.test(origenParam)) state.filter = 'ayuntamiento';
+          else if (/nebak|propio/.test(origenParam)) state.filter = 'nebak';
+        } catch (e) {}
+        function syncUrl() {
+          try {
+            if (!window.history || typeof window.history.replaceState !== 'function') return;
+            var url = new URL(window.location.href);
+            if (state.filter === 'ayuntamiento' || state.filter === 'nebak') {
+              url.searchParams.set('origen', state.filter);
+              url.searchParams.delete('perfil');
+            } else {
+              url.searchParams.delete('origen');
+              url.searchParams.delete('perfil');
+            }
+            window.history.replaceState({}, '', url);
+          } catch (e) {}
+        }
         var taxonomyStatuses = null; // null = no cargado; [] = sin taxonomías
         var CHIP_KEYS = ['urgente','cachorro','adulto','especial'];
 
@@ -236,19 +293,26 @@
         function renderChips() {
           if (!chipsWrap) return;
           var isTax = !!(taxonomyStatuses && taxonomyStatuses.length);
-          var chips = ['<button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">Todos</button>'];
+          var chips = [];
+          function addChip(val, label) {
+            var on = state.filter === val;
+            chips.push('<button type="button" class="filter-chip' + (on ? ' is-active' : '') + '" data-filter="' + escAttr(val) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(label) + '</button>');
+          }
+          addChip('all', 'Todos');
           if (isTax) {
             taxonomyStatuses.forEach(function (st) {
               var val = (typeof st === 'string') ? st : (st.value || st.slug || st.label || '');
               var lab = (typeof st === 'string') ? st : (st.label || st.value || st.slug || '');
               if (!val) return;
-              chips.push('<button type="button" class="filter-chip" data-filter="' + escAttr(val) + '" aria-pressed="false">' + esc(lab) + '</button>');
+              addChip(val, lab);
             });
           } else {
-            chips.push('<button type="button" class="filter-chip" data-filter="urgente" aria-pressed="false">Urgente</button>');
-            chips.push('<button type="button" class="filter-chip" data-filter="cachorro" aria-pressed="false">Cachorros</button>');
-            chips.push('<button type="button" class="filter-chip" data-filter="adulto" aria-pressed="false">Adultos / Senior</button>');
-            chips.push('<button type="button" class="filter-chip" data-filter="especial" aria-pressed="false">Necesidades especiales</button>');
+            addChip('nebak', 'Propios');
+            addChip('ayuntamiento', 'Ayuntamiento');
+            addChip('urgente', 'Urgente');
+            addChip('cachorro', 'Cachorros');
+            addChip('adulto', 'Adultos / Senior');
+            addChip('especial', 'Necesidades especiales');
           }
           chipsWrap.innerHTML = chips.join('');
         }
@@ -264,6 +328,8 @@
             if (state.filter !== 'all') {
               if (isTax) {
                 if (p.status !== state.filter) return false;
+              } else if (state.filter === 'nebak' || state.filter === 'ayuntamiento') {
+                if (origenDe(p) !== state.filter) return false;
               } else {
                 var f = tagFlags(p);
                 if (state.filter === 'urgente' && !f.urgente) return false;
@@ -278,7 +344,10 @@
           else filtered.sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
           if (meta) meta.textContent = filtered.length + ' caso' + (filtered.length===1?'':'s') + ' mostrado' + (filtered.length===1?'':'s');
           if (!filtered.length) {
-            root.innerHTML = '<div class="listing-empty">No hay animales disponibles en este momento.</div>';
+            var emptyMsg = (state.filter && state.filter !== 'all')
+              ? 'No hay animales disponibles con este filtro. Prueba con «Todos».'
+              : 'No hay animales disponibles en este momento.';
+            root.innerHTML = '<div class="listing-empty">' + emptyMsg + '</div>';
             return;
           }
           root.innerHTML = filtered.map(function(p){
@@ -297,7 +366,6 @@
             var flags = tagFlags(p);
             var badges = [];
             if (p.featured) badges.push('Destacado');
-            if (p.sponsor && p.sponsor.available) badges.push('Apadrinable');
             if ((p.foster && p.foster.active) || (p.animal && p.animal.foster && p.animal.foster.active)) badges.push('En acogida');
             if (flags.urgente) badges.push('Urgente');
             if (flags.cachorro) badges.push('Cachorro');
@@ -306,7 +374,7 @@
             var badgeHtml = badges.length ? '<p class="meta">' + badges.join(' · ') + '</p>' : '<p class="meta">' + esc(metaFallback) + '</p>';
             return '<article class="card listing-card reveal is-visible">' +
               (img ? '<a href="'+href+'"><img src="'+img+'" alt="'+escAttr(p.title||'Animal en adopción')+'" loading="lazy" onerror="window.__nebakImgFallback(this)"></a>' : '') +
-              '<div class="card-body">' + badgeHtml + '<h3>'+esc(p.title||'')+'</h3><p>'+esc(p.excerpt||'')+'</p>' +
+              '<div class="card-body">' + insigniasHTML(p) + badgeHtml + '<h3>'+esc(p.title||'')+'</h3><p>'+esc(p.excerpt||'')+'</p>' +
               '<a class="card-link" href="'+href+'">Ver ficha →</a></div></article>';
           }).join('');
         }
@@ -322,6 +390,7 @@
             btn.classList.add('is-active'); btn.setAttribute('aria-pressed', 'true');
             state.filter = btn.getAttribute('data-filter') || 'all';
             render();
+            syncUrl();
           });
         }
         // Render inicial de chips (fallback) y luego taxonomías.
@@ -330,6 +399,102 @@
       });
     }).catch(function(){
       containers.forEach(function(root){ root.innerHTML = '<div class="listing-empty">No se pudo cargar el listado ahora mismo. Puedes escribirnos en <a href="../contacto/">contacto</a>.</div>'; });
+    });
+  })();
+
+  // Modal de adopción (inicio): especie -> origen y salto a la página filtrada.
+  (function initAdoptionPicker() {
+    var modal = $('#adoptionPicker');
+    var triggers = $$('[data-adoption-open]');
+    if (!modal || !triggers.length) return;
+    var dialog = modal.querySelector('.form-modal-dialog');
+    var title = modal.querySelector('#adoptionPickerTitle');
+    var kicker = modal.querySelector('#adoptionPickerKicker');
+    var steps = {
+      species: modal.querySelector('[data-picker-step="species"]'),
+      origin: modal.querySelector('[data-picker-step="origin"]')
+    };
+    if (!dialog || !title || !steps.species || !steps.origin) return;
+    var speciesLabel = modal.querySelector('[data-picker-species-label]');
+    var speciesBtns = $$('[data-picker-species]', modal);
+    var originBtns = $$('[data-picker-origin]', modal);
+    var backBtn = modal.querySelector('[data-picker-back]');
+    var base = {
+      gatos: 'gatos-en-adopcion/',
+      perros: 'perros-en-adopcion/',
+      otros: 'otros-en-adopcion/'
+    };
+    var nombres = { gatos: 'gatos', perros: 'perros', otros: 'otros' };
+    var species = 'gatos';
+    var lastFocus = null;
+
+    function show(step) {
+      Object.keys(steps).forEach(function (k) { steps[k].hidden = (k !== step); });
+      if (step === 'origin') {
+        title.textContent = '¿De dónde quieres verlos?';
+        if (kicker) kicker.textContent = 'Adopción · ' + nombres[species];
+        if (speciesLabel) speciesLabel.textContent = nombres[species];
+      } else {
+        title.textContent = '¿Qué animales quieres ver?';
+        if (kicker) kicker.textContent = 'Adopción';
+      }
+      var first = steps[step].querySelector('button, a[href]');
+      if (first) try { first.focus(); } catch (e) {}
+    }
+
+    function open(speciesKey, trigger) {
+      species = base[speciesKey] ? speciesKey : 'gatos';
+      lastFocus = trigger || document.activeElement;
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      show(speciesKey ? 'origin' : 'species');
+    }
+
+    function close() {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
+    }
+
+    function goTo(origin) {
+      var url = base[species] || 'gatos-en-adopcion/';
+      if (origin === 'nebak' || origin === 'ayuntamiento') url += '?origen=' + origin;
+      window.location.href = url;
+    }
+
+    triggers.forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        open(el.getAttribute('data-species') || '', el);
+      });
+    });
+    speciesBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var key = b.getAttribute('data-picker-species');
+        if (base[key]) species = key;
+        show('origin');
+      });
+    });
+    originBtns.forEach(function (b) {
+      b.addEventListener('click', function () { goTo(b.getAttribute('data-picker-origin')); });
+    });
+    if (backBtn) backBtn.addEventListener('click', function () { show('species'); });
+    $$('[data-picker-close]', modal).forEach(function (b) { b.addEventListener('click', close); });
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (!modal.classList.contains('is-open')) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return;
+      var foco = $$('button, a[href]', dialog).filter(function (el) {
+        return !el.disabled && el.offsetParent !== null;
+      });
+      if (!foco.length) return;
+      var first = foco[0], last = foco[foco.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
   })();
 

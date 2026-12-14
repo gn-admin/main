@@ -26,6 +26,26 @@
     return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
 
+  // Origen del animal: "ayuntamiento" si el dato lo marca (campo o etiqueta);
+  // en el resto de casos se considera propio de la protectora ("nebak").
+  function originOf(post) {
+    var vals = [];
+    function push(v) {
+      if (v == null) return;
+      if (typeof v === 'string' || typeof v === 'number') { vals.push(v); return; }
+      if (Array.isArray(v)) { v.forEach(push); return; }
+      if (typeof v === 'object') {
+        ['value', 'slug', 'label', 'name', 'title'].forEach(function (k) { if (v[k] != null) push(v[k]); });
+      }
+    }
+    ['origen', 'origin', 'procedencia', 'perfil', 'profile'].forEach(function (k) { if (post) push(post[k]); });
+    if (post && post.animal) {
+      ['origen', 'origin', 'procedencia', 'perfil', 'profile'].forEach(function (k) { push(post.animal[k]); });
+    }
+    if (post && Array.isArray(post.tags)) push(post.tags);
+    return /ayuntamiento|municipal/.test(norm(vals.join(' '))) ? 'ayuntamiento' : 'nebak';
+  }
+
   function imagen(src, fallbackImage) {
     var fn = typeof fallbackImage === 'function' ? fallbackImage : function (v) { return v || FALLBACK_IMAGE; };
     var result = fn(src);
@@ -288,11 +308,22 @@
     var metaLine = [post.category || '', post.dateFormatted || post.date || '', post.readTime || ''].filter(Boolean).join(' · ');
     var fosterActive = (post.foster && post.foster.active) || (post.animal && post.animal.foster && post.animal.foster.active);
     if (fosterActive) metaLine = (metaLine ? metaLine + ' · ' : '') + 'En acogida';
+    var esAnimal = /gatos|perros|otro|animal/i.test([post.type, post.category].join(' '));
+    var esAyuntamiento = esAnimal && originOf(post) === 'ayuntamiento';
+    var esApadrinable = !!(post.sponsor && post.sponsor.available);
+    var insignias = '';
+    if (esAyuntamiento || esApadrinable) {
+      var chips = [];
+      if (esAyuntamiento) chips.push('<span class="badge badge--ayuntamiento">Ayuntamiento</span>');
+      if (esApadrinable) chips.push('<span class="badge badge--apadrinable">Apadrinable</span>');
+      insignias = '<p class="badges">' + chips.join('') + '</p>';
+    }
 
     var hero = ficha ? (
       '<header class="post-hero">' +
         '<div class="post-hero-copy">' +
           '<p class="eyebrow">' + esc(post.category || 'Ficha') + '</p>' +
+          insignias +
           '<h1>' + esc(post.title) + '</h1>' +
           (post.excerpt ? '<p class="lead">' + esc(post.excerpt) + '</p>' : '') +
           (metaLine ? '<p class="meta">' + esc(metaLine) + '</p>' : '') +
@@ -303,6 +334,7 @@
     ) : (
       '<header class="post-header-simple post-header-story">' +
         '<p class="eyebrow">' + esc(post.category || 'Historia') + '</p>' +
+        insignias +
         '<h1>' + esc(post.title) + '</h1>' +
         (post.excerpt ? '<p class="lead">' + esc(post.excerpt) + '</p>' : '') +
         (metaLine ? '<p class="meta">' + esc(metaLine) + '</p>' : '') +

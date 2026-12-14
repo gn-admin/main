@@ -25,6 +25,14 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - Pruebas SEO en `tests/seo-paginas.test.js` (locales).
 - Sitemap y robots se generan en cada deploy.
 
+## Adopciones: origen (Nebak / Ayuntamiento)
+
+- El inicio abre un modal (`#adoptionPicker`) al pulsar el CTA del hero o los botones de gatos/perros/otros: paso 1 especie, paso 2 origen (`Propios` / `Ayuntamiento` / `Todos`). Al elegir origen navega a la pagina con `?origen=...` (con `Todos` va sin parametro). Si el modal se abre desde un boton de especie, salta directo al paso 2 y permite volver. El modal reutiliza las clases `.form-modal`, bloquea el scroll y atrapa el foco.
+- En las paginas de adopcion el origen es un chip mas del grupo `Perfil` (seleccion unica); el estado se refleja en la URL con `?origen=` mediante `history.replaceState`, sin recargar.
+- `originOf()` (`js/main.js` y `js/post-template.js`) marca `ayuntamiento` si el post trae `origen`/`origin`/`procedencia`/`perfil`/`profile` o una etiqueta con `ayuntamiento`/`municipal`; cualquier otro caso se considera `nebak`.
+- Insignias: `window.NebakBadges` (`js/main.js`) pinta `Ayuntamiento` (origen) y `Apadrinable` (`sponsor.available`) como `.badges .badge` en los listados de adopción, el carrusel del inicio, el listado de historias y la cabecera de la ficha. Se pintan aparte del `metaLine` para que se vean de un vistazo.
+- Para que un animal salga en el filtro del ayuntamiento hay que etiquetarlo en el canal; `data/publicaciones.json` no se edita a mano.
+
 ## Formularios
 
 - Modo activo: `enabled: true` en `js/forms-config.js`.

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/main.css?v=29">
+  <link rel="stylesheet" href="css/main.css?v=33">
 <link rel="icon" href="assets/images/favicon.ico" type="image/x-icon">
 
   <!-- seo:start -->
@@ -57,8 +57,7 @@
       "email": "nebakadopciones@gmail.com",
       "telephone": [
         "+34625140588",
-        "+34600042594",
-        "+34659487771"
+        "+34600042594"
       ],
       "sameAs": [
         "https://www.instagram.com/nebakadopciones/",
@@ -129,7 +128,7 @@
             <div class="point"><strong>Protocolo</strong><span>Adopción responsable con acompañamiento y seguimiento</span></div>
           </div>
           <div class="actions">
-            <a class="btn btn-primary" href="gatos-en-adopcion/">Conocer animales en adopción</a>
+            <a class="btn btn-primary" href="#animales-en-adopcion" data-adoption-open>Ver animales en adopción</a>
             <a class="btn btn-secondary" href="acoge/">Quiero acoger</a>
           </div>
           <div class="hero-badges">
@@ -195,7 +194,7 @@
       </div>
     </section>
 
-    <section class="section section--soft">
+    <section class="section section--soft" id="animales-en-adopcion" style="scroll-margin-top: calc(var(--header-h, 80px) + 1rem)">
       <div class="container">
         <div class="section-head center reveal">
           <p class="eyebrow">Animales que esperan</p>
@@ -212,7 +211,11 @@
             <button class="carousel-btn" type="button" data-carousel-next aria-label="Siguiente">›</button>
           </div>
         </div>
-        <div class="actions actions-center" style="margin-top:2rem"><a class="btn btn-primary" href="gatos-en-adopcion/">Ver gatos en adopción</a> <a class="btn btn-secondary" href="perros-en-adopcion/">Ver perros en adopción</a></div>
+        <div class="actions actions-center" style="margin-top:1.5rem">
+          <a class="btn btn-primary" data-adoption-open data-species="gatos" href="gatos-en-adopcion/">Ver gatos en adopción</a>
+          <a class="btn btn-secondary" data-adoption-open data-species="perros" href="perros-en-adopcion/">Ver perros en adopción</a>
+          <a class="btn btn-secondary" data-adoption-open data-species="otros" href="otros-en-adopcion/">Ver otros en adopción</a>
+        </div>
       </div>
     </section>
 
@@ -288,7 +291,7 @@
           <p>Si quieres adoptar, acoger, ser voluntario, donar o tienes información sobre un animal, escríbenos. Te responderemos lo antes posible.</p>
           <div class="info-box">
             <p><strong>Email:</strong> <a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a></p>
-            <p><strong>Teléfonos:</strong> 625 140 588 / 600 042 594 / 659 487 771</p>
+            <p><strong>Teléfonos:</strong> 625 140 588 / 600 042 594</p>
             <p><strong>Zona:</strong> Irún, Gipuzkoa</p>
           </div>
           <div class="actions"><a class="btn btn-primary" href="contacto/" data-open-form="contacto-general" data-form-concept="Contacto general">Escríbenos</a></div>
@@ -331,7 +334,7 @@
         <h3>Contacto</h3>
         <ul class="footer-links">
           <li><a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a></li>
-          <li>625 140 588 / 600 042 594 / 659 487 771</li>
+          <li>625 140 588 / 600 042 594</li>
         </ul>
       </div>
       <div>
@@ -382,6 +385,55 @@
     </div>
   </div>
 </div>
+<!-- Selector de adopción: especie -> origen -->
+<div class="form-modal adoption-picker" id="adoptionPicker" aria-hidden="true">
+  <div class="form-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="adoptionPickerTitle">
+    <div class="form-modal-header">
+      <div class="form-modal-header-copy">
+        <p class="eyebrow" id="adoptionPickerKicker">Adopción</p>
+        <h2 id="adoptionPickerTitle">¿Qué animales quieres ver?</h2>
+      </div>
+      <button type="button" class="form-modal-close" data-picker-close aria-label="Cerrar selector"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="form-modal-body">
+      <div class="picker-step" data-picker-step="species">
+        <p class="form-modal-intro">Elige una especie; después podrás acotar por origen.</p>
+        <div class="picker-options picker-options--species">
+          <button type="button" class="picker-option" data-picker-species="gatos">
+            <span class="picker-option-title">Gatos</span>
+            <span class="picker-option-desc">Gatetes y colonias felinas</span>
+          </button>
+          <button type="button" class="picker-option" data-picker-species="perros">
+            <span class="picker-option-title">Perros</span>
+            <span class="picker-option-desc">Perros que buscan hogar</span>
+          </button>
+          <button type="button" class="picker-option" data-picker-species="otros">
+            <span class="picker-option-title">Otros</span>
+            <span class="picker-option-desc">Conejos, cobayas y más</span>
+          </button>
+        </div>
+      </div>
+      <div class="picker-step" data-picker-step="origin" hidden>
+        <p class="form-modal-intro">Puedes elegir los <strong data-picker-species-label>gatos</strong> propios de Nebak, los que llegan del ayuntamiento o verlos todos.</p>
+        <div class="picker-options">
+          <button type="button" class="picker-option" data-picker-origin="nebak">
+            <span class="picker-option-title">Propios</span>
+            <span class="picker-option-desc">Animales que gestiona directamente la protectora</span>
+          </button>
+          <button type="button" class="picker-option" data-picker-origin="ayuntamiento">
+            <span class="picker-option-title">Ayuntamiento</span>
+            <span class="picker-option-desc">Animales procedentes del servicio municipal</span>
+          </button>
+          <button type="button" class="picker-option" data-picker-origin="todos">
+            <span class="picker-option-title">Todos</span>
+            <span class="picker-option-desc">Todo el listado, sin filtrar por origen</span>
+          </button>
+        </div>
+        <p class="picker-back"><button type="button" data-picker-back>← Cambiar de especie</button></p>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="chat-widget" aria-label="Asistente Nebak">
   <div class="chat-panel" id="chatPanel" aria-hidden="true">
@@ -405,8 +457,8 @@
 <script src="js/busqueda-publicaciones.js?v=2"></script>
 <script src="js/forms-config.js?v=4"></script>
 <script src="js/forms-transport.js?v=4"></script>
-<script src="js/main.js?v=33"></script>
-<script src="js/home.js?v=4"></script>
+<script src="js/main.js?v=37"></script>
+<script src="js/home.js?v=6"></script>
 <script>
 window.addEventListener('load', function () {
   if (location.hash === '#formas-de-ayudar') {
