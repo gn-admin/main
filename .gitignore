@@ -30,3 +30,6 @@ js/tema-config.js
 
 # Ejemplos de API no usados en el sitio
 data/api-ejemplos/
+
+# Redirects HTML obsoletos (solo locales)
+old_html/
