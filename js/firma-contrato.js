@@ -40,6 +40,7 @@
   var dniVerificado = '';
   var contrato = null;
   var modeloContrato = null;
+  var tutorFirma = '';
   var pdfCache = null;
   var assets = null;
   var recaptcha = { cargando: null, widget: null, usado: false, pendiente: null, timer: null };
@@ -494,6 +495,97 @@
     cargarRecaptcha().catch(function () { /* se reintenta al enviar */ });
   }
 
+  function tieneTutor() {
+    return !!(contrato && String(contrato.f2_nombre || '').trim());
+  }
+
+  function tutorCanvas() { return porId('fcTutorCanvas'); }
+
+  function limpiarTutorPad() {
+    var cv = tutorCanvas();
+    if (cv) {
+      var ctx = cv.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+    }
+    tutorFirma = '';
+    if (contrato && Object.prototype.hasOwnProperty.call(contrato, 'f2_firma')) delete contrato.f2_firma;
+    modeloContrato = null;
+    pdfCache = null;
+  }
+
+  function tutorFirmaValor() {
+    var cv = tutorCanvas();
+    if (!cv) return '';
+    try {
+      var px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      for (var i = 0; i < px.length; i += 4) if (px[i + 3] > 0) return cv.toDataURL('image/png');
+    } catch (e) { /* canvas no disponible */ }
+    return '';
+  }
+
+  function actualizarTutorUi() {
+    var online = porId('fcModoOnline') && porId('fcModoOnline').checked;
+    var mostrar = !!(online && tieneTutor());
+    ocultar('fcTutorBox', !mostrar);
+    if (mostrar) texto('fcTutorNombre', String(contrato.f2_nombre || '').trim());
+    errorEn('fcTutorError', '');
+  }
+
+  function aceptaContrato() {
+    errorEn('fcAceptaError', '');
+    var chk = porId('fcAcepta');
+    if (!chk || !chk.checked) {
+      errorEn('fcAceptaError', 'Marca que has leído y aceptas la hoja de estipulaciones del contrato.');
+      return false;
+    }
+    return true;
+  }
+
+  function iniciarTutorPad() {
+    var cv = tutorCanvas();
+    if (!cv || cv.getAttribute('data-listo') === '1') return;
+    cv.setAttribute('data-listo', '1');
+    var ctx = cv.getContext('2d');
+    var dibujando = false;
+    function punto(ev) {
+      var r = cv.getBoundingClientRect();
+      return {
+        x: (ev.clientX - r.left) * (cv.width / (r.width || 1)),
+        y: (ev.clientY - r.top) * (cv.height / (r.height || 1))
+      };
+    }
+    function empezar(ev) {
+      ev.preventDefault();
+      dibujando = true;
+      try { if (cv.setPointerCapture) cv.setPointerCapture(ev.pointerId); } catch (e) { /* puntero no capturable */ }
+      var p = punto(ev);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }
+    function mover(ev) {
+      if (!dibujando) return;
+      ev.preventDefault();
+      var p = punto(ev);
+      ctx.lineTo(p.x, p.y);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+    function parar(ev) {
+      if (!dibujando) return;
+      dibujando = false;
+      try { if (cv.releasePointerCapture && ev.pointerId !== undefined) cv.releasePointerCapture(ev.pointerId); } catch (e) { /* puntero ya liberado */ }
+      ctx.beginPath();
+    }
+    cv.addEventListener('pointerdown', empezar);
+    cv.addEventListener('pointermove', mover);
+    cv.addEventListener('pointerup', parar);
+    cv.addEventListener('pointercancel', parar);
+    cv.addEventListener('pointerleave', parar);
+  }
+
   function mostrarFirma() {
     ocultar('fcDniForm', true);
     ocultar('fcOtpForm', true);
@@ -502,6 +594,10 @@
     pintarProgreso(3);
     texto('fcAnimal', (contrato && contrato.animal) || 'tu animal');
     texto('fcEstado', 'Identidad verificada');
+    errorEn('fcAceptaError', '');
+    errorEn('fcTutorError', '');
+    limpiarTutorPad();
+    iniciarTutorPad();
     var manual = porId('fcModoManual');
     if (manual) manual.checked = true;
     alCambiarModo();
@@ -514,6 +610,7 @@
     ocultar('fcOnline', !online);
     errorEn('fcManualError', '');
     errorEn('fcOnlineError', '');
+    actualizarTutorUi();
   }
 
   function mostrarOk(titulo, mensaje) {
@@ -654,6 +751,19 @@
 
   function abrirEditor() {
     errorEn('fcOnlineError', '');
+    errorEn('fcTutorError', '');
+    if (!aceptaContrato()) return;
+    if (tieneTutor()) {
+      var firmaTutor = tutorFirmaValor();
+      if (!firmaTutor) {
+        errorEn('fcTutorError', 'Falta la firma del tutor: dibújala en el recuadro antes de abrir el editor.');
+        return;
+      }
+      tutorFirma = firmaTutor;
+      contrato.f2_firma = firmaTutor;
+      modeloContrato = null;
+      pdfCache = null;
+    }
     if (!window.NebakPdfEditor) {
       errorEn('fcOnlineError', 'El editor no está disponible. Recarga la página e inténtalo de nuevo.');
       return;
@@ -722,16 +832,26 @@
 
   function subirPdfFirmado(file) {
     return Promise.resolve().then(function () {
+      var chk = porId('fcAcepta');
+      if (!chk || !chk.checked) {
+        throw new Error('Marca que has leído y aceptas la hoja de estipulaciones del contrato.');
+      }
       validarArchivo(file);
-      return leerArchivoBase64(file);
-    }).then(function (base64) {
-      if (base64.length * 0.75 > MAX_BYTES) {
+      var f2Firma = tieneTutor() ? (tutorFirma || (contrato && contrato.f2_firma) || '') : '';
+      if (tieneTutor() && !f2Firma) {
+        throw new Error('Falta la firma del tutor.');
+      }
+      return leerArchivoBase64(file).then(function (base64) { return { base64: base64, f2Firma: f2Firma }; });
+    }).then(function (datos) {
+      if (datos.base64.length * 0.75 > MAX_BYTES) {
         throw new Error('El PDF supera los 5 MB. Prueba con un PDF más ligero.');
       }
       return guardarDocumento({
-        pdf_base64: base64,
+        pdf_base64: datos.base64,
         mime_type: 'application/pdf',
-        nombre_archivo: file.name
+        nombre_archivo: file.name,
+        f2_firma: datos.f2Firma,
+        terminos_aceptados: true
       });
     }).then(function () {
       mostrarOk('Contrato firmado', 'Hemos guardado tu contrato firmado. El equipo de la asociación ya puede consultarlo.');
@@ -744,6 +864,7 @@
     var boton = porId('fcSubirBtn');
     var file = input && input.files && input.files[0];
     errorEn('fcManualError', '');
+    if (!aceptaContrato()) return;
 
     bloquear(boton, true, 'Subiendo…');
     Promise.resolve().then(function () {
@@ -756,7 +877,8 @@
       return guardarDocumento({
         archivo_base64: base64,
         mime_type: file.type || '',
-        nombre_archivo: file.name
+        nombre_archivo: file.name,
+        terminos_aceptados: true
       });
     }).then(function () {
       mostrarOk('Contrato firmado', 'Hemos guardado tu contrato firmado. El equipo de la asociación ya puede consultarlo.');
@@ -833,6 +955,13 @@
     if (descargar) descargar.addEventListener('click', alDescargar);
     var editar = porId('fcEditar');
     if (editar) editar.addEventListener('click', abrirEditor);
+    var tutorLimpiar = porId('fcTutorLimpiar');
+    if (tutorLimpiar) tutorLimpiar.addEventListener('click', function () {
+      limpiarTutorPad();
+      errorEn('fcTutorError', '');
+    });
+    var aceita = porId('fcAcepta');
+    if (aceita) aceita.addEventListener('change', function () { errorEn('fcAceptaError', ''); });
     var modos = document.querySelectorAll('input[name="fcModo"]');
     for (var i = 0; i < modos.length; i++) modos[i].addEventListener('change', alCambiarModo);
 

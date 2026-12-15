@@ -1556,6 +1556,23 @@ body.pdfed-open { overflow: hidden; }
 }
 #fcDescargar { background: var(--brand); color: #062816; box-shadow: 0 8px 20px rgba(31, 191, 91, .22); }
 #fcDescargar:hover { background: #4fd87f; color: #062816; }
+.firma-acepta {
+  display: flex; align-items: flex-start; gap: .65rem; padding: .8rem .9rem;
+  border: 1px solid #d7e8dd; border-radius: 12px; background: #f7fbf8;
+  font-size: .95rem; line-height: 1.45; cursor: pointer;
+}
+.firma-acepta input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; margin: .15rem 0 0; accent-color: var(--brand); }
+.firma-tutor {
+  display: grid; gap: .6rem; padding: .95rem 1rem;
+  border: 1px solid #d7e8dd; border-radius: 12px; background: #f7fbf8;
+}
+.firma-tutor h3 { margin: 0; font-size: .98rem; }
+.firma-tutor .alta-note { margin: 0; }
+.firma-tutor-lienzo {
+  border: 1px dashed #9cc5aa; border-radius: 10px; background: #fff; overflow: hidden;
+}
+.firma-tutor-lienzo canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+.firma-tutor .alta-actions { margin: 0; }
 
 @media (max-width: 520px) {
   .firma-opciones { grid-template-columns: 1fr; }

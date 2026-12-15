@@ -2,10 +2,15 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-15
+
+- Firma del contrato (`firma-contrato/`): si el contrato tiene `f2_nombre`, el modo online muestra un recuadro para la firma del tutor y la incorpora al PDF. La casilla obligatoria Â«He leÃ­do y acepto la hoja de estipulaciones del contrato de adopciÃ³nÂ» se valida antes de abrir el editor y antes de subir el contrato manual. El guardado envia `f2_firma` y `terminos_aceptados` al backend.
+- Versiones de assets: `main.css?v=34` en la pagina de firma, `firma-contrato.js?v=3`.
+
 ## 2026-12-14
 
-- Publicaciones: insignias `Ayuntamiento` y `Apadrinable` en las tarjetas de los listados de adopción, el carrusel del inicio, el listado de historias y la cabecera de la ficha. Se calculan en `window.NebakBadges` (`js/main.js`) según el origen y `sponsor.available`.
-- Inicio: al pulsar `Ver animales en adopción` (hero) o los botones de gatos/perros/otros se abre un modal accesible: primero especie y después origen (`Propios` / `Ayuntamiento` / `Todos`). Al confirmar lleva a la página con `?origen=...`; sin JavaScript los botones siguen siendo enlaces normales al listado.
+- Publicaciones: insignias `Ayuntamiento` y `Apadrinable` en las tarjetas de los listados de adopciï¿½n, el carrusel del inicio, el listado de historias y la cabecera de la ficha. Se calculan en `window.NebakBadges` (`js/main.js`) segï¿½n el origen y `sponsor.available`.
+- Inicio: al pulsar `Ver animales en adopciï¿½n` (hero) o los botones de gatos/perros/otros se abre un modal accesible: primero especie y despuï¿½s origen (`Propios` / `Ayuntamiento` / `Todos`). Al confirmar lleva a la pï¿½gina con `?origen=...`; sin JavaScript los botones siguen siendo enlaces normales al listado.
 - Paginas de adopcion: el grupo de chips de `Perfil` incluye ahora `Propios` y `Ayuntamiento`; el filtro y la URL (`?origen=`) se sincronizan sin recargar, y el chip vuelve a `Todos` al pulsar de nuevo.
 - `js/main.js`: `originOf()` detecta el origen por campos (`origen`, `origin`, `procedencia`, `perfil`, `profile`) o etiquetas con `ayuntamiento`/`municipal`; el resto se considera propio de la protectora. Las fichas del ayuntamiento muestran la insignia `Ayuntamiento`.
 - `js/post-template.js`: el `metaLine` de las fichas marca `Ayuntamiento` cuando corresponde (cliente y prerender comparten plantilla).
@@ -17,7 +22,7 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
 - Decoracion navideÃ±a opcional en todo el sitio (nieve, guirnaldas con bolas, luces, gorro en el logo y en el chat, franja de caramelo y felicitacion en el footer). Se desactiva con `prefers-reduced-motion` y al imprimir.
 - Nuevo `js/navidad.js` con control por `?navidad=1`, `?navidad=0` y `?navidad=auto` (se recuerda en el navegador).
-- Chat: el avatar usa el logo de Nebi (`assets/images/nebi.svg`) y cambia a `nebi-navidad.svg` cuando el tema navideño está activo; `js/navidad.js` sincroniza el logo al aplicar el tema.
+- Chat: el avatar usa el logo de Nebi (`assets/images/nebi.svg`) y cambia a `nebi-navidad.svg` cuando el tema navideï¿½o estï¿½ activo; `js/navidad.js` sincroniza el logo al aplicar el tema.
 - La preferencia local de Navidad queda ligada al `NAVIDAD_MODE` del despliegue, para que un cambio global no quede tapado por el navegador.
 - Tema global para el despliegue: `scripts/build-tema.js` genera `js/tema-config.js` desde `NAVIDAD_MODE` (.env local o variable de repositorio de GitHub Actions). Cambiar la variable y desplegar (o esperar al cron horario) cambia el front sin tocar codigo. `workflow_dispatch` admite el input `navidad`.
 - Chat: usa la altura real del aviso de cookies (`--chat-cookie-space`) en todos los anchos, sin hueco fijo de 6.5rem.

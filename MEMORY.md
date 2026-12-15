@@ -30,7 +30,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - El inicio abre un modal (`#adoptionPicker`) al pulsar el CTA del hero o los botones de gatos/perros/otros: paso 1 especie, paso 2 origen (`Propios` / `Ayuntamiento` / `Todos`). Al elegir origen navega a la pagina con `?origen=...` (con `Todos` va sin parametro). Si el modal se abre desde un boton de especie, salta directo al paso 2 y permite volver. El modal reutiliza las clases `.form-modal`, bloquea el scroll y atrapa el foco.
 - En las paginas de adopcion el origen es un chip mas del grupo `Perfil` (seleccion unica); el estado se refleja en la URL con `?origen=` mediante `history.replaceState`, sin recargar.
 - `originOf()` (`js/main.js` y `js/post-template.js`) marca `ayuntamiento` si el post trae `origen`/`origin`/`procedencia`/`perfil`/`profile` o una etiqueta con `ayuntamiento`/`municipal`; cualquier otro caso se considera `nebak`.
-- Insignias: `window.NebakBadges` (`js/main.js`) pinta `Ayuntamiento` (origen) y `Apadrinable` (`sponsor.available`) como `.badges .badge` en los listados de adopci�n, el carrusel del inicio, el listado de historias y la cabecera de la ficha. Se pintan aparte del `metaLine` para que se vean de un vistazo.
+- Insignias: `window.NebakBadges` (`js/main.js`) pinta `Ayuntamiento` (origen) y `Apadrinable` (`sponsor.available`) como `.badges .badge` en los listados de adopci�n, el carrusel del inicio, el listado de historias y la cabecera de la ficha. Se pintan aparte del `metaLine` para que se vean de un vistazo.
 - Para que un animal salga en el filtro del ayuntamiento hay que etiquetarlo en el canal; `data/publicaciones.json` no se edita a mano.
 
 ## Formularios
@@ -52,6 +52,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - El enlace personal nuevo es `https://www.gruponebak.net/firma-contrato/?token=...`; `iniciarFirmaContrato` usa `CONFIG.PUBLIC_WEB_BASE_URL`. La pagina antigua `firma.html` redirige en produccion y se mantiene en local para las pruebas.
 - reCAPTCHA v2 invisible con la misma site key publica del sitio. El secreto se lee de `RECAPTCHA_SECRET_CONTRATO`; si falta, se usa `RECAPTCHA_SECRET_VOLUNTARIADO` y, si tampoco existe, se deja pasar.
 - Limites: 5 intentos de OTP por codigo, 10 intentos de DNI, 8 envios de codigo por contrato y caducidad de 24 h.
+- Tutor y aceptacion: si el contrato trae `f2_nombre`, la firma online pide tambien la firma del tutor (canvas propio) y la incluye en el PDF generado. La casilla «He leido y acepto la hoja de estipulaciones» es obligatoria antes de abrir el editor o subir el contrato manual. El guardado envia `f2_firma` y `terminos_aceptados` a `contrato-firma-guardar`.
 
 ## Paginas legales
 
