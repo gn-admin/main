@@ -14,7 +14,9 @@
  *           'adopcion' | 'gatos' | 'perros' | 'ayuntamiento' | 'nebak'
  *   Las palabras de origen de la consulta (ayuntamiento, municipal...,
  *   propio, nebak...) buscan solo fichas de animal de ese origen; si no
- *   quedan más palabras útiles, se listan las primeras de ese origen.
+ *   quedan más palabras útiles, se listan las primeras de ese origen. Un
+ *   filtro de origen explícito ('ayuntamiento' o 'nebak') manda sobre la
+ *   palabra de origen de la consulta.
  *   Una consulta con texto pero sin palabras útiles (solo artículos,
  *   preposiciones o palabras de una letra) devuelve [] en vez del catálogo.
  *   window.NebakBusqueda.tipo(post)     -> 'animal' | 'evento' | 'historia'
@@ -299,6 +301,10 @@
   function buscar(posts, consulta, filtro, limite) {
     var parsed = extraerOrigen(consulta);
     var consultaBase = parsed.consulta;
+    // El filtro de origen explícito ya restringe el pool; la palabra de origen
+    // de la consulta no debe contradecirlo (p. ej. busca "ayuntamiento" y pulsa
+    // el chip "Propios").
+    var origenPedido = (filtro === 'ayuntamiento' || filtro === 'nebak') ? '' : parsed.origen;
     var speciesWanted = {};
     consultaBase.split(' ').forEach(function (word) {
       if (SPECIES_FOR_WORD[word]) speciesWanted[SPECIES_FOR_WORD[word]] = 1;
@@ -306,7 +312,7 @@
     var pool = (Array.isArray(posts) ? posts : []).filter(function (post) {
       if (!post || post.redirect || post.status === 'gone') return false;
       if (!matchesFilter(post, filtro)) return false;
-      if (parsed.origen && (tipo(post) !== 'animal' || origen(post) !== parsed.origen)) return false;
+      if (origenPedido && (tipo(post) !== 'animal' || origen(post) !== origenPedido)) return false;
       var species = postSpecies(post);
       if (species && Object.keys(speciesWanted).length && !speciesWanted[species]) return false;
       return true;
@@ -318,7 +324,7 @@
     if (!groups.length) {
       // Sin palabras útiles: con origen se listan sus fichas; sin origen y
       // con texto se devuelve [] en vez de un catálogo arbitrario.
-      if (!parsed.origen && consultaBase) return [];
+      if (!origenPedido && consultaBase) return [];
       return pool.slice(0, limit).map(function (post) {
         return { post: post, score: 0, tipo: tipo(post), etiqueta: etiqueta(post) };
       });
