@@ -1133,7 +1133,7 @@
     }
 
     function filterChips(active) {
-      var options = [['', 'Todos'], ['adopcion', 'Adopción'], ['gatos', 'Gatos'], ['perros', 'Perros'], ['acogida', 'Acogida'], ['eventos', 'Eventos'], ['historias', 'Historias']];
+      var options = [['', 'Todos'], ['adopcion', 'Adopción'], ['gatos', 'Gatos'], ['perros', 'Perros'], ['nebak', 'Propios'], ['ayuntamiento', 'Ayuntamiento'], ['acogida', 'Acogida'], ['eventos', 'Eventos'], ['historias', 'Historias']];
       return '<div class="chat-quick chat-filters">' + options.map(function (o) {
         var on = (active || '') === o[0];
         return '<button type="button" data-chat-refilter="' + o[0] + '" class="' + (on ? 'is-active' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + o[1] + '</button>';

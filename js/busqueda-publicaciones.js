@@ -11,11 +11,15 @@
  *   window.NebakBusqueda.buscar(posts, consulta, filtro, limite)
  *     -> [{ post, score, tipo, etiqueta }]  (mejor puntuación primero; 8 por defecto)
  *   filtro: '' | 'animales' | 'eventos' | 'historias' | 'acogida' |
- *           'adopcion' | 'gatos' | 'perros'
+ *           'adopcion' | 'gatos' | 'perros' | 'ayuntamiento' | 'nebak'
+ *   Las palabras de origen de la consulta (ayuntamiento, municipal...,
+ *   propio, nebak...) buscan solo fichas de animal de ese origen; si no
+ *   quedan más palabras útiles, se listan las primeras de ese origen.
  *   Una consulta con texto pero sin palabras útiles (solo artículos,
  *   preposiciones o palabras de una letra) devuelve [] en vez del catálogo.
  *   window.NebakBusqueda.tipo(post)     -> 'animal' | 'evento' | 'historia'
  *   window.NebakBusqueda.etiqueta(post) -> 'En adopción' | 'En acogida' | ...
+ *   window.NebakBusqueda.origen(post)   -> 'ayuntamiento' | 'nebak'
  */
 (function (root) {
   'use strict';
@@ -65,6 +69,44 @@
       .replace(/[^a-z0-9]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
+  }
+
+  // Mismo criterio que los listados y las fichas: "ayuntamiento" si el dato
+  // lo marca (campo o etiqueta); en el resto de casos es propio ("nebak").
+  function origen(post) {
+    var vals = [];
+    function push(v) {
+      if (v == null) return;
+      if (typeof v === 'string' || typeof v === 'number') { vals.push(v); return; }
+      if (Array.isArray(v)) { v.forEach(push); return; }
+      if (typeof v === 'object') {
+        ['value', 'slug', 'label', 'name', 'title'].forEach(function (k) { if (v[k] != null) push(v[k]); });
+      }
+    }
+    ['origen', 'origin', 'procedencia', 'perfil', 'profile'].forEach(function (k) { if (post) push(post[k]); });
+    if (post && post.animal) {
+      ['origen', 'origin', 'procedencia', 'perfil', 'profile'].forEach(function (k) { push(post.animal[k]); });
+    }
+    if (post && Array.isArray(post.tags)) push(post.tags);
+    return /ayuntamiento|municipal/.test(normalizar(vals.join(' '))) ? 'ayuntamiento' : 'nebak';
+  }
+
+  var ORIGEN_AYUNTAMIENTO = /^(ayuntamiento|ayuntamientos|municipal|municipales|municipio|municipios|consistorio)$/;
+  var ORIGEN_PROPIO = /^(propio|propia|propios|propias|nebak|protectora)$/;
+
+  // Separa el origen pedido en la consulta ("gatos del ayuntamiento") del
+  // resto del texto: el resto busca normal y el origen filtra las fichas. Si
+  // aparecen ambos orígenes, manda "ayuntamiento".
+  function extraerOrigen(consulta) {
+    var origenPedido = '';
+    var resto = [];
+    normalizar(consulta).split(' ').forEach(function (palabra) {
+      if (!palabra) return;
+      if (ORIGEN_AYUNTAMIENTO.test(palabra)) origenPedido = 'ayuntamiento';
+      else if (ORIGEN_PROPIO.test(palabra)) { if (!origenPedido) origenPedido = 'nebak'; }
+      else resto.push(palabra);
+    });
+    return { origen: origenPedido, consulta: resto.join(' ') };
   }
 
   var EXPANSIONS = {};
@@ -248,30 +290,35 @@
       case 'adopcion': return kind === 'animal' && (/adopcion/.test(estado) || (!estado && /adopcion/.test(cat)));
       case 'gatos': return species === 'gato' || /\bgatos?\b|\bgata\b/.test(cat + ' ' + normalizar(post.title));
       case 'perros': return species === 'perro' || /\bperros?\b|\bperra\b/.test(cat + ' ' + normalizar(post.title));
+      case 'ayuntamiento': return kind === 'animal' && origen(post) === 'ayuntamiento';
+      case 'nebak': return kind === 'animal' && origen(post) === 'nebak';
       default: return true;
     }
   }
 
   function buscar(posts, consulta, filtro, limite) {
+    var parsed = extraerOrigen(consulta);
+    var consultaBase = parsed.consulta;
     var speciesWanted = {};
-    normalizar(consulta).split(' ').forEach(function (word) {
+    consultaBase.split(' ').forEach(function (word) {
       if (SPECIES_FOR_WORD[word]) speciesWanted[SPECIES_FOR_WORD[word]] = 1;
     });
     var pool = (Array.isArray(posts) ? posts : []).filter(function (post) {
       if (!post || post.redirect || post.status === 'gone') return false;
       if (!matchesFilter(post, filtro)) return false;
+      if (parsed.origen && (tipo(post) !== 'animal' || origen(post) !== parsed.origen)) return false;
       var species = postSpecies(post);
       if (species && Object.keys(speciesWanted).length && !speciesWanted[species]) return false;
       return true;
     });
-    var groups = queryGroups(consulta);
+    var groups = queryGroups(consultaBase);
     var pedido = Number(limite);
     var limit = isFinite(pedido) && pedido > 0 ? Math.min(50, Math.floor(pedido)) : 8;
 
     if (!groups.length) {
-      // Sin consulta se listan los primeros; con consulta pero sin palabras
-      // útiles no tiene sentido devolver un catálogo arbitrario.
-      if (normalizar(consulta)) return [];
+      // Sin palabras útiles: con origen se listan sus fichas; sin origen y
+      // con texto se devuelve [] en vez de un catálogo arbitrario.
+      if (!parsed.origen && consultaBase) return [];
       return pool.slice(0, limit).map(function (post) {
         return { post: post, score: 0, tipo: tipo(post), etiqueta: etiqueta(post) };
       });
@@ -295,7 +342,7 @@
     });
   }
 
-  var api = { buscar: buscar, tipo: tipo, etiqueta: etiqueta, normalizar: normalizar };
+  var api = { buscar: buscar, tipo: tipo, etiqueta: etiqueta, normalizar: normalizar, origen: origen };
   root.NebakBusqueda = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -146,6 +146,8 @@
     setInert(false);
     var sign = $('SignModal');
     if (sign) sign.classList.remove('show');
+    var confirm = $('ConfirmModal');
+    if (confirm) confirm.classList.remove('show');
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
   }
 
@@ -171,7 +173,7 @@
     $('Send').disabled = true;
     var empty = $('Empty');
     empty.hidden = false;
-    empty.textContent = (err && err.message ? err.message + ' ' : '') + 'Puedes descargarlo y abrirlo con «Abrir». ';
+    empty.textContent = (err && err.message ? err.message + ' ' : '') + 'Puedes cerrar el editor e intentarlo de nuevo. ';
     if (opts && opts.downloadUrl) {
       var a = document.createElement('a');
       a.href = opts.downloadUrl;
@@ -180,7 +182,7 @@
       a.textContent = 'Descargar el documento';
       empty.appendChild(a);
     }
-    status('No se pudo cargar el documento. Descárgalo y ábrelo con «Abrir».');
+    status('No se pudo cargar el documento. Cierra el editor e inténtalo de nuevo.');
   }
 
   function cargarPdf(bytes, name) {
@@ -222,23 +224,6 @@
 
   $('Text').onclick = function () { setTool(tool === 'text' ? null : 'text'); };
   $('Img').onclick = function () { $('ImgInput').click(); };
-
-  $('Input').onchange = async function (e) {
-    var f = e.target.files && e.target.files[0];
-    if (!f) return;
-    e.target.value = '';
-    if (f.size > MAX_BYTES) { status('El archivo supera los 5 MB.'); return; }
-    try {
-      await cargarLibrerias();
-    } catch (err) {
-      status(err.message);
-      return;
-    }
-    var bytes = new Uint8Array(await f.arrayBuffer());
-    var cabecera = new TextDecoder('utf-8').decode(bytes.slice(0, 5));
-    if (cabecera !== '%PDF-') { status('El archivo seleccionado no es un PDF.'); return; }
-    cargarPdf(bytes, f.name.replace(/\.pdf$/i, '') + '-editado.pdf');
-  };
 
   async function render() {
     var seq = ++renderSeq;
@@ -667,7 +652,8 @@
       var pgs = doc.getPages();
       form.getFields().forEach(function (f) {
         if (!(f instanceof PDFLib.PDFCheckBox)) return;
-        var entry = { checked: f.isChecked(), els: [] };
+        var inicial = f.isChecked();
+        var entry = { checked: inicial, inicial: inicial, els: [] };
         f.acroField.getWidgets().forEach(function (w) {
           var r = w.getRectangle();
           var pi = -1;
@@ -771,6 +757,8 @@
     if (!root || root.hidden) return;
     if (e.key === 'Delete' && selected && !(document.activeElement && document.activeElement.isContentEditable)) del();
     if (e.key === 'Escape') {
+      var confirm = $('ConfirmModal');
+      if (confirm && confirm.classList.contains('show')) { cerrarConfirm(); return; }
       var sign = $('SignModal');
       if (sign && sign.classList.contains('show')) { sign.classList.remove('show'); return; }
       if (selected || tool) { setTool(null); select(null); return; }
@@ -848,12 +836,55 @@
     btn.disabled = false;
   };
 
-  $('Send').onclick = async function () {
-    if (!opts || typeof opts.onSubmit !== 'function') return;
-    if (!editorListo || !pdfBytes) {
-      status('Espera a que termine de cargar el documento.');
-      return;
+  function tieneElementos() {
+    var hayItem = items.some(function (it) {
+      return it.type !== 'text' || String(it.text || '').trim().length > 0;
+    });
+    var hayCasilla = Array.from(checks.values()).some(function (en) {
+      return en.checked !== en.inicial;
+    });
+    return hayItem || hayCasilla;
+  }
+
+  function cerrarConfirm() {
+    var modal = $('ConfirmModal');
+    if (modal) modal.classList.remove('show');
+  }
+
+  function abrirConfirm() {
+    var modal = $('ConfirmModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'pdfEdConfirmModal';
+      modal.className = 'pdfed-modal';
+      modal.innerHTML =
+        '<div class="pdfed-box" role="dialog" aria-modal="true" aria-labelledby="pdfEdConfirmTitle">' +
+          '<h3 id="pdfEdConfirmTitle"></h3>' +
+          '<p id="pdfEdConfirmText" class="pdfed-modal-note"></p>' +
+          '<div class="pdfed-sign-row">' +
+            '<span class="pdfed-spacer"></span>' +
+            '<button id="pdfEdConfirmCancel" class="btn btn-secondary pdfed-btn" type="button">Seguir editando</button>' +
+            '<button id="pdfEdConfirmSend" class="btn btn-primary pdfed-btn" type="button">Enviar documento</button>' +
+          '</div>' +
+        '</div>';
+      root.appendChild(modal);
+      $('ConfirmCancel').onclick = cerrarConfirm;
+      $('ConfirmSend').onclick = function () { cerrarConfirm(); enviarDocumento(); };
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) cerrarConfirm();
+      });
     }
+    var hay = tieneElementos();
+    $('ConfirmTitle').textContent = hay ? '¿Enviar el documento?' : 'No has añadido nada';
+    $('ConfirmText').textContent = hay
+      ? 'El documento tiene cambios. ¿Quieres enviarlo ahora o prefieres seguir editando?'
+      : 'Todavía no has añadido ningún texto ni firma al documento. Añade al menos un elemento antes de enviarlo.';
+    $('ConfirmSend').hidden = !hay;
+    modal.classList.add('show');
+    ($('ConfirmSend').hidden ? $('ConfirmCancel') : $('ConfirmSend')).focus();
+  }
+
+  async function enviarDocumento() {
     var btn = $('Send');
     btn.disabled = true;
     $('Download').disabled = true;
@@ -870,6 +901,15 @@
       btn.disabled = false;
       $('Download').disabled = false;
     }
+  }
+
+  $('Send').onclick = function () {
+    if (!opts || typeof opts.onSubmit !== 'function') return;
+    if (!editorListo || !pdfBytes) {
+      status('Espera a que termine de cargar el documento.');
+      return;
+    }
+    abrirConfirm();
   };
 
   $('Close').onclick = cerrar;

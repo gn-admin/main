@@ -165,7 +165,7 @@
       return bytes;
     }).catch(function (err) {
       if (err && (err.code === 403 || err.code === 404 || err.code === 409 || err.code === 410)) throw err;
-      throw new Error('No se pudo preparar el documento para editarlo. Descárgalo y ábrelo con «Abrir otro».');
+      throw new Error('No se pudo preparar el documento para editarlo. Descárgalo, fírmalo y súbelo desde el formulario.');
     });
   }
 
