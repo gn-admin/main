@@ -24,3 +24,9 @@ data/blog-list.json
 *.pem
 *.key
 secrets.*
+
+# Archivos generados (tema navideño)
+js/tema-config.js
+
+# Ejemplos de API no usados en el sitio
+data/api-ejemplos/
