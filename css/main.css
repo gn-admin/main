@@ -911,7 +911,11 @@ body.modal-open { overflow: hidden; }
    El respaldo es pequeño a propósito: si la clase has-cookie quedara suelta
    sin banner visible, el chat no debe subir. */
 body.has-cookie .chat-widget { bottom: calc(min(var(--chat-cookie-space, 1rem), 60dvh) + env(safe-area-inset-bottom)); }
+/* Con el chat abierto el aviso no compite por el espacio: se oculta y el chat
+   se ancla al borde inferior para aprovechar toda la altura (antes, en movil
+   apaisado, el panel subia sobre el aviso y se cortaba por arriba). */
 body.chat-open .chat-toggle { display: none; }
+body.chat-open .cookie-banner { display: none; }
 
 .chat-toggle {
   width: 62px;
@@ -1222,10 +1226,11 @@ body.chat-open .chat-toggle { display: none; }
   html:has(body.chat-open) { overflow: hidden; }
   body.chat-open { overflow: hidden; }
   .chat-widget { right: 0; left: 0; bottom: 0; align-items: stretch; gap: 0; }
-  body.has-cookie:not(.chat-open) .chat-widget { bottom: min(var(--chat-cookie-space, 6rem), 55dvh); }
-  body.has-cookie:not(.chat-open) .chat-toggle { margin-bottom: .85rem; }
-  body.chat-open .chat-widget { bottom: 0; }
-  body.chat-open .cookie-banner { display: none; }
+  /* El boton se apoya justo encima del aviso (12 px medidos por main.js) sin
+     recortar el hueco real: el limite de 55dvh lo hacia solaparse con el aviso
+     en pantallas cortas. */
+  body.has-cookie:not(.chat-open) .chat-widget { bottom: min(var(--chat-cookie-space, 1rem), calc(100dvh - 4.5rem)); }
+  body.has-cookie:not(.chat-open) .chat-toggle { margin-bottom: 0; }
   .chat-panel {
     width: 100%;
     height: min(92vh, 900px);

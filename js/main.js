@@ -803,6 +803,9 @@
     // elevado sin banner visible.
     function syncCookieSpace() {
       var root = document.documentElement;
+      // Fuerza un reflow para que los cambios de display (p. ej. al abrir/cerrar
+      // el chat) se apliquen antes de medir; evita que has-cookie quede desfasado.
+      void banner.offsetHeight;
       var visible = banner.classList.contains('is-visible');
       var h = visible ? Math.ceil(banner.getBoundingClientRect().height) : 0;
       document.body.classList.toggle('has-cookie', h > 0);
@@ -825,6 +828,7 @@
     }
     window.addEventListener('resize', syncCookieSpace);
     window.addEventListener('orientationchange', syncCookieSpace);
+    window.__nebakSyncCookieSpace = syncCookieSpace;
 
     var accept = $('[data-cookie-accept]');
     var options = $('[data-cookie-options]');
@@ -871,8 +875,9 @@
         if (target) try { target.focus(); } catch (e) {}
       }, 30);
     }
-    function open() { panel.classList.add('is-open'); panel.setAttribute('aria-hidden','false'); toggle.setAttribute('aria-expanded','true'); document.body.classList.add('chat-open'); focusPanel(); }
-    function closeChat() { panel.classList.remove('is-open'); panel.setAttribute('aria-hidden','true'); toggle.setAttribute('aria-expanded','false'); document.body.classList.remove('chat-open'); try { toggle.focus(); } catch (e) {} }
+    function syncCookieAfterToggle() { if (typeof window.__nebakSyncCookieSpace === 'function') { try { window.__nebakSyncCookieSpace(); } catch (e) {} } }
+    function open() { panel.classList.add('is-open'); panel.setAttribute('aria-hidden','false'); toggle.setAttribute('aria-expanded','true'); document.body.classList.add('chat-open'); syncCookieAfterToggle(); focusPanel(); }
+    function closeChat() { panel.classList.remove('is-open'); panel.setAttribute('aria-hidden','true'); toggle.setAttribute('aria-expanded','false'); document.body.classList.remove('chat-open'); syncCookieAfterToggle(); try { toggle.focus(); } catch (e) {} }
 
     var blogCache = null;
     function loadPosts(cb) {
