@@ -6,12 +6,16 @@ const path = require('node:path');
 
 const root = path.resolve(process.argv[2] || '.');
 
+const IGNORED_DIRS = new Set(['.git', 'node_modules', 'old_html']);
+
 function walk(dir, out) {
   for (const name of fs.readdirSync(dir)) {
     const full = path.join(dir, name);
     const stat = fs.statSync(full);
-    if (stat.isDirectory()) walk(full, out);
-    else if (/\.html?$/i.test(name)) out.push(full);
+    if (stat.isDirectory()) {
+      if (IGNORED_DIRS.has(name)) continue;
+      walk(full, out);
+    } else if (/\.html?$/i.test(name)) out.push(full);
   }
 }
 
