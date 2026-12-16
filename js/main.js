@@ -441,6 +441,55 @@
     });
   })();
 
+  // Redirección a otra especie con filtro de origen por defecto (estilo inicio).
+  // Botones [data-species-to] abren un modal de origen; al elegir, navegan a
+  // la página de esa especie con ?origen=nebak|ayuntamiento (o sin filtro si
+  // se elige Todos), y el listado de destino aplica el filtro por defecto.
+  (function initSpeciesOriginRedirect() {
+    var modal = $('#speciesOriginModal');
+    var triggers = $$('[data-species-to]');
+    if (!modal || !triggers.length) return;
+    var targetEl = modal.querySelector('#speciesOriginTarget');
+
+    function close() {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+    }
+
+    var base = {
+      perros: '../perros-en-adopcion/',
+      gatos: '../gatos-en-adopcion/',
+      otros: '../otros-en-adopcion/'
+    };
+    var currentTarget = '';
+
+    triggers.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        currentTarget = btn.getAttribute('data-species-to') || '';
+        if (targetEl) targetEl.textContent = currentTarget;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+      });
+    });
+
+    $$('[data-species-origin]', modal).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var origin = b.getAttribute('data-species-origin');
+        var url = base[currentTarget] || '../';
+        if (origin === 'nebak' || origin === 'ayuntamiento') url += '?origen=' + origin;
+        window.location.href = url;
+      });
+    });
+
+    $$('[data-species-origin-close]', modal).forEach(function (b) { b.addEventListener('click', close); });
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) close();
+    });
+  })();
+
   // Modal de adopción (inicio): especie -> origen y salto a la página filtrada.
   (function initAdoptionPicker() {
     var modal = $('#adoptionPicker');
