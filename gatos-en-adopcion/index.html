@@ -79,6 +79,13 @@
     <article class="feature-card tone-sky reveal"><div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fill-soft" x="4.2" y="6.6" width="15.6" height="10.8" rx="2.4"/><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="m5 7.5 7 5 7-5"/><path d="M6.2 16.2 10 13"/><path d="M17.8 16.2 14 13"/></svg></div><h3>Contacto</h3><p><a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a><br>625 140 588</p><a class="card-link" href="../contacto/" data-open-form="consulta-animal" data-form-concept="Consulta adopción gatos" data-form-subject="Consulta sobre adopción de gatos" data-message="Quiero información sobre la adopción de gatos. Nombre del gato que me interesa (si aplica): ">Escribir →</a></article>
   </div>
 
+  <!-- Acceso rápido a otras especies y filtro por origen -->
+  <div class="adoption-quicklinks reveal" style="margin-bottom:1rem; padding:1rem 1.25rem; border-radius:12px; border:1px solid var(--border,#e3edea); background:#f6faf7;">
+    <p class="eyebrow" style="margin:0 0 .4rem 0; font-size:.9rem">También puedes ver</p>
+    <p style="margin:0 0 .6rem 0; font-size:.95rem; color:var(--ink-soft,#333)">¿Buscas otro tipo de animal? También puedes ver adopciones para <a href="../perros-en-adopcion/" style="color:var(--brand-deep,#158a43); font-weight:600">perros</a> y <a href="../otros-en-adopcion/" style="color:var(--brand-deep,#158a43); font-weight:600">otros animales</a>.</p>
+    <button type="button" class="btn btn-secondary" data-origin-picker-open style="margin-top:.25rem">Filtrar por origen: propios / ayuntamiento</button>
+  </div>
+
   <div class="search-panel adoption-filters reveal" aria-label="Filtrar gatos en adopción">
     <div class="adoption-filters-top">
       <label class="filter-field filter-field--search">
@@ -152,6 +159,37 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal de origen: Propios / Ayuntamiento / Todos (se aplica al listado de esta página) -->
+  <div class="form-modal origin-picker" id="originPicker" aria-hidden="true">
+    <div class="form-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="originPickerTitle">
+      <div class="form-modal-header">
+        <div class="form-modal-header-copy">
+          <p class="eyebrow" id="originPickerKicker">Adopción</p>
+          <h2 id="originPickerTitle">¿De dónde quieres verlos?</h2>
+        </div>
+        <button type="button" class="form-modal-close" data-origin-picker-close aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="form-modal-body">
+        <p class="form-modal-intro">Elige de qué origen quieres ver los animales de esta página.</p>
+        <div class="picker-options">
+          <button type="button" class="picker-option" data-origin-pick="nebak">
+            <span class="picker-option-title">Propios de Nebak</span>
+            <span class="picker-option-desc">Animales que gestiona directamente la protectora</span>
+          </button>
+          <button type="button" class="picker-option" data-origin-pick="ayuntamiento">
+            <span class="picker-option-title">Ayuntamiento</span>
+            <span class="picker-option-desc">Animales procedentes del servicio municipal</span>
+          </button>
+          <button type="button" class="picker-option" data-origin-pick="todos">
+            <span class="picker-option-title">Todos</span>
+            <span class="picker-option-desc">Todo el listado, sin filtrar por origen</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 <div class="chat-widget" aria-label="Asistente Nebak">
   <div class="chat-panel" id="chatPanel" aria-hidden="true">
     <div class="chat-head">
@@ -168,9 +206,9 @@
   <script src="../js/data-source.js?v=7"></script>
   <script src="../js/canal-publico.js?v=3"></script>
   <script src="../js/publicaciones-api.js?v=14"></script>
-<script src="../js/busqueda-publicaciones.js?v=4"></script>
+<script src="../js/busqueda-publicaciones.js?v=5"></script>
 <script src="../js/forms-config.js?v=4"></script>
 <script src="../js/forms-transport.js?v=4"></script>
-<script src="../js/main.js?v=39"></script><script src="../js/tema-config.js?v=1"></script>
+<script src="../js/main.js?v=40"></script><script src="../js/tema-config.js?v=1"></script>
 <script src="../js/navidad.js?v=6"></script>
 </body></html>

@@ -229,8 +229,8 @@
         var end = idx + variant.length;
         var afterOk = end === text.length || text.charAt(end) === ' ';
         if (beforeOk && afterOk) { best = 1; break; }
-        // Prefijo de palabra ("adop" -> "adopcion"), solo desde 4 letras.
-        if (beforeOk && variant.length >= 4) best = Math.max(best, 0.8);
+        // Prefijo de palabra ("tru" -> "Trufa", "adop" -> "adopcion"), desde 3 letras.
+        if (beforeOk && variant.length >= 3) best = Math.max(best, 0.8);
         from = idx + 1;
       }
       if (best === 1) break;
@@ -332,16 +332,12 @@
 
     var hits = [];
     pool.forEach(function (post) {
-      var score = scorePost(indexPost(post), groups, true);
+      var index = indexPost(post);
+      var scoreAll = scorePost(index, groups, true);      // todas las palabras: puntuación plena
+      var scoreAny = scorePost(index, groups, false);     // alguna palabra: puntuación reducida
+      var score = scoreAll ? scoreAll : (scoreAny ? scoreAny * 0.7 : 0);
       if (score) hits.push({ post: post, score: score });
     });
-    if (!hits.length) {
-      // Segunda pasada: alguna coincidencia (búsqueda amplia), peor puntuada.
-      pool.forEach(function (post) {
-        var score = scorePost(indexPost(post), groups, false);
-        if (score) hits.push({ post: post, score: score * 0.6 });
-      });
-    }
     hits.sort(function (a, b) { return b.score - a.score; });
     return hits.slice(0, limit).map(function (hit) {
       return { post: hit.post, score: hit.score, tipo: tipo(hit.post), etiqueta: etiqueta(hit.post) };

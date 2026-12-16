@@ -374,7 +374,7 @@
             var badgeHtml = badges.length ? '<p class="meta">' + badges.join(' · ') + '</p>' : '<p class="meta">' + esc(metaFallback) + '</p>';
             return '<article class="card listing-card reveal is-visible">' +
               (img ? '<a href="'+href+'"><img src="'+img+'" alt="'+escAttr(p.title||'Animal en adopción')+'" loading="lazy" onerror="window.__nebakImgFallback(this)"></a>' : '') +
-              '<div class="card-body">' + insigniasHTML(p) + badgeHtml + '<h3>'+esc(p.title||'')+'</h3><p>'+esc(p.excerpt||'')+'</p>' +
+              '<div class="card-body">' + insigniasHTML(p) + badgeHtml + '<h3>'+esc(p.title||'')+'</h3>' +
               '<a class="card-link" href="'+href+'">Ver ficha →</a></div></article>';
           }).join('');
         }
@@ -399,6 +399,45 @@
       });
     }).catch(function(){
       containers.forEach(function(root){ root.innerHTML = '<div class="listing-empty">No se pudo cargar el listado ahora mismo. Puedes escribirnos en <a href="../contacto/">contacto</a>.</div>'; });
+    });
+  })();
+
+  // Modal de origen (páginas de adopción): Propios / Ayuntamiento / Todos,
+  // aplicado por defecto al listado de la página actual.
+  (function initOriginPicker() {
+    var modal = $('#originPicker');
+    var openBtn = $('[data-origin-picker-open]');
+    if (!modal || !openBtn) return;
+    var chipsWrap = $('[data-adoption-chips]');
+
+    function close() {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+    }
+
+    openBtn.addEventListener('click', function () {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+    });
+
+    $$('[data-origin-pick]', modal).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var val = b.getAttribute('data-origin-pick');
+        // Aplicar el filtro haciendo clic en el chip correspondiente del listado.
+        if (chipsWrap) {
+          var target = chipsWrap.querySelector('[data-filter="' + val + '"]');
+          if (target) target.click();
+        }
+        close();
+      });
+    });
+
+    $$('[data-origin-picker-close]', modal).forEach(function (b) { b.addEventListener('click', close); });
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) close();
     });
   })();
 
@@ -1085,6 +1124,14 @@
       if (/(volunt|colabor)/.test(t) && (wantsForm || wantsTo)) return { type: 'form-voluntariado', entity: t };
       if (/\b(socio|socia|socios|socias)\b/.test(t) && (wantsForm || wantsTo)) return { type: 'form-socio' };
       if (/\b(donar|donacion|donación|donaciones|donativo|donativos|teaming|bizum|material|cuota)\b/.test(t) && (wantsForm || wantsTo)) return { type: 'form-donaciones' };
+
+      // "quiero adoptar un perro", "necesito un gato para adoptar", "busco una gata":
+      // el usuario nombra un animal concreto junto al verbo de intención. Prioriza
+      // el formulario de adopción/acogida sobre la búsqueda libre.
+      if ((/quiero|necesito|me gustaría|me gustaria|me interesa|busco un|busco una|busco un/.test(t)) && /\b(perro|perra|gato|gata|animal|animales|perros|gatos)\b/.test(t)) {
+        if (/adop/.test(t)) return { type: 'form-adopcion', entity: t };
+        if (/acog/.test(t)) return { type: 'form-acogida' };
+      }
 
       // Palabra suelta de intención: primero se busca, y solo si no hay
       // resultados se sugiere el formulario.

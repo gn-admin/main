@@ -159,9 +159,8 @@
           var img = imgOf(p);
           var alt = altOf(p);
           var meta = p.category || 'Adopción';
-          var excerpt = p.excerpt || '';
           var badges = (window.NebakBadges && typeof window.NebakBadges.html === 'function') ? window.NebakBadges.html(p) : '';
-          return '<div class="carousel-slide"><article class="card"><a href="' + escAttr(url) + '"><img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/logo.jpg\'"></a><div class="card-body">' + badges + '<p class="meta">' + esc(meta) + '</p><h3>' + esc(p.title) + '</h3><p>' + esc(excerpt) + '</p><a class="card-link" href="' + escAttr(url) + '">Conocer historia →</a></div></article></div>';
+          return '<div class="carousel-slide"><article class="card"><a href="' + escAttr(url) + '"><img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/logo.jpg\'"></a><div class="card-body">' + badges + '<p class="meta">' + esc(meta) + '</p><h3>' + esc(p.title) + '</h3><a class="card-link" href="' + escAttr(url) + '">Conocer historia →</a></div></article></div>';
         }).join('');
         var carouselRoot = track.closest('[data-carousel]');
         if (carouselRoot) initCarousel(carouselRoot);
