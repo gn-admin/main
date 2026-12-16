@@ -285,6 +285,87 @@
     '</section>';
   }
 
+  function speciesKey(post) {
+    if (!post) return '';
+    var sp = post.animal && post.animal.species;
+    if (sp) return norm(sp).trim();
+    var cat = norm(post.category || '');
+    if (cat.indexOf('gato') !== -1) return 'gato';
+    if (cat.indexOf('perro') !== -1) return 'perro';
+    if (cat.indexOf('otro') !== -1) return 'otros';
+    return '';
+  }
+
+  function esPublicacionAnimal(post) {
+    if (!post) return false;
+    var type = norm(post.type || '');
+    if (type === 'animal' || type === 'animal_grupo') return true;
+    var cat = norm(post.category || '');
+    return /gatos en adopcion|perros en adopcion|otros en adopcion/.test(cat);
+  }
+
+  function fechaOrden(post) {
+    var raw = post && (post.publishedAt || post.date || post.updatedAt);
+    var t = raw ? Date.parse(raw) : NaN;
+    return isNaN(t) ? Number.MAX_SAFE_INTEGER : t;
+  }
+
+  // Otras publicaciones de animales de la misma especie, de la más antigua a
+  // la más reciente (se priorizan las fichas con más tiempo publicadas).
+  function relacionadas(post, publicaciones, opciones) {
+    var opts = opciones || {};
+    if (!post || !esPublicacionAnimal(post)) return [];
+    var key = speciesKey(post);
+    if (!key) return [];
+    var limit = opts.limit > 0 ? opts.limit : 4;
+    var exclude = {};
+    exclude[post.slug] = true;
+    if (opts.excluir) {
+      if (Array.isArray(opts.excluir)) opts.excluir.forEach(function (s) { exclude[s] = true; });
+      else Object.keys(opts.excluir).forEach(function (s) { if (opts.excluir[s]) exclude[s] = true; });
+    }
+    return (Array.isArray(publicaciones) ? publicaciones : []).filter(function (p) {
+      if (!p || !p.slug || exclude[p.slug]) return false;
+      if (p.status === 'gone' || p.redirect) return false;
+      if (/borrador|oculto/i.test(String(p.status || ''))) return false;
+      if (p.seo && /noindex/i.test(String(p.seo.robots || ''))) return false;
+      if (!esPublicacionAnimal(p)) return false;
+      return speciesKey(p) === key;
+    }).sort(function (a, b) {
+      var da = fechaOrden(a);
+      var db = fechaOrden(b);
+      if (da !== db) return da - db;
+      return String(a.title || '').localeCompare(String(b.title || ''), 'es');
+    }).slice(0, limit);
+  }
+
+  function renderRelated(post, related, opciones) {
+    if (!Array.isArray(related) || !related.length) return '';
+    var opts = opciones || {};
+    var fallbackImage = opts.fallbackImage;
+    var urlFor = typeof opts.urlFor === 'function' ? opts.urlFor : function (p) {
+      return 'post/?slug=' + encodeURIComponent(p.slug || '');
+    };
+    var cards = related.map(function (p) {
+      var url = urlFor(p);
+      var img = imagen(p.image || (p.coverImage && p.coverImage.src) || '', fallbackImage);
+      var alt = p.imageAlt || (p.coverImage && p.coverImage.alt) || p.title || 'Animal en adopción';
+      var meta = p.category || (p.animal && p.animal.species) || 'Adopción';
+      return '<article class="card listing-card reveal is-visible">' +
+        (img ? '<a href="' + esc(url) + '" aria-label="' + esc(p.title || alt) + '"><img src="' + esc(img) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" onerror="window.__nebakImgFallback(this)"></a>' : '') +
+        '<div class="card-body">' +
+          '<p class="meta">' + esc(meta) + '</p>' +
+          '<h3>' + esc(p.title || '') + '</h3>' +
+          '<a class="card-link" href="' + esc(url) + '">Ver ficha →</a>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    return '<section class="post-related" aria-labelledby="post-related-title">' +
+      '<div class="section-head section-head--compact"><h2 id="post-related-title">También te puede interesar</h2><p>Otros animales de la misma especie que buscan familia.</p></div>' +
+      '<div class="listing-grid post-related-grid">' + cards + '</div>' +
+    '</section>';
+  }
+
   // HTML completo del detalle (lo que antes montaba blog-render.js).
   function renderArticle(post, opciones) {
     var opts = opciones || {};
@@ -357,6 +438,10 @@
     var descHead = ficha
       ? '<div class="section-head section-head--compact"><h2>Sobre este caso</h2></div>'
       : '<div class="section-head section-head--compact"><h2>La historia</h2></div>';
+    var relatedHtml = opts.related ? renderRelated(post, opts.related, {
+      fallbackImage: fallbackImage,
+      urlFor: opts.relatedUrl
+    }) : '';
 
     return '<a class="card-link post-back" href="' + esc(back.href) + '">← ' + esc(back.label) + '</a>' +
       '<article class="post-sheet ' + (ficha ? 'post-sheet--ficha' : 'post-sheet--story') + '">' +
@@ -366,7 +451,7 @@
         '<section class="post-section post-section--desc">' + descHead + '<div class="post-body">' + content + '</div></section>' +
         mediaBlocks +
         '<div class="actions actions-center post-actions">' + ctaHtml + ' <a class="btn btn-secondary" href="' + esc(back.href) + '">' + esc(back.label) + '</a></div>' +
-      '</article>';
+      '</article>' + relatedHtml;
   }
 
   // Galería ampliada: se abre desde la imagen del carrusel y muestra la foto
@@ -612,6 +697,10 @@
     svgFor: svgFor,
     backTarget: backTarget,
     isFichaPost: isFichaPost,
+    speciesKey: speciesKey,
+    esPublicacionAnimal: esPublicacionAnimal,
+    relacionadas: relacionadas,
+    renderRelated: renderRelated,
     renderIcons: renderIcons,
     renderGallery: renderGallery,
     renderVideo: renderVideo,

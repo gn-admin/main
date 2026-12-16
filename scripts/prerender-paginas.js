@@ -151,7 +151,11 @@ function prefijarRutas(html) {
   });
 }
 
-function generarHtml(post, pagina, shell, siteUrl) {
+function seleccionarRelacionadas(post, publicaciones, opciones) {
+  return PostTemplate.relacionadas(post, publicaciones, opciones);
+}
+
+function generarHtml(post, pagina, shell, siteUrl, relacionadas) {
   const canonical = pagina.canonical;
   let html = shell;
 
@@ -168,7 +172,11 @@ function generarHtml(post, pagina, shell, siteUrl) {
 
   const articulo = PostTemplate.renderArticle(post, {
     from: seccionDe(post),
-    fallbackImage: function (src) { return src || 'assets/images/logo.jpg'; }
+    fallbackImage: function (src) { return src || 'assets/images/logo.jpg'; },
+    related: relacionadas || [],
+    relatedUrl: function (p) {
+      return 'publicaciones/' + encodeURIComponent(String(p.slug || '')) + '.html';
+    }
   });
   html = html.replace(
     /<div id="blogPostDetail"><\/div>/,
@@ -182,7 +190,7 @@ function generarHtml(post, pagina, shell, siteUrl) {
   );
   html = html.replace(
     '</body>',
-    '<script src="../js/post-template.js?v=27"></script>\n' +
+    '<script src="../js/post-template.js?v=29"></script>\n' +
     '<script>PostTemplate.initCarousels(document);</script>\n\n' +
     '</body>'
   );
@@ -237,7 +245,7 @@ function paginaRedirect(destino) {
     '  <meta name="robots" content="noindex,follow">\n' +
     '  <link rel="canonical" href="' + url + '">\n' +
     '  <meta http-equiv="refresh" content="0; url=' + url + '">\n' +
-    '  <link rel="stylesheet" href="../css/main.css?v=8">\n' +
+    '  <link rel="stylesheet" href="../css/main.css?v=38">\n' +
     '  <script>location.replace(' + json + ');</script>\n' +
     '</head>\n<body>\n' +
     '  <main id="contenido" class="section"><div class="container" style="max-width:720px">\n' +
@@ -334,5 +342,6 @@ module.exports = {
   prefijarRutas,
   prepararPost,
   seccionDe,
+  seleccionarRelacionadas,
   tituloSeo
 };

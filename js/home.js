@@ -55,6 +55,49 @@
     return out;
   }
 
+  function speciesKeyOf(post) {
+    var raw = post && post.animal && post.animal.species;
+    if (!raw) raw = (post && post.category) || '';
+    var s = String(raw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (s.indexOf('gat') !== -1) return 'gato';
+    if (s.indexOf('perr') !== -1) return 'perro';
+    if (s.indexOf('acogid') !== -1) return 'acogida';
+    return s.trim() || 'otros';
+  }
+
+  // Máximo de chips en la marquesina: con 8 el bucle mantiene una velocidad
+  // legible y sigue habiendo al menos un nombre de cada especie disponible.
+  var MAX_MARQUEE_CHIPS = 8;
+
+  function pickMarqueeAnimals(animals, max) {
+    var limit = max > 0 ? max : MAX_MARQUEE_CHIPS;
+    var buckets = [];
+    var index = {};
+    (animals || []).forEach(function (p) {
+      var key = speciesKeyOf(p);
+      if (!index[key]) {
+        index[key] = buckets.length;
+        buckets.push([]);
+      }
+      buckets[index[key]].push(p);
+    });
+    // Si hay más especies que el máximo habitual, se amplía hasta 10 para
+    // mantener al menos una por especie sin superar el tope visual.
+    if (buckets.length > limit) limit = Math.min(10, buckets.length);
+    var out = [];
+    for (var round = 0; out.length < limit; round++) {
+      var added = false;
+      for (var i = 0; i < buckets.length && out.length < limit; i++) {
+        if (buckets[i][round]) {
+          out.push(buckets[i][round]);
+          added = true;
+        }
+      }
+      if (!added) break;
+    }
+    return out;
+  }
+
   function initCarousel(root) {
     var track = root.querySelector('.carousel-track');
     var slides = Array.prototype.slice.call(root.querySelectorAll('.carousel-slide'));
@@ -134,9 +177,10 @@
       }
       animals = uniquePosts(animals);
 
-      // Marquee: only names + icon
+      // Marquee: only names + icon (máximo 8, repartidos por especie)
       if (marquee) {
-        var chips = animals.map(function (p) {
+        var marqueeAnimals = pickMarqueeAnimals(animals, MAX_MARQUEE_CHIPS);
+        var chips = marqueeAnimals.map(function (p) {
           return '<span class="chip"><span class="chip-dot"></span>' + animalIcon(p) + ' ' + esc(animalName(p)) + '</span>';
         });
         // duplicate for seamless loop

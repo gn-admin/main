@@ -791,8 +791,15 @@
       return 'contacto-general';
     }
     document.addEventListener('click', function(e){
-      var trigger = e.target.closest('[data-open-form],[data-form-type]');
+      var target = e.target;
+      if (!target || !target.closest) return;
+      // Los formularios incrustados en la página se rellenan directamente:
+      // pulsar un campo o cualquier elemento dentro de un <form> no abre el modal.
+      if (target.closest('form')) return;
+      var trigger = target.closest('[data-open-form],[data-form-type]');
       if (!trigger) return;
+      if (/^(FORM|INPUT|SELECT|TEXTAREA|LABEL|OPTION)$/.test(trigger.tagName)) return;
+      if (trigger.closest('form')) return;
       if (trigger.tagName === 'A') e.preventDefault();
       var type = inferType(trigger);
       var ctx = {

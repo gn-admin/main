@@ -2,6 +2,14 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-16
+
+- Formularios: pulsar un campo dentro de un formulario incrustado ya no abre el modal de contacto; solo los disparadores explícitos (`data-open-form`) lo abren.
+- Publicaciones: el detalle usa el mismo ancho de contenedor que las páginas principales (sin límite de 860 px).
+- Fichas de animales: al final se muestra «También te puede interesar» con otras publicaciones de la misma especie, priorizando las más antiguas; se renderiza también en las fichas estáticas del prerender.
+- Inicio: la marquesina de nombres limita a 8 chips repartidos por especie (al menos uno de cada especie disponible) para evitar que el bucle vaya demasiado rápido.
+- Versiones de assets: `main.css?v=38`, `main.js?v=42`, `post-template.js?v=29`, `blog-render.js?v=8`, `home.js?v=8`.
+
 ## 2026-12-15
 
 - Firma del contrato (`firma-contrato/`): si el contrato tiene `f2_nombre`, el modo online muestra un recuadro para la firma del tutor y la incorpora al PDF. La casilla obligatoria «He leído y acepto la hoja de estipulaciones del contrato de adopción» se valida antes de abrir el editor y antes de subir el contrato manual. El guardado envia `f2_firma` y `terminos_aceptados` al backend.

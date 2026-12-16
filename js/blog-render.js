@@ -19,6 +19,23 @@
       '<div class="post-sheet" style="margin-top:1rem"><h1>No encontramos esta ficha</h1><p>' + esc(message) + '</p><p><a class="btn btn-primary" href="../historias/">Ver historias</a></p></div>';
   }
 
+  function getCatalogPosts() {
+    if (typeof PublicacionesAPI !== 'undefined' && PublicacionesAPI && typeof PublicacionesAPI.getAllPosts === 'function') {
+      var loaded = PublicacionesAPI.getAllPosts() || [];
+      if (loaded.length) return Promise.resolve(loaded);
+      if (typeof PublicacionesAPI.load === 'function') {
+        return PublicacionesAPI.load().then(function () {
+          return PublicacionesAPI.getAllPosts() || [];
+        }).catch(function () { return loaded; });
+      }
+      return Promise.resolve(loaded);
+    }
+    if (typeof HistoriasAPI !== 'undefined' && typeof HistoriasAPI.getAllPosts === 'function') {
+      return Promise.resolve(HistoriasAPI.getAllPosts() || []);
+    }
+    return Promise.resolve([]);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('blogPostDetail');
     if (!root || typeof HistoriasAPI === 'undefined') return;
@@ -66,27 +83,21 @@
         canonical.href = estatica;
       }
       document.title = post.title + ' · Grupo Nebak';
-      root.innerHTML = PostTemplate.renderArticle(post, {
-        from: fromParam,
-        fallbackImage: HistoriasAPI.fallbackImage
+      getCatalogPosts().catch(function () { return []; }).then(function (pool) {
+        var relacionadas = (typeof PostTemplate.relacionadas === 'function')
+          ? PostTemplate.relacionadas(post, pool, { limit: 4 })
+          : [];
+        root.innerHTML = PostTemplate.renderArticle(post, {
+          from: fromParam,
+          fallbackImage: HistoriasAPI.fallbackImage,
+          related: relacionadas,
+          relatedUrl: function (p) {
+            if (p && p.urlEstatica) return raizRelativa() + p.urlEstatica;
+            return raizRelativa() + 'post/?slug=' + encodeURIComponent(p.slug || '');
+          }
+        });
+        PostTemplate.initCarousels(root);
       });
-      PostTemplate.initCarousels(root);
-      // Publicaciones relacionadas por categoría (filtro avanzado de detalle).
-      try {
-        var todos = (typeof HistoriasAPI.getAllPosts === 'function') ? (HistoriasAPI.getAllPosts() || []) : [];
-        var relacionadas = todos.filter(function (p) {
-          return p && p.slug && p.slug !== post.slug && (p.category || '') === (post.category || '');
-        }).slice(0, 4);
-        if (relacionadas.length) {
-          var html = '<section class="post-related" style="margin-top:2rem"><h2>Más de ' + esc(post.category || 'esta categoría') + '</h2><ul>';
-          relacionadas.forEach(function (p) {
-            var url = (p.urlEstatica) ? (raizRelativa() + p.urlEstatica) : ('post/?slug=' + encodeURIComponent(p.slug));
-            html += '<li><a href="' + esc(url) + '">' + esc(p.title) + '</a></li>';
-          });
-          html += '</ul></section>';
-          root.insertAdjacentHTML('beforeend', html);
-        }
-      } catch (e) { /* sin bloquear */ }
     }).catch(function (err) {
       renderError(root, 'No se pudo cargar la publicación. Comprueba tu conexión o inténtalo de nuevo.');
       console.error(err);

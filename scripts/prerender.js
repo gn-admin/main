@@ -613,11 +613,12 @@ async function main(argv) {
       };
     }
     var post = paginasMod.prepararPost(porSlug[pagina.slug], detalles[pagina.slug]);
+    var relacionadas = paginasMod.seleccionarRelacionadas(post, publicacionesFicha, { limit: 4 });
     return {
       slug: pagina.slug,
       estado: 'ficha',
       indexable: true,
-      html: paginasMod.generarHtml(post, pagina, shell, plan.siteUrl)
+      html: paginasMod.generarHtml(post, pagina, shell, plan.siteUrl, relacionadas)
     };
   });
 

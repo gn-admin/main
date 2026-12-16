@@ -962,7 +962,7 @@ body.post-lightbox-open { overflow: hidden; }
   .post-videos--multi { gap: .7rem; }
 }
 /* Adoptados/finales felices: formato más blog/historia */
-.post-sheet--story { gap: 1.1rem; max-width: 860px; margin: 0 auto; }
+.post-sheet--story { gap: 1.1rem; }
 .post-header-story { display: grid; gap: .45rem; }
 .post-header-story h1 { margin: 0; font-size: clamp(1.9rem, 4.5vw, 2.6rem); line-height: 1.15; }
 .post-header-story .lead { margin: 0; font-size: 1.05rem; color: var(--ink-soft); }
@@ -1053,11 +1053,6 @@ body.post-lightbox-open { overflow: hidden; }
   background: rgba(255,255,255,.2);
 }
 
-/* Contenido del detalle centrado */
-.post-sheet--story .post-section--desc {
-  max-width: 860px;
-  margin: 0 auto;
-}
 .post-sheet--story .post-body {
   background: #fff;
   border: 1px solid var(--border);
@@ -1082,6 +1077,11 @@ body.post-lightbox-open { overflow: hidden; }
 @media (max-width: 719px) {
   .post-sheet--story .post-body { padding: 1rem; }
 }
+/* Recomendaciones al final de la ficha de animal */
+.post-related { margin-top: 2.25rem; padding-top: 1.75rem; border-top: 1px solid var(--border); }
+.post-related .section-head { margin-bottom: 1rem; }
+.post-related-grid { align-items: stretch; }
+.post-related .listing-card h3 { margin: .1rem 0 .35rem; font-size: 1.08rem; line-height: 1.25; }
 /* Typed form modal */
 body.modal-open { overflow: hidden; }
 .form-modal { position: fixed; inset: 0; z-index: 132; display: none; align-items: center; justify-content: center; padding: 1rem; background: rgba(16,32,24,.45); backdrop-filter: blur(4px); }
