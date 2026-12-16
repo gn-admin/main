@@ -198,9 +198,9 @@
             '</label>' +
             '<label class="filter-field filter-field--sort"><span class="filter-label">Ordenar</span>' +
               '<select id="historiasSort" aria-label="Ordenar historias">' +
-                '<option value="recent">MÃ¡s recientes</option>' +
-                '<option value="old">MÃ¡s antiguas</option>' +
-                '<option value="az">TÃ­tulo (A-Z)</option>' +
+                '<option value="recent">Más recientes</option>' +
+                '<option value="old">Más antiguas</option>' +
+                '<option value="az">Título (A-Z)</option>' +
               '</select>' +
             '</label>' +
           '</div>' +
