@@ -465,6 +465,8 @@ body.xmas .adoption-picker .picker-option:hover { border-color: #d62828; }
 .legend-dot.is-case { background: #b36a2e; }
 .legend-dot.is-group { background: #6b4fa8; }
 .legend-dot.is-default { background: var(--brand); }
+.legend-pill.is-active { background: var(--brand); border-color: var(--brand-deep); color: #fff; }
+.legend-pill.is-active .legend-dot { background: #fff; }
 .historias-intro { margin-bottom: 1rem; }
 .historias-note { margin: 0; }
 .story-feed-grid { align-items: stretch; }

@@ -51,13 +51,8 @@
     return 'is-default';
   }
 
-  // Los grupos se muestran como una historia más dentro del mismo feed.
-  function isGroupPost(post) {
-    return !!(post && (post.isGroup === true || String(post.type || '') === 'animal_grupo'));
-  }
-
   function displayCategory(post) {
-    return isGroupPost(post) ? 'Grupo' : ((post && post.category) || 'Historias');
+    return (post && post.category) || 'Historias';
   }
 
   function card(post) {
@@ -66,10 +61,11 @@
       ? HistoriasAPI.fallbackImage(post.image)
       : (post.image || 'assets/images/logo.jpg');
     if (image && image.indexOf('http') !== 0 && image.indexOf('../') !== 0) image = raizRelativa() + image;
-    var cat = displayCategory(post);
+    var type = storyType(post);
+    var cat = storyTypeLabel(type);
     var date = post.dateFormatted || post.date || '';
     var badges = (window.NebakBadges && typeof window.NebakBadges.html === 'function') ? window.NebakBadges.html(post) : '';
-    return '<article class="card post-card story-feed-card reveal is-visible ' + categoryTone(cat) + '">' +
+    return '<article class="card post-card story-feed-card reveal is-visible ' + categoryTone(post.category || '') + '">' +
       '<a class="story-feed-media" href="' + url + '" aria-label="' + esc(post.title) + '">' +
         '<img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="lazy" onerror="window.__nebakImgFallback(this)">' +
         '<span class="story-badge">' + esc(cat) + '</span>' +
@@ -79,7 +75,7 @@
         (date ? '<p class="meta story-feed-date">' + esc(date) + '</p>' : '') +
         '<h3><a href="' + url + '">' + esc(post.title) + '</a></h3>' +
         '<p>' + esc(excerptOf(post)) + '</p>' +
-        '<a class="card-link" href="' + url + '">Leer historia ?</a>' +
+        '<a class="card-link" href="' + url + '">Leer historia →</a>' +
       '</div></article>';
   }
 
@@ -107,9 +103,31 @@
     var c = norm(cat).replace(/\./g, '').trim();
     if (!c) return false;
     if (c === 'sc') return true;
+    if (c.indexOf('caso externo') !== -1) return true;
     if (c.indexOf('acogida') !== -1 || c.indexOf('acogidas') !== -1) return true;
     if (c.indexOf('gatos en adopcion') !== -1 || c.indexOf('perros en adopcion') !== -1) return true;
+    if (c.indexOf('grupo') !== -1) return true;
     return false;
+  }
+
+  // Mapea una categoría a un tipo de historia fijo para el filtrado intuitivo.
+  function storyType(post) {
+    var c = norm(post && post.category);
+    var t = norm((post && post.title) || '');
+    if (/adoptad|final feliz|adopcion/.test(c) || /adoptad|final feliz|adopcion/.test(t)) return 'adopted';
+    if (/evento|jornada|campan|puertas abiertas|fiesta/.test(c) || /evento|jornada|campan/.test(t)) return 'evento';
+    if (/d\.e\.p|fallec|recuerdo|memoria/.test(c) || /d\.e\.p|fallec|recuerdo/.test(t)) return 'memory';
+    return 'other';
+  }
+
+  function storyTypeLabel(type) {
+    var labels = { adopted: 'Finales felices', evento: 'Eventos', memory: 'Recuerdos', other: 'Otras historias' };
+    return labels[type] || 'Otras historias';
+  }
+
+  function storyTypeDotClass(type) {
+    var classes = { adopted: 'is-adopted', evento: 'is-event', memory: 'is-memory', other: 'is-default' };
+    return classes[type] || 'is-default';
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -123,7 +141,7 @@
 
     HistoriasAPI.load().then(function () {
       var posts = HistoriasAPI.getAllPosts().filter(function (p) {
-        return isGroupPost(p) || !isExcludedCategory(p.category);
+        return !isExcludedCategory(p.category);
       });
       if (counter) counter.textContent = posts.length + (posts.length === 1 ? ' historia' : ' historias');
 
@@ -142,9 +160,9 @@
       function filtered() {
         var q = norm(state.q);
         var list = posts.filter(function (p) {
-          if (state.cat !== 'all' && displayCategory(p) !== state.cat) return false;
+          if (state.cat !== 'all' && storyType(p) !== state.cat) return false;
           if (!q) return true;
-          var hay = norm([p.title, p.excerpt, displayCategory(p), (p.tags || []).join(' ')].join(' '));
+          var hay = norm([p.title, p.excerpt, storyTypeLabel(storyType(p)), (p.tags || []).join(' ')].join(' '));
           return hay.indexOf(q) !== -1;
         });
         if (state.sort === 'old') list = list.slice().reverse();
@@ -161,28 +179,34 @@
       }
 
       if (tools) {
-        var cats = uniqueCategories(posts);
-        var catChips = ['<button type="button" class="filter-chip is-active" data-hcat="all" aria-pressed="true">Todas</button>']
-          .concat(cats.map(function (c) {
-            return '<button type="button" class="filter-chip" data-hcat="' + esc(c) + '" aria-pressed="false">' + esc(c) + '</button>';
-          })).join('');
+        var typeChips = [
+          { key: 'all', label: 'Todas', cls: 'is-default' },
+          { key: 'adopted', label: 'Finales felices', cls: 'is-adopted' },
+          { key: 'evento', label: 'Eventos', cls: 'is-event' },
+          { key: 'memory', label: 'Recuerdos', cls: 'is-memory' },
+          { key: 'other', label: 'Otras historias', cls: 'is-default' }
+        ];
+        var catChips = typeChips.map(function (c) {
+          var active = c.key === 'all';
+          return '<span class="legend-pill' + (active ? ' is-active' : '') + '" data-hstory="' + esc(c.key) + '"><span class="legend-dot ' + esc(c.cls) + (active ? ' is-active-dot' : '') + '" aria-hidden="true"></span>' + esc(c.label) + '</span>';
+        }).join('');
 
         tools.innerHTML =
           '<div class="adoption-filters-top">' +
             '<label class="filter-field filter-field--search"><span class="filter-label">Buscar historias</span>' +
-              '<input type="search" id="historiasSearch" placeholder="Nombre, tema, categor�a..." autocomplete="off">' +
+              '<input type="search" id="historiasSearch" placeholder="Nombre, tema o tipo de historia..." autocomplete="off">' +
             '</label>' +
             '<label class="filter-field filter-field--sort"><span class="filter-label">Ordenar</span>' +
               '<select id="historiasSort" aria-label="Ordenar historias">' +
-                '<option value="recent">M�s recientes</option>' +
-                '<option value="old">M�s antiguas</option>' +
-                '<option value="az">T�tulo (A-Z)</option>' +
+                '<option value="recent">MÃ¡s recientes</option>' +
+                '<option value="old">MÃ¡s antiguas</option>' +
+                '<option value="az">TÃ­tulo (A-Z)</option>' +
               '</select>' +
             '</label>' +
           '</div>' +
           '<div class="adoption-filters-bottom">' +
-            '<div class="filter-group" role="group" aria-label="Filtrar por categor�a">' +
-              '<span class="filter-label">Categor�as</span>' +
+            '<div class="filter-group" role="group" aria-label="Filtrar por tipo de historia">' +
+              '<span class="filter-label">Tipo</span>' +
               '<div class="filter-chips" id="historiasCats">' + catChips + '</div>' +
             '</div>' +
             '<div class="results-meta" id="historiasMeta" aria-live="polite"></div>' +
@@ -195,15 +219,17 @@
         if (search) search.addEventListener('input', function () { state.q = search.value || ''; update(); });
         if (sort) sort.addEventListener('change', function () { state.sort = sort.value || 'recent'; update(); });
         if (chipsWrap) {
-          Array.prototype.forEach.call(chipsWrap.querySelectorAll('[data-hcat]'), function (btn) {
-            btn.addEventListener('click', function () {
-              Array.prototype.forEach.call(chipsWrap.querySelectorAll('[data-hcat]'), function (b) {
+          Array.prototype.forEach.call(chipsWrap.querySelectorAll('.legend-pill'), function (pill) {
+            pill.addEventListener('click', function () {
+              var key = pill.getAttribute('data-hstory');
+              if (!key) return;
+              Array.prototype.forEach.call(chipsWrap.querySelectorAll('.legend-pill'), function (b) {
                 b.classList.remove('is-active');
-                b.setAttribute('aria-pressed', 'false');
+                b.querySelector('.legend-dot').classList.remove('is-active-dot');
               });
-              btn.classList.add('is-active');
-              btn.setAttribute('aria-pressed', 'true');
-              state.cat = btn.getAttribute('data-hcat') || 'all';
+              pill.classList.add('is-active');
+              pill.querySelector('.legend-dot').classList.add('is-active-dot');
+              state.cat = key;
               update();
             });
           });

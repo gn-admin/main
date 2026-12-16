@@ -3,9 +3,9 @@ var HistoriasAPI = (function () {
   'use strict';
   var FALLBACK_IMAGE = 'assets/images/logo.jpg';
 
-  // El feed de historias es el resto editorial más los grupos, que se muestran
-  // como una historia más (sin apartado propio).
-  var SECCIONES = ['historias', 'grupos'];
+  // El feed de historias es el resto editorial; los grupos se tratan como
+  // ficha animal en las secciones de adopción, no como historia editorial.
+  var SECCIONES = ['historias'];
 
   function api() {
     return (typeof PublicacionesAPI !== 'undefined') ? PublicacionesAPI : null;
