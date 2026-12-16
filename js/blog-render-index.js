@@ -39,21 +39,7 @@
     return postUrl(post && post.slug, from);
   }
 
-  function categoryTone(cat) {
-    var c = norm(cat);
-    if (c.indexOf('adopt') !== -1) return 'is-adopted';
-    if (c.indexOf('acog') !== -1) return 'is-foster';
-    if (c.indexOf('grupo') !== -1) return 'is-group';
-    if (c.indexOf('gato') !== -1 || c.indexOf('perro') !== -1) return 'is-adoption';
-    if (c.indexOf('evento') !== -1) return 'is-event';
-    if (c.indexOf('d.e.p') !== -1 || c.indexOf('dep') !== -1 || c.indexOf('sc') !== -1) return 'is-memory';
-    if (c.indexOf('caso') !== -1) return 'is-case';
-    return 'is-default';
-  }
 
-  function displayCategory(post) {
-    return (post && post.category) || 'Historias';
-  }
 
   function card(post) {
     var url = urlFicha(post, 'historias');
@@ -63,32 +49,22 @@
     if (image && image.indexOf('http') !== 0 && image.indexOf('../') !== 0) image = raizRelativa() + image;
     var type = storyType(post);
     var cat = storyTypeLabel(type);
+    var typeClass = storyTypeDotClass(type);
     var date = post.dateFormatted || post.date || '';
-    var badges = (window.NebakBadges && typeof window.NebakBadges.html === 'function') ? window.NebakBadges.html(post) : '';
-    return '<article class="card post-card story-feed-card reveal is-visible ' + categoryTone(post.category || '') + '">' +
-      '<a class="story-feed-media" href="' + url + '" aria-label="' + esc(post.title) + '">' +
-        '<img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="lazy" onerror="window.__nebakImgFallback(this)">' +
-        '<span class="story-badge">' + esc(cat) + '</span>' +
+    var excerpt = excerptOf(post, 90);
+    return '<article class="historia-card reveal is-visible ' + typeClass + '" data-type="' + esc(type) + '">' +
+      '<a class="historia-link" href="' + url + '" aria-label="' + esc(post.title) + '">' +
+        '<div class="historia-media">' +
+          '<img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="lazy" onerror="window.__nebakImgFallback(this)">' +
+          '<span class="historia-type tipo-' + esc(type) + '">' + esc(cat) + '</span>' +
+        '</div>' +
+        '<div class="historia-footer">' +
+          '<span class="historia-date">' + esc(date) + '</span>' +
+          '<h3>' + esc(post.title) + '</h3>' +
+          '<p>' + esc(excerpt) + '</p>' +
+        '</div>' +
       '</a>' +
-      '<div class="card-body story-feed-body">' +
-        badges +
-        (date ? '<p class="meta story-feed-date">' + esc(date) + '</p>' : '') +
-        '<h3><a href="' + url + '">' + esc(post.title) + '</a></h3>' +
-        '<p>' + esc(excerptOf(post)) + '</p>' +
-        '<a class="card-link" href="' + url + '">Leer historia →</a>' +
-      '</div></article>';
-  }
-
-  function uniqueCategories(posts) {
-    var seen = {};
-    var out = [];
-    posts.forEach(function (p) {
-      var c = displayCategory(p).trim();
-      if (!c || seen[c]) return;
-      seen[c] = true;
-      out.push(c);
-    });
-    return out;
+    '</article>';
   }
 
   function renderList(container, posts, emptyText) {
@@ -131,11 +107,10 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var featured = document.getElementById('blogFeatured');
     var all = document.getElementById('blogPostsContainer');
     var counter = document.getElementById('blogCount');
     var tools = document.getElementById('historiasTools');
-    if ((!featured && !all) || typeof HistoriasAPI === 'undefined') return;
+    if ((!all) || typeof HistoriasAPI === 'undefined') return;
 
     if (all) all.innerHTML = '<div class="listing-empty">Cargando historias�</div>';
 
@@ -146,14 +121,9 @@
       if (counter) counter.textContent = posts.length + (posts.length === 1 ? ' historia' : ' historias');
 
       if (!posts.length) {
-        if (featured) featured.innerHTML = '<div class="listing-empty">No hay historias disponibles.</div>';
         if (all) all.innerHTML = '<div class="listing-empty">No hay historias disponibles en este apartado.</div>';
         return;
       }
-
-      if (featured) renderList(featured, posts.slice(0, 3), 'No hay historias destacadas.');
-
-      if (!all) return;
 
       var state = { q: '', cat: 'all', sort: 'recent' };
 
@@ -175,7 +145,7 @@
         var list = filtered();
         var meta = document.getElementById('historiasMeta');
         if (meta) meta.textContent = list.length + ' de ' + posts.length + (posts.length === 1 ? ' historia' : ' historias');
-        renderList(all, list, 'No hay resultados con esos filtros. Prueba con otra categor�a o b�squeda.');
+        renderList(all, list, 'No hay resultados con esos filtros. Prueba con otro tipo o búsqueda.');
       }
 
       if (tools) {
@@ -238,7 +208,7 @@
 
       update();
     }).catch(function () {
-      if (all) all.innerHTML = '<div class="listing-empty">No se han podido cargar las historias. Int�ntalo de nuevo m�s tarde.</div>';
+      if (all) all.innerHTML = '<div class="listing-empty">No se han podido cargar las historias. Inténtalo de nuevo más tarde.</div>';
     });
   });
 })();

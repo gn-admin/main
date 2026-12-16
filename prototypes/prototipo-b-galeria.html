@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototipo B · Galería Visual · Grupo Nebak</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: "Inter", system-ui, sans-serif;
+      color: #102018; background: #f6fbf8; line-height: 1.7;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+    header {
+      background: rgba(246,251,248,.95); border-bottom: 1px solid #dfe8e2;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; }
+    .brand { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; color: #102018; font-weight: 700; font-family: Montserrat, sans-serif; font-size: 1.1rem; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+    nav a { color: #3f5548; text-decoration: none; margin-left: 1.25rem; font-weight: 500; font-size: .95rem; }
+    nav a:hover { color: #158a43; }
+
+    .hero-proto { padding: 4rem 0 2rem; text-align: center; background: #eef7f1; border-radius: 0 0 32px 32px; margin-bottom: 2.5rem; }
+    .hero-proto h1 { font-family: Montserrat; font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .5rem; color: #102018; }
+    .hero-proto p { color: #3f5548; font-size: 1.1rem; max-width: 60ch; margin: 0 auto 1.5rem; }
+
+    /* Filtros tipo píldoras */
+    .filter-bar { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; margin-bottom: 2rem; }
+    .filter-btn { padding: .55rem 1.1rem; border-radius: 999px; border: 1px solid #dfe8e2; background: #fff; color: #3f5548; font-size: .9rem; cursor: pointer; font-weight: 500; transition: all .2s; }
+    .filter-btn:hover { border-color: #1fbf5b; color: #158a43; }
+    .filter-btn.is-active { background: #1fbf5b; border-color: #0f5f31; color: #fff; }
+
+    /* Galería */
+    .galeria-title { font-family: Montserrat; font-size: 1.5rem; margin: 0 0 1.5rem; color: #102018; text-align: center; }
+    .galeria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .gal-card { position: relative; border-radius: 22px; overflow: hidden; height: 420px; background: #fff; border: 1px solid #dfe8e2; cursor: pointer; transition: transform .2s; text-decoration: none; color: inherit; display: block; }
+    .gal-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(16,32,24,.12); }
+    .gal-media { position: relative; height: 260px; overflow: hidden; }
+    .gal-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+    .gal-card:hover .gal-media img { transform: scale(1.1); }
+    .gal-type { position: absolute; top: 1rem; left: 1rem; font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: .35rem .75rem; border-radius: 999px; background: rgba(255,255,255,.9); color: #102018; backdrop-filter: blur(4px); }
+    .type-final { color: #158a43; border: 1px solid #158a43; }
+    .type-evento { color: #b45309; border: 1px solid #b45309; }
+    .type-recuerdo { color: #6b7280; border: 1px solid #6b7280; }
+    .gal-body { padding: 1.25rem 1.25rem 1rem; }
+    .gal-date { font-size: .8rem; font-weight: 700; color: #158a43; margin-bottom: .4rem; display: block; }
+    .gal-card h3 { font-family: Montserrat; font-size: 1.1rem; margin: 0 0 .5rem; line-height: 1.3; }
+    .gal-card p { color: #62786c; font-size: .95rem; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .gal-footer { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,.75)); padding: 1.25rem; color: #fff; }
+    .gal-footer h3 { color: #fff; }
+    .gal-footer .gal-date { color: #dcfce7; }
+
+    /* Detalle inmersivo */
+    .detail-section { display: none; }
+    .detail-section.is-visible { display: block; }
+    .detail-hero { height: 60vh; min-height: 500px; position: relative; border-radius: 0 0 40px 40px; overflow: hidden; margin-bottom: 0; }
+    .detail-hero-media { position: absolute; inset: 0; z-index: 1; }
+    .detail-hero-media img { width: 100%; height: 100%; object-fit: cover; }
+    .detail-hero-overlay { position: absolute; inset: 0; z-index: 2; background: linear-gradient(to bottom, rgba(16,32,24,.7), transparent); display: flex; flex-direction: column; justify-content: flex-end; padding: 3rem 2rem 2.5rem; }
+    .detail-eyebrow { color: #dcfce7; font-weight: 700; font-size: .9rem; letter-spacing: .03em; text-transform: uppercase; margin-bottom: .6rem; }
+    .detail-h1 { font-family: Montserrat; font-size: clamp(2.2rem, 6vw, 3.5rem); margin: 0 0 .75rem; color: #fff; line-height: 1.1; }
+    .detail-lead { color: #eef7f1; font-size: 1.3rem; max-width: 60ch; margin: 0 0 1.5rem; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+    .detail-meta { display: flex; gap: 1rem; font-size: .9rem; color: #dcfce7; font-weight: 500; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .detail-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .85rem 1.6rem; border-radius: 14px; font-weight: 600; text-decoration: none; font-size: .95rem; transition: all .2s; cursor: pointer; border: none; }
+    .btn-primary { background: #fff; color: #102018; }
+    .btn-primary:hover { background: #f3fbf6; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); backdrop-filter: blur(4px); }
+    .btn-outline:hover { background: rgba(255,255,255,.2); }
+
+    .content-wrap { max-width: 860px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .content-section { background: #fff; border: 1px solid #dfe8e2; border-radius: 22px; padding: 2.5rem; margin-bottom: 2rem; }
+    .content-section h2 { font-family: Montserrat; font-size: 1.6rem; margin: 0 0 1rem; color: #102018; }
+    .content-section p { color: #3f5548; font-size: 1.05rem; margin: 0 0 1.25rem; line-height: 1.8; }
+    .content-section blockquote { border-left: 4px solid #1fbf5b; padding: 1rem 1.5rem; margin: 1.5rem 0; font-style: italic; color: #3f5548; background: #f3fbf6; border-radius: 0 12px 12px 0; font-size: 1.1rem; }
+    .content-section img { border-radius: 16px; margin: 1.5rem 0; box-shadow: var(--shadow, 0 14px 40px rgba(16,32,24,.08)); }
+
+    .related { margin-bottom: 3rem; border-top: 1px solid #eef3ee; padding-top: 2rem; }
+    .related h3 { font-family: Montserrat; font-size: 1.3rem; margin-bottom: 1.25rem; color: #102018; text-align: center; }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+    .related-item { background: #f3fbf6; border: 1px solid #dfe8e2; border-radius: 16px; padding: 1rem 1.25rem; text-decoration: none; color: inherit; font-size: .95rem; text-align: center; transition: all .2s; }
+    .related-item:hover { background: #fff; border-color: #1fbf5b; color: #158a43; }
+
+    .back-link { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: 1.5rem; color: #158a43; text-decoration: none; font-weight: 600; font-size: .95rem; }
+    .back-link:hover { color: #0f5f31; }
+
+    footer { margin-top: 4rem; padding: 3rem 0; border-top: 1px solid #dfe8e2; color: #62786c; font-size: .9rem; text-align: center; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container header-inner">
+    <a class="brand" href="index.html"><img src="../assets/images/logo.jpg" alt="Logo"> Grupo Nebak</a>
+    <nav><a href="index.html">Volver a prototipos</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <section class="hero-proto">
+      <h1>Prototipo B · Galería Visual</h1>
+      <p>Enfoque en imágenes grandes tipo portafolio/Pinterest, con filtros por tipo y detalle inmersivo.</p>
+
+      <div class="filter-bar">
+        <button class="filter-btn is-active" data-filter="all">Todas</button>
+        <button class="filter-btn" data-filter="final">Finales felices</button>
+        <button class="filter-btn" data-filter="evento">Eventos</button>
+        <button class="filter-btn" data-filter="recuerdo">Recuerdos</button>
+      </div>
+
+      <h2 class="galeria-title">Historias y eventos</h2>
+      <div class="galeria-grid" id="galeriaGrid">
+        <!-- Historia 1 -->
+        <a class="gal-card" data-type="final" data-target="historia1" href="#">
+          <div class="gal-media">
+            <img src="https://images.unsplash.com/photo-1583337231461-0c019284e55a?w=600&h=400&fit=crop" alt="Luna">
+            <span class="gal-type type-final">Final feliz</span>
+          </div>
+          <div class="gal-footer">
+            <span class="gal-date">14 dic 2026</span>
+            <h3>Luna encuentra su hogar definitivo</h3>
+            <p>Después de varios meses en acogida, Luna ha sido adoptada por una familia que la quiere mucho.</p>
+          </div>
+        </a>
+        <!-- Evento -->
+        <a class="gal-card" data-type="evento" data-target="evento1" href="#">
+          <div class="gal-media">
+            <img src="https://images.unsplash.com/photo-1552003035-87f9d9d729dc?w=600&h=400&fit=crop" alt="Jornada">
+            <span class="gal-type type-evento">Evento</span>
+          </div>
+          <div class="gal-footer">
+            <span class="gal-date">10 dic 2026</span>
+            <h3>Jornada de puertas abiertas en el albergue</h3>
+            <p>Ven a conocer a los animales que esperan adopción y colabora como voluntario/a.</p>
+          </div>
+        </a>
+        <!-- Historia 2 -->
+        <a class="gal-card" data-type="final" data-target="historia2" href="#">
+          <div class="gal-media">
+            <img src="https://images.unsplash.com/photo-1574149467680-7e867f2b2959?w=600&h=400&fit=crop" alt="Trufa">
+            <span class="gal-type type-final">Final feliz</span>
+          </div>
+          <div class="gal-footer">
+            <span class="gal-date">5 dic 2026</span>
+            <h3>Trufa, el perro senior que encontró familia</h3>
+            <p>A sus 10 años, Trufa ha encontrado un hogar donde pasar sus últimos años rodeado de amor.</p>
+          </div>
+        </a>
+        <!-- Recuerdo -->
+        <a class="gal-card" data-type="recuerdo" data-target="recuerdo1" href="#">
+          <div class="gal-media">
+            <img src="https://images.unsplash.com/photo-1548234618-74601758734e?w=600&h=400&fit=crop" alt="Recuerdo">
+            <span class="gal-type type-recuerdo">Recuerdo</span>
+          </div>
+          <div class="gal-footer">
+            <span class="gal-date">20 nov 2026</span>
+            <h3>Recordando a Misifú</h3>
+            <p>Un homenaje al gato que cuidó la colonia del centro durante años.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- DETALLE: Historia 1 -->
+    <section class="detail-section" id="historia1">
+      <div class="detail-hero">
+        <div class="detail-hero-media"><img src="https://images.unsplash.com/photo-1583337231461-0c019284e55a?w=1600&h=900&fit=crop" alt="Luna"></div>
+        <div class="detail-hero-overlay">
+          <span class="detail-eyebrow">Final feliz · Gatos</span>
+          <h1 class="detail-h1">Luna encuentra su hogar definitivo</h1>
+          <p class="detail-lead">Después de varios meses en acogida, Luna ha sido adoptada por una familia que la quiere mucho.</p>
+          <div class="detail-meta">
+            <span>14 de diciembre de 2026</span>
+            <span>·</span>
+            <span>Tiempo de lectura: 3 min</span>
+            <span>·</span>
+            <span>Por: Equipo Nebak</span>
+          </div>
+          <div class="detail-actions">
+            <a class="btn btn-primary" href="#">Contactar con Nebak</a>
+            <button class="btn btn-outline">Compartir</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-wrap">
+        <a class="back-link" href="#">← Volver a historias</a>
+
+        <div class="content-section">
+          <h2>La historia de Luna</h2>
+          <p>Luna llegó a nuestras manos en verano del año pasado, encontrada en una colonia felina del centro de Irún. Estaba delgada, asustada y con muy poca confianza en las personas.</p>
+          <blockquote>“Cada animal tiene su propio ritmo. Luna nos enseñó que la paciencia siempre da sus frutos.”</blockquote>
+          <p>Gracias a la casa de acogida de nuestra voluntaria Marta, Luna recuperó la salud y comenzó a confiar de nuevo. Después de varios meses de cuidados, esterilización y seguimiento veterinario, una familia se enamoró de ella en nuestra jornada de adopción.</p>
+          <p>Hoy Luna vive en un hogar con jardín, tiene un hermano mayor (un perro muy tranquilo) y duerme en la cama de sus nuevos humanos. Sus fotos de adopción dicen todo: es una gata feliz.</p>
+          <p>Si quieres conocer a otros animales que buscan hogar, visita nuestras secciones de adopción.</p>
+        </div>
+
+        <div class="related">
+          <h3>Más historias</h3>
+          <div class="related-grid">
+            <a class="related-item" href="#">Trufa · Perro senior · Final feliz</a>
+            <a class="related-item" href="#">Jornada de puertas abiertas · Evento</a>
+            <a class="related-item" href="#">Recordando a Misifú · Recuerdo</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETALLE: Evento -->
+    <section class="detail-section" id="evento1">
+      <div class="detail-hero">
+        <div class="detail-hero-media"><img src="https://images.unsplash.com/photo-1552003035-87f9d9d729dc?w=1600&h=900&fit=crop" alt="Jornada"></div>
+        <div class="detail-hero-overlay">
+          <span class="detail-eyebrow">Evento · Irún</span>
+          <h1 class="detail-h1">Jornada de puertas abiertas en el albergue</h1>
+          <p class="detail-lead">Ven a conocer a los animales que esperan adopción y colabora como voluntario/a.</p>
+          <div class="detail-meta">
+            <span>Sábado 10 de diciembre de 2026</span>
+            <span>·</span>
+            <span>11:00 – 14:00 h</span>
+            <span>·</span>
+            <span>Albergue municipal, Irún</span>
+          </div>
+          <div class="detail-actions">
+            <a class="btn btn-primary" href="#">Quiero asistir</a>
+            <button class="btn btn-outline">Compartir</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-wrap">
+        <a class="back-link" href="#">← Volver a historias</a>
+
+        <div class="content-section">
+          <h2>Sobre el evento</h2>
+          <p>Organizamos una jornada de puertas abiertas para que puedas conocer a los perros, gatos y otros animales que buscan hogar en Grupo Nebak.</p>
+          <p>Durante la jornada podrás:</p>
+          <ul style="color:#3f5548; margin: 1rem 0 1.5rem 1.5rem; padding-left: 1rem; line-height: 1.8;">
+            <li>Visitar las instalaciones del albergue</li>
+            <li>Conocer a los animales disponibles para adopción</li>
+            <li>Informarte sobre el protocolo de adopción responsable</li>
+            <li>Resolver dudas sobre acogida y voluntariado</li>
+          </ul>
+          <p>No es necesario inscribirse previamente. Ven con ganas de ayudar y conociéndonos mejor.</p>
+        </div>
+
+        <div class="related">
+          <h3>Próximos eventos</h3>
+          <div class="related-grid">
+            <a class="related-item" href="#">Campaña de esterilización · Enero 2027</a>
+            <a class="related-item" href="#">Taller de cuidado felino · Febrero 2027</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETALLE: Historia 2 -->
+    <section class="detail-section" id="historia2">
+      <div class="detail-hero">
+        <div class="detail-hero-media"><img src="https://images.unsplash.com/photo-1574149467680-7e867f2b2959?w=1600&h=900&fit=crop" alt="Trufa"></div>
+        <div class="detail-hero-overlay">
+          <span class="detail-eyebrow">Final feliz · Perros senior</span>
+          <h1 class="detail-h1">Trufa, el perro senior que encontró familia</h1>
+          <p class="detail-lead">A sus 10 años, Trufa ha encontrado un hogar donde pasar sus últimos años rodeado de amor.</p>
+          <div class="detail-meta">
+            <span>5 de diciembre de 2026</span>
+            <span>·</span>
+            <span>Tiempo de lectura: 4 min</span>
+            <span>·</span>
+            <span>Por: Equipo Nebak</span>
+          </div>
+          <div class="detail-actions">
+            <a class="btn btn-primary" href="#">Contactar con Nebak</a>
+            <button class="btn btn-outline">Compartir</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-wrap">
+        <a class="back-link" href="#">← Volver a historias</a>
+
+        <div class="content-section">
+          <h2>Una segunda oportunidad a los 10 años</h2>
+          <p>Trufa llegó al albergue por circunstancias de su anterior familia. A sus 10 años, muchos pensaban que sería difícil encontrarle adopción, pero las historias de los perros seniors suelen ser las más conmovedoras.</p>
+          <blockquote>“Los perros senior tienen tanto amor para dar como los cachorros, solo que lo hacen con más calma.”</blockquote>
+          <p>Una pareja jubilada de Irún buscaba precisamente un perro tranquilo, que no necesitara largas caminatas y que apreciara la calma de un hogar. Trufa encajó perfectamente.</p>
+          <p>Si estás considerando adoptar, no descartes a los animales senior. Tienen mucho que enseñar y mucho cariño que ofrecer.</p>
+        </div>
+
+        <div class="related">
+          <h3>Otras historias</h3>
+          <div class="related-grid">
+            <a class="related-item" href="#">Luna · Gato · Final feliz</a>
+            <a class="related-item" href="#">Aitanita · Gata · En adopción</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETALLE: Recuerdo -->
+    <section class="detail-section" id="recuerdo1">
+      <div class="detail-hero">
+        <div class="detail-hero-media"><img src="https://images.unsplash.com/photo-1548234618-74601758734e?w=1600&h=900&fit=crop" alt="Misifú"></div>
+        <div class="detail-hero-overlay">
+          <span class="detail-eyebrow">Recuerdo · Colonia felina</span>
+          <h1 class="detail-h1">Recordando a Misifú</h1>
+          <p class="detail-lead">Un homenaje al gato que cuidó la colonia del centro durante años.</p>
+          <div class="detail-meta">
+            <span>20 de noviembre de 2026</span>
+            <span>·</span>
+            <span>Por: Equipo Nebak</span>
+          </div>
+          <div class="detail-actions">
+            <a class="btn btn-primary" href="#">Colaborar con colonias CES</a>
+            <button class="btn btn-outline">Compartir</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-wrap">
+        <a class="back-link" href="#">← Volver a historias</a>
+
+        <div class="content-section">
+          <h2>Homenaje a Misifú</h2>
+          <p>Misifú fue el alma de la colonia felina del centro de Irún durante más de 8 años. Todos los vecinos lo conocían, y muchos le dejaban comida y agua en sus esquinas favoritas.</p>
+          <p>Gracias al método CES (Captura, Esterilización y Soltura) que aplicamos en Grupo Nebak, Misifú vivió sus últimos años esterilizado, vacunado y bajo el cuidado de nuestras voluntarias.</p>
+          <p>Aunque ya no está físicamente con nosotros, su legado sigue en la colonia, que continúa siendo cuidada y respetada gracias al trabajo constante de la protectora y el cariño del barrio.</p>
+          <p>Si quieres colaborar con las colonias felinas de Irún, puedes unirte como voluntario/a o hacer una donación.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="container">
+  © <span id="year"></span> Grupo Nebak · Prototipo B (Galería Visual)
+</footer>
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const btns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.gal-card');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const filtro = btn.getAttribute('data-filter');
+      cards.forEach(card => {
+        const tipo = card.getAttribute('data-type');
+        card.style.display = (filtro === 'all' || tipo === filtro) ? '' : 'none';
+      });
+    });
+  });
+
+  const links = document.querySelectorAll('.gal-card');
+  links.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = link.getAttribute('data-target');
+      document.querySelectorAll('.detail-section').forEach(s => s.classList.remove('is-visible'));
+      const detalle = document.getElementById(target);
+      if (detalle) detalle.classList.add('is-visible');
+      detalle.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  document.querySelectorAll('.back-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('.detail-section').forEach(s => s.classList.remove('is-visible'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>

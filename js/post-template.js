@@ -332,12 +332,16 @@
         '<div class="post-hero-media"><img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="eager" decoding="async"></div>' +
       '</header>'
     ) : (
-      '<header class="post-header-simple post-header-story">' +
-        '<p class="eyebrow">' + esc(post.category || 'Historia') + '</p>' +
-        insignias +
-        '<h1>' + esc(post.title) + '</h1>' +
-        (post.excerpt ? '<p class="lead">' + esc(post.excerpt) + '</p>' : '') +
-        (metaLine ? '<p class="meta">' + esc(metaLine) + '</p>' : '') +
+      '<header class="post-hero-story">' +
+        '<div class="post-hero-media-story"><img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="eager" decoding="async"></div>' +
+        '<div class="post-hero-copy-story">' +
+          '<p class="eyebrow">' + esc(post.category || 'Historia') + '</p>' +
+          insignias +
+          '<h1>' + esc(post.title) + '</h1>' +
+          (post.excerpt ? '<p class="lead">' + esc(post.excerpt) + '</p>' : '') +
+          (metaLine ? '<p class="meta">' + esc(metaLine) + '</p>' : '') +
+          '<div class="actions">' + ctaHtml + '<button type="button" class="btn btn-secondary post-share-btn" data-title="' + esc(post.title) + '">Compartir</button><a class="btn btn-secondary" href="' + esc(back.href) + '">' + esc(back.label) + '</a></div>' +
+        '</div>' +
       '</header>'
     );
 
