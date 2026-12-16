@@ -23,13 +23,6 @@
     return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
 
-  function excerptOf(post, max) {
-    var text = String(post.excerpt || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    var limit = max || 140;
-    if (text.length <= limit) return text;
-    return text.slice(0, limit).replace(/\s+\S*$/, '') + '�';
-  }
-
   function postUrl(slug, from) { return 'post/?slug=' + encodeURIComponent(slug) + '&from=' + encodeURIComponent(from || 'historias'); }
 
   // Preferimos la ficha estática cuando el prerender la generó (urlEstatica);
@@ -39,40 +32,12 @@
     return postUrl(post && post.slug, from);
   }
 
-
-
-  function card(post) {
-    var url = urlFicha(post, 'historias');
+  function imgUrl(src) {
     var image = (typeof HistoriasAPI !== 'undefined' && HistoriasAPI.fallbackImage)
-      ? HistoriasAPI.fallbackImage(post.image)
-      : (post.image || 'assets/images/logo.jpg');
+      ? HistoriasAPI.fallbackImage(src)
+      : (src || 'assets/images/logo.jpg');
     if (image && image.indexOf('http') !== 0 && image.indexOf('../') !== 0) image = raizRelativa() + image;
-    var type = storyType(post);
-    var cat = storyTypeLabel(type);
-    var typeClass = storyTypeDotClass(type);
-    var date = post.dateFormatted || post.date || '';
-    var excerpt = excerptOf(post, 90);
-    return '<article class="historia-card reveal is-visible ' + typeClass + '" data-type="' + esc(type) + '">' +
-      '<a class="historia-link" href="' + url + '" aria-label="' + esc(post.title) + '">' +
-        '<div class="historia-media">' +
-          '<img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="lazy" onerror="window.__nebakImgFallback(this)">' +
-          '<span class="historia-type tipo-' + esc(type) + '">' + esc(cat) + '</span>' +
-        '</div>' +
-        '<div class="historia-footer">' +
-          '<span class="historia-date">' + esc(date) + '</span>' +
-          '<h3>' + esc(post.title) + '</h3>' +
-          '<p>' + esc(excerpt) + '</p>' +
-        '</div>' +
-      '</a>' +
-    '</article>';
-  }
-
-  function renderList(container, posts, emptyText) {
-    if (!posts.length) {
-      container.innerHTML = '<div class="listing-empty">' + esc(emptyText || 'No hay historias para mostrar con este filtro.') + '</div>';
-      return;
-    }
-    container.innerHTML = posts.map(card).join('');
+    return image;
   }
 
   function isExcludedCategory(cat) {
@@ -96,23 +61,149 @@
     return 'other';
   }
 
-  function storyTypeLabel(type) {
-    var labels = { adopted: 'Finales felices', evento: 'Eventos', memory: 'Recuerdos', other: 'Otras historias' };
-    return labels[type] || 'Otras historias';
+  // Pestañas del apartado. `optional` solo se muestra si tiene contenido, para
+  // que una historia que no encaje en las tres fijas no desaparezca en silencio.
+  var TABS = [
+    { key: 'adopted', hash: 'finales-felices', label: 'Finales felices', link: 'Ver historia', lead: 'Cada foto es un animal que ya encontró su familia.' },
+    { key: 'evento', hash: 'eventos', label: 'Eventos', link: 'Ver evento', lead: 'Jornadas, campañas y convocatorias de la protectora.' },
+    { key: 'memory', hash: 'recuerdos', label: 'Recuerdos', link: 'Ver recuerdo', lead: 'Los animales que ya no están y siguen formando parte de Nebak.' },
+    { key: 'other', hash: 'otras-historias', label: 'Otras historias', link: 'Ver historia', lead: 'Rescates, colaboraciones y otras historias que no encajan en el resto.', optional: true }
+  ];
+
+  function fechaIso(p) {
+    return String((p && (p.date || p.publishedAt)) || '').slice(0, 10);
   }
 
-  function storyTypeDotClass(type) {
-    var classes = { adopted: 'is-adopted', evento: 'is-event', memory: 'is-memory', other: 'is-default' };
-    return classes[type] || 'is-default';
+  function fechaTexto(p) {
+    if (p && p.dateFormatted) return p.dateFormatted;
+    var iso = fechaIso(p);
+    if (!iso) return '';
+    var d = new Date(iso + 'T00:00:00');
+    if (isNaN(d.getTime())) return iso;
+    try {
+      return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\.$/, '');
+    } catch (e) { return iso; }
+  }
+
+  function emptyHTML(text) {
+    return '<div class="listing-empty">' + text + '</div>';
+  }
+
+  // Final feliz: solo foto y nombre, sin ficha ni enlace a la publicación.
+  function galleryHTML(list) {
+    return list.map(function (p) {
+      return '<figure class="final-feliz reveal is-visible">' +
+        '<img src="' + esc(imgUrl(p.image)) + '" alt="' + esc(p.imageAlt || p.title) + '" loading="lazy" onerror="window.__nebakImgFallback(this)">' +
+        '<figcaption>' + esc(p.title) + '</figcaption>' +
+      '</figure>';
+    }).join('');
+  }
+
+  // Eventos, recuerdos y otras historias: tarjeta tipo ficha de animal.
+  function fichaHTML(p, tab) {
+    var url = urlFicha(p, 'historias');
+    return '<article class="card listing-card reveal is-visible">' +
+      '<a href="' + esc(url) + '" aria-label="' + esc(p.title) + '">' +
+        '<img src="' + esc(imgUrl(p.image)) + '" alt="' + esc(p.imageAlt || p.title) + '" loading="lazy" onerror="window.__nebakImgFallback(this)">' +
+      '</a>' +
+      '<div class="card-body">' +
+        '<p class="meta">' + esc(tab.label) + ' · ' + esc(fechaTexto(p)) + '</p>' +
+        '<h3>' + esc(p.title) + '</h3>' +
+        '<a class="card-link" href="' + esc(url) + '">' + esc(tab.link) + ' →</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function panelLead(tab) {
+    return '<p class="historias-panel-lead">' + esc(tab.lead) + '</p>';
+  }
+
+  // Filtro interno del panel: texto + rango de fechas.
+  function filtroHTML(tab) {
+    var label = tab.label.toLowerCase();
+    return '<div class="search-panel adoption-filters" role="search" aria-label="Filtrar ' + esc(label) + '">' +
+      '<div class="adoption-filters-top adoption-filters-top--3">' +
+        '<label class="filter-field"><span class="filter-label">Buscar ' + esc(label) + '</span>' +
+          '<input type="search" data-f="q" placeholder="Título, tema o palabra clave..." autocomplete="off" aria-label="Buscar por texto"></label>' +
+        '<label class="filter-field"><span class="filter-label">Desde</span>' +
+          '<input type="date" data-f="desde" aria-label="Desde fecha"></label>' +
+        '<label class="filter-field"><span class="filter-label">Hasta</span>' +
+          '<input type="date" data-f="hasta" aria-label="Hasta fecha"></label>' +
+      '</div>' +
+      '<div class="adoption-filters-bottom adoption-filters-bottom--split">' +
+        '<div class="results-meta" data-meta aria-live="polite"></div>' +
+        '<button type="button" class="filter-clear" data-clear hidden>Limpiar filtros</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="listing-grid" data-grid></div>';
+  }
+
+  function fillFilteredPanel(panel, tab, list) {
+    if (!list.length) {
+      panel.innerHTML = panelLead(tab) + emptyHTML('Todavía no hay ' + esc(tab.label.toLowerCase()) + ' publicados.');
+      return;
+    }
+
+    panel.innerHTML = panelLead(tab) + filtroHTML(tab);
+
+    var qEl = panel.querySelector('[data-f="q"]');
+    var desdeEl = panel.querySelector('[data-f="desde"]');
+    var hastaEl = panel.querySelector('[data-f="hasta"]');
+    var metaEl = panel.querySelector('[data-meta]');
+    var clearEl = panel.querySelector('[data-clear]');
+    var gridEl = panel.querySelector('[data-grid]');
+
+    function apply() {
+      var q = norm(qEl.value.trim());
+      var desde = desdeEl.value || '';
+      var hasta = hastaEl.value || '';
+
+      var out = list.filter(function (p) {
+        var iso = fechaIso(p);
+        if (desde && (!iso || iso < desde)) return false;
+        if (hasta && (!iso || iso > hasta)) return false;
+        if (!q) return true;
+        var hay = norm([p.title, p.category, fechaTexto(p), (p.tags || []).join(' ')].join(' '));
+        return hay.indexOf(q) !== -1;
+      });
+
+      metaEl.textContent = out.length + ' de ' + list.length + ' ' + (list.length === 1 ? 'resultado' : 'resultados');
+      clearEl.hidden = !(qEl.value.trim() || desdeEl.value || hastaEl.value);
+
+      if (!out.length) {
+        gridEl.innerHTML = emptyHTML('No hay resultados con esos filtros. Prueba con otro texto o un rango de fechas más amplio.');
+        return;
+      }
+      gridEl.innerHTML = out.map(function (p) { return fichaHTML(p, tab); }).join('');
+    }
+
+    qEl.addEventListener('input', apply);
+    desdeEl.addEventListener('change', apply);
+    hastaEl.addEventListener('change', apply);
+    clearEl.addEventListener('click', function () {
+      qEl.value = '';
+      desdeEl.value = '';
+      hastaEl.value = '';
+      apply();
+      qEl.focus();
+    });
+
+    apply();
+  }
+
+  function fillGalleryPanel(panel, tab, list) {
+    panel.innerHTML = panelLead(tab) + (list.length
+      ? '<div class="finales-grid">' + galleryHTML(list) + '</div>'
+      : emptyHTML('Todavía no hay finales felices publicados.'));
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var all = document.getElementById('blogPostsContainer');
+    var tabsWrap = document.getElementById('historiasTabs');
+    var panelsWrap = document.getElementById('historiasPanels');
     var counter = document.getElementById('blogCount');
-    var tools = document.getElementById('historiasTools');
-    if ((!all) || typeof HistoriasAPI === 'undefined') return;
+    if (!tabsWrap || !panelsWrap || typeof HistoriasAPI === 'undefined') return;
 
-    if (all) all.innerHTML = '<div class="listing-empty">Cargando historias�</div>';
+    panelsWrap.innerHTML = emptyHTML('Cargando historias…');
 
     HistoriasAPI.load().then(function () {
       var posts = HistoriasAPI.getAllPosts().filter(function (p) {
@@ -121,94 +212,80 @@
       if (counter) counter.textContent = posts.length + (posts.length === 1 ? ' historia' : ' historias');
 
       if (!posts.length) {
-        if (all) all.innerHTML = '<div class="listing-empty">No hay historias disponibles en este apartado.</div>';
+        tabsWrap.innerHTML = '';
+        panelsWrap.innerHTML = emptyHTML('No hay historias disponibles en este apartado.');
         return;
       }
 
-      var state = { q: '', cat: 'all', sort: 'recent' };
+      var byType = {};
+      TABS.forEach(function (t) {
+        byType[t.key] = posts.filter(function (p) { return storyType(p) === t.key; });
+      });
 
-      function filtered() {
-        var q = norm(state.q);
-        var list = posts.filter(function (p) {
-          if (state.cat !== 'all' && storyType(p) !== state.cat) return false;
-          if (!q) return true;
-          var hay = norm([p.title, p.excerpt, storyTypeLabel(storyType(p)), (p.tags || []).join(' ')].join(' '));
-          return hay.indexOf(q) !== -1;
+      var visible = TABS.filter(function (t) { return !t.optional || byType[t.key].length > 0; });
+
+      tabsWrap.innerHTML = visible.map(function (t, i) {
+        var n = byType[t.key].length;
+        return '<button class="historias-tab' + (i === 0 ? ' is-active' : '') + (n ? '' : ' is-empty') + '" type="button" role="tab"' +
+          ' id="tab-' + t.hash + '" data-tab="' + esc(t.key) + '"' +
+          ' aria-selected="' + (i === 0 ? 'true' : 'false') + '" aria-controls="panel-' + t.hash + '">' +
+          '<span>' + esc(t.label) + '</span>' +
+          '<span class="historias-tab-count">' + n + '</span>' +
+          '</button>';
+      }).join('');
+
+      panelsWrap.innerHTML = visible.map(function (t, i) {
+        return '<div class="historias-panel' + (i === 0 ? ' is-active' : '') + '" id="panel-' + t.hash + '" role="tabpanel" aria-labelledby="tab-' + t.hash + '"></div>';
+      }).join('');
+
+      visible.forEach(function (t) {
+        var panel = document.getElementById('panel-' + t.hash);
+        if (!panel) return;
+        if (t.key === 'adopted') fillGalleryPanel(panel, t, byType[t.key]);
+        else fillFilteredPanel(panel, t, byType[t.key]);
+      });
+
+      function activate(key) {
+        visible.forEach(function (t) {
+          var btn = document.getElementById('tab-' + t.hash);
+          var panel = document.getElementById('panel-' + t.hash);
+          var on = t.key === key;
+          if (btn) {
+            btn.classList.toggle('is-active', on);
+            btn.setAttribute('aria-selected', on ? 'true' : 'false');
+          }
+          if (panel) panel.classList.toggle('is-active', on);
         });
-        if (state.sort === 'old') list = list.slice().reverse();
-        else if (state.sort === 'az') list = list.slice().sort(function (a, b) { return String(a.title || '').localeCompare(String(b.title || ''), 'es'); });
-        else list = list.slice(); // recent: keep source order
-        return list;
+        var tab = visible.filter(function (t) { return t.key === key; })[0];
+        if (tab && window.history && history.replaceState) history.replaceState(null, '', '#' + tab.hash);
       }
 
-      function update() {
-        var list = filtered();
-        var meta = document.getElementById('historiasMeta');
-        if (meta) meta.textContent = list.length + ' de ' + posts.length + (posts.length === 1 ? ' historia' : ' historias');
-        renderList(all, list, 'No hay resultados con esos filtros. Prueba con otro tipo o búsqueda.');
+      tabsWrap.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.historias-tab') : null;
+        if (!btn || !tabsWrap.contains(btn)) return;
+        activate(btn.getAttribute('data-tab'));
+      });
+
+      tabsWrap.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var btns = Array.prototype.slice.call(tabsWrap.querySelectorAll('.historias-tab'));
+        var i = btns.indexOf(document.activeElement);
+        if (i === -1) return;
+        var next = e.key === 'ArrowRight' ? (i + 1) % btns.length : (i - 1 + btns.length) % btns.length;
+        btns[next].focus();
+        activate(btns[next].getAttribute('data-tab'));
+      });
+
+      function activateFromHash() {
+        var h = (location.hash || '').replace('#', '');
+        var t = visible.filter(function (x) { return x.hash === h; })[0];
+        if (t) activate(t.key);
       }
-
-      if (tools) {
-        var typeChips = [
-          { key: 'all', label: 'Todas', cls: 'is-default' },
-          { key: 'adopted', label: 'Finales felices', cls: 'is-adopted' },
-          { key: 'evento', label: 'Eventos', cls: 'is-event' },
-          { key: 'memory', label: 'Recuerdos', cls: 'is-memory' },
-          { key: 'other', label: 'Otras historias', cls: 'is-default' }
-        ];
-        var catChips = typeChips.map(function (c) {
-          var active = c.key === 'all';
-          return '<span class="legend-pill' + (active ? ' is-active' : '') + '" data-hstory="' + esc(c.key) + '"><span class="legend-dot ' + esc(c.cls) + (active ? ' is-active-dot' : '') + '" aria-hidden="true"></span>' + esc(c.label) + '</span>';
-        }).join('');
-
-        tools.innerHTML =
-          '<div class="adoption-filters-top">' +
-            '<label class="filter-field filter-field--search"><span class="filter-label">Buscar historias</span>' +
-              '<input type="search" id="historiasSearch" placeholder="Nombre, tema o tipo de historia..." autocomplete="off">' +
-            '</label>' +
-            '<label class="filter-field filter-field--sort"><span class="filter-label">Ordenar</span>' +
-              '<select id="historiasSort" aria-label="Ordenar historias">' +
-                '<option value="recent">Más recientes</option>' +
-                '<option value="old">Más antiguas</option>' +
-                '<option value="az">Título (A-Z)</option>' +
-              '</select>' +
-            '</label>' +
-          '</div>' +
-          '<div class="adoption-filters-bottom">' +
-            '<div class="filter-group" role="group" aria-label="Filtrar por tipo de historia">' +
-              '<span class="filter-label">Tipo</span>' +
-              '<div class="filter-chips" id="historiasCats">' + catChips + '</div>' +
-            '</div>' +
-            '<div class="results-meta" id="historiasMeta" aria-live="polite"></div>' +
-          '</div>';
-
-        var search = document.getElementById('historiasSearch');
-        var sort = document.getElementById('historiasSort');
-        var chipsWrap = document.getElementById('historiasCats');
-
-        if (search) search.addEventListener('input', function () { state.q = search.value || ''; update(); });
-        if (sort) sort.addEventListener('change', function () { state.sort = sort.value || 'recent'; update(); });
-        if (chipsWrap) {
-          Array.prototype.forEach.call(chipsWrap.querySelectorAll('.legend-pill'), function (pill) {
-            pill.addEventListener('click', function () {
-              var key = pill.getAttribute('data-hstory');
-              if (!key) return;
-              Array.prototype.forEach.call(chipsWrap.querySelectorAll('.legend-pill'), function (b) {
-                b.classList.remove('is-active');
-                b.querySelector('.legend-dot').classList.remove('is-active-dot');
-              });
-              pill.classList.add('is-active');
-              pill.querySelector('.legend-dot').classList.add('is-active-dot');
-              state.cat = key;
-              update();
-            });
-          });
-        }
-      }
-
-      update();
+      activateFromHash();
+      window.addEventListener('hashchange', activateFromHash);
     }).catch(function () {
-      if (all) all.innerHTML = '<div class="listing-empty">No se han podido cargar las historias. Inténtalo de nuevo más tarde.</div>';
+      tabsWrap.innerHTML = '';
+      panelsWrap.innerHTML = emptyHTML('No se han podido cargar las historias. Inténtalo de nuevo más tarde.');
     });
   });
 })();

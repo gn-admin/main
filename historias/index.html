@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/main.css?v=36">
+  <link rel="stylesheet" href="../css/main.css?v=37">
 <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
 
   <!-- seo:start -->
@@ -83,23 +83,31 @@
 
   <main id="contenido">
     <section class="page-hero historias-hero"><div class="container reveal">
-      <p class="eyebrow">Archivo de Nebak</p>
       <h1>Historias y eventos</h1>
-      <p class="lead">Consulta finales felices, recuerdos, eventos y otras historias de Grupo Nebak. <span id="blogCount" class="historias-count"></span></p>
+      <p class="lead">Finales felices, eventos y recuerdos de Grupo Nebak. <span id="blogCount" class="historias-count"></span></p>
     </div></section>
 
     <section class="section historias-section"><div class="container">
-      <div class="historias-intro reveal">
-        <div class="info-box historias-note">
-          <p><strong>Cómo usar este apartado:</strong> explora por tipo o busca por nombre/tema. Aquí encontrarás finales felices, eventos y recuerdos. Si buscas adoptar o acoger, consulta las secciones dedicadas: <a href="../gatos-en-adopcion/">Gatos</a>, <a href="../perros-en-adopcion/">Perros</a>, <a href="../otros-en-adopcion/">Otras especies</a> y <a href="../acoge/">Acoger</a>.</p>
+      <!-- Adoptar / acoger: mismo comportamiento que en las páginas de adopción -->
+      <div class="adoption-quicklinks historias-quicklinks reveal">
+        <div>
+          <p class="historias-quicklinks-title">¿Buscas adoptar o acoger?</p>
+          <p>Estas historias son el resultado del trabajo de la protectora. Elige especie y origen para ver el listado completo, o pasa directamente a acogida.</p>
+        </div>
+        <div class="historias-quicklinks-actions">
+          <button type="button" class="btn btn-secondary" data-species-to="gatos">Gatos</button>
+          <button type="button" class="btn btn-secondary" data-species-to="perros">Perros</button>
+          <button type="button" class="btn btn-secondary" data-species-to="otros">Otras especies</button>
+          <a class="btn btn-primary" href="../acoge/">Acoger</a>
         </div>
       </div>
 
-      <div id="historiasTools" class="search-panel adoption-filters reveal" aria-label="Filtrar historias"></div>
+      <div class="historias-tabs" id="historiasTabs" role="tablist" aria-label="Tipos de historia"></div>
+      <div class="historias-panels" id="historiasPanels"></div>
 
-      <noscript><p class="notice">Este apartado necesita JavaScript para cargar las historias desde <code>data/blog-posts.json</code>. Ãbrelo con un servidor HTTP.</p></noscript>
-      <div id="blogPostsContainer" class="historia-galeria" aria-live="polite"></div>
+      <noscript><p class="notice">Este apartado necesita JavaScript para cargar las historias desde <code>data/blog-posts.json</code>. Ábrelo con un servidor HTTP.</p></noscript>
     </div></section>
+
 </main>
 
   <footer class="site-footer"><div class="container footer-grid">
@@ -107,12 +115,43 @@
     <div><h3>Contacto</h3><ul class="footer-links"><li><a href="mailto:nebakadopciones@gmail.com">nebakadopciones@gmail.com</a></li><li>625 140 588 / 600 042 594</li></ul></div>
     <div><h3>Enlaces</h3><ul class="footer-links"><li><a href="../historias/">Historias</a></li>
       <li><a href="../politicas-de-cookies/">Política de Cookies</a></li><li><a href="../politica-de-privacidad/">Política de Privacidad</a></li></ul></div>
-  </div><div class="container footer-bottom"><span>Â© <span data-year></span> Grupo Nebak</span><span>Hecho con cariño por los animales</span></div></footer>
+  </div><div class="container footer-bottom"><span>© <span data-year></span> Grupo Nebak</span><span>Hecho con cariño por los animales</span></div></footer>
+
+  <!-- Modal de origen para ir a otra especie: Propios / Ayuntamiento / Todos -->
+  <div class="form-modal species-origin-picker" id="speciesOriginModal" aria-hidden="true">
+    <div class="form-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="speciesOriginTitle">
+      <div class="form-modal-header">
+        <div class="form-modal-header-copy">
+          <p class="eyebrow" id="speciesOriginKicker">Adopción</p>
+          <h2 id="speciesOriginTitle">¿De dónde quieres verlos?</h2>
+        </div>
+        <button type="button" class="form-modal-close" data-species-origin-close aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="form-modal-body">
+        <p class="form-modal-intro">Elige el origen antes de ir a <strong id="speciesOriginTarget"></strong>.</p>
+        <div class="picker-options">
+          <button type="button" class="picker-option" data-species-origin="nebak">
+            <span class="picker-option-title">Propios de Nebak</span>
+            <span class="picker-option-desc">Animales que gestiona directamente la protectora</span>
+          </button>
+          <button type="button" class="picker-option" data-species-origin="ayuntamiento">
+            <span class="picker-option-title">Ayuntamiento</span>
+            <span class="picker-option-desc">Animales procedentes del servicio municipal</span>
+          </button>
+          <button type="button" class="picker-option" data-species-origin="todos">
+            <span class="picker-option-title">Todos</span>
+            <span class="picker-option-desc">Todo el listado, sin filtrar por origen</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="../js/data-source.js?v=7"></script>
   <script src="../js/canal-publico.js?v=3"></script>
   <script src="../js/publicaciones-api.js?v=14"></script>
   <script src="../js/blog-api.js?v=6"></script>
-  <script src="../js/blog-render-index.js?v=6"></script>
+  <script src="../js/blog-render-index.js?v=7"></script>
   <div class="cookie-banner" id="cookieBanner" role="region" aria-label="Aviso de cookies" aria-hidden="true">
   <div class="cookie-inner">
     <p class="cookie-text">Usamos cookies necesarias para que la web funcione y, solo si las aceptas, cookies analíticas y de marketing. Puedes aceptarlas o configurarlas. Más información en la <a href="../politicas-de-cookies/">Política de Cookies</a> y la <a href="../politica-de-privacidad/">Política de Privacidad</a>.</p>
