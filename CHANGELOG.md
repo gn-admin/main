@@ -8,7 +8,9 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 - Publicaciones: el detalle usa el mismo ancho de contenedor que las páginas principales (sin límite de 860 px).
 - Fichas de animales: al final se muestra «También te puede interesar» con otras publicaciones de la misma especie, priorizando las más antiguas; se renderiza también en las fichas estáticas del prerender.
 - Inicio: la marquesina de nombres limita a 8 chips repartidos por especie (al menos uno de cada especie disponible) para evitar que el bucle vaya demasiado rápido.
-- Versiones de assets: `main.css?v=38`, `main.js?v=42`, `post-template.js?v=29`, `blog-render.js?v=8`, `home.js?v=8`.
+- Inicio: el bloque «Eventos e historias» solo muestra eventos y recuerdos (sin finales felices ni fichas de animales), ordenados por fecha más reciente y con un máximo de 4.
+- Inicio: el carrusel de animales prioriza los urgentes, después muestra el más reciente de cada especie y completa hasta 10 con los más recientes.
+- Versiones de assets: `main.css?v=38`, `main.js?v=42`, `post-template.js?v=29`, `blog-render.js?v=8`, `home.js?v=10`.
 
 ## 2026-12-15
 

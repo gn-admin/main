@@ -55,14 +55,77 @@
     return out;
   }
 
+  function weight(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
   function speciesKeyOf(post) {
     var raw = post && post.animal && post.animal.species;
     if (!raw) raw = (post && post.category) || '';
-    var s = String(raw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var s = weight(raw);
     if (s.indexOf('gat') !== -1) return 'gato';
     if (s.indexOf('perr') !== -1) return 'perro';
     if (s.indexOf('acogid') !== -1) return 'acogida';
     return s.trim() || 'otros';
+  }
+
+  // Mismo criterio de tipos que la pantalla de historias (blog-render-index.js):
+  // la home solo mostrará eventos y recuerdos, nunca finales felices ni fichas
+  // de animales.
+  function storyType(post) {
+    var c = weight(post && post.category);
+    var t = weight((post && post.title) || '');
+    if (/adoptad|final feliz|adopcion/.test(c) || /adoptad|final feliz|adopcion/.test(t)) return 'adopted';
+    if (/evento|jornada|campan|puertas abiertas|fiesta/.test(c) || /evento|jornada|campan/.test(t)) return 'evento';
+    if (/d\.e\.p|fallec|recuerdo|memoria/.test(c) || /d\.e\.p|fallec|recuerdo/.test(t)) return 'memory';
+    return 'other';
+  }
+
+  function esFichaAnimal(post) {
+    if (!post) return false;
+    var type = weight(post.type || '');
+    if (type === 'animal' || type === 'animal_grupo') return true;
+    return !!(post.animal && (post.animal.species || (Array.isArray(post.animal.names) && post.animal.names.length)));
+  }
+
+  function homeStoryDate(p) {
+    return String((p && (p.publishedAt || p.date || p.updatedAt)) || '');
+  }
+
+  var MAX_HOME_STORIES = 4;
+
+  function sortByRecent(list) {
+    return (list || []).slice().sort(function (a, b) {
+      return homeStoryDate(b).localeCompare(homeStoryDate(a));
+    });
+  }
+
+  // Carrusel: primero los urgentes, después el más reciente de cada especie y
+  // el resto de huecos hasta 10 se rellena con los más recientes.
+  function pickCarouselAnimals(animals, max) {
+    var limit = max > 0 ? max : 10;
+    var pool = uniquePosts(animals);
+    var recent = sortByRecent(pool);
+    var out = [];
+    var seen = {};
+    function add(p) {
+      if (!p || !p.slug || seen[p.slug] || out.length >= limit) return false;
+      seen[p.slug] = true;
+      out.push(p);
+      return true;
+    }
+    sortByRecent(pool.filter(function (p) { return p && p.urgent; })).forEach(add);
+    var speciesSeen = {};
+    recent.forEach(function (p) {
+      var key = speciesKeyOf(p);
+      if (!key || speciesSeen[key]) return;
+      // El más reciente de cada especie; si ya entró como urgente, se da por
+      // cubierta sin duplicarlo.
+      speciesSeen[key] = true;
+      add(p);
+    });
+    recent.forEach(add);
+    return out;
   }
 
   // Máximo de chips en la marquesina: con 8 el bucle mantiene una velocidad
@@ -187,15 +250,9 @@
         marquee.innerHTML = chips.concat(chips).join('');
       }
 
-      // Carousel: máximo 10, urgentes primero y luego los más recientes publicados.
-      var carouselAnimals = animals.slice().sort(function (a, b) {
-        var ua = (a && a.urgent) ? 1 : 0;
-        var ub = (b && b.urgent) ? 1 : 0;
-        if (ua !== ub) return ub - ua;
-        var da = String((a && (a.publishedAt || a.date || a.updatedAt)) || '');
-        var db = String((b && (b.publishedAt || b.date || b.updatedAt)) || '');
-        return db.localeCompare(da);
-      }).slice(0, 10);
+      // Carousel: máximo 10, urgentes primero, luego el más reciente de cada
+      // especie y el resto con los más recientes publicados.
+      var carouselAnimals = pickCarouselAnimals(animals, 10);
 
       if (track) {
         track.innerHTML = carouselAnimals.map(function (p) {
@@ -210,14 +267,19 @@
         if (carouselRoot) initCarousel(carouselRoot);
       }
 
-      // Events + stories
+      // Events + stories: solo eventos y recuerdos (sin finales felices ni
+      // fichas de animales), los más recientes y como máximo 4.
       if (eventsGrid) {
-        var events = uniquePosts((api.getPostsFor('eventos') || []).concat(api.getPostsFor('historias') || []));
-        // sort by date desc
+        var events = uniquePosts((api.getPostsFor('eventos') || []).concat(api.getPostsFor('historias') || []))
+          .filter(function (p) {
+            if (esFichaAnimal(p)) return false;
+            var type = storyType(p);
+            return type === 'evento' || type === 'memory';
+          });
         events.sort(function (a, b) {
-          return String(b.date || '').localeCompare(String(a.date || ''));
+          return homeStoryDate(b).localeCompare(homeStoryDate(a));
         });
-        events = events.slice(0, 6);
+        events = events.slice(0, MAX_HOME_STORIES);
         eventsGrid.innerHTML = events.map(function (p) {
           var url = fichaUrl(p);
           var img = imgOf(p);
