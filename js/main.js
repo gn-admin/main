@@ -192,12 +192,17 @@
     function imgPath(p){ if(!p) return ''; var s=String(p); if(s.indexOf('http://')===0 || s.indexOf('https://')===0 || s.indexOf('../')===0 || s.charAt(0)==='/') return s; return raizRelativa()+s; }
     function sameCat(a,b){ return norm(a) === norm(b); }
     function tagFlags(p){
-      var t = norm([p.title,p.excerpt,p.content,(p.tags||[]).join(' ')].join(' '));
+      var t = norm([p.title,p.excerpt,p.content,p.contentHtml,(p.tags||[]).join(' ')].join(' '));
+      // La etiqueta de necesidades especiales sale de la ficha (tag o salud),
+      // nunca de palabras genéricas como «cuidados» o «momentos especiales».
+      var tagsTxt = norm((p.tags||[]).join(' '));
+      var saludEsp = !!(p.animal && p.animal.health && p.animal.health.specialNeeds === true);
       return {
         urgente: /urgent|urgente/.test(t),
         cachorro: /cachorr|gatit|beb[eé]|meses?/.test(t),
         adulto: /adult|senior|a[nñ]os?/.test(t) && !/meses?/.test(t),
-        especial: /especial|ciego|ciega|tuert|neuron|cuidados/.test(t)
+        especial: /necesidades especiales/.test(tagsTxt) || saludEsp ||
+          /\b(cieg[oa]s?|tuert[oa]s?|neuron\w*|discapacidad(?:es)?|paralisis|epilepsia)\b/.test(t)
       };
     }
     var api = (typeof PublicacionesAPI !== 'undefined') ? PublicacionesAPI : null;
