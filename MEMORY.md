@@ -22,6 +22,10 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 
 - «También te puede interesar» (`renderRelated` en `js/post-template.js`) muestra hasta 4 fichas de la misma especie. En escritorio es una rejilla; en móvil (<= 719 px) es un carrusel horizontal de una ficha por vista con flechas, puntos y avance automático cada 4,5 s, pausado al pasar el ratón o al enfocar y sin avance con `prefers-reduced-motion`. `PostTemplate.initCarousels` inicializa `[data-related-carousel]` tanto en la ficha SPA como en las páginas estáticas del prerender.
 
+## Eventos e historias
+
+- `storyType()` en `js/home.js` y `js/blog-render-index.js` decide primero por la categoría (Eventos, Recuerdos, Adoptados) y después por el título. Un evento con «adopción» en el título se clasifica como evento y sale en Inicio y en la pestaña Eventos.
+
 ## Listados de adopción
 
 - `tagFlags()` (`js/main.js`) deduce la insignia «Necesidades especiales» de la etiqueta `necesidades especiales`, de `animal.health.specialNeeds` o de términos médicos concretos (ciego, tuerto, neuronal, discapacidad, parálisis, epilepsia), nunca de palabras genéricas como «cuidados» o «especial». En «Otros en adopción», las aves sin insignias muestran su especie (`Ave`, `Pájaro`).
