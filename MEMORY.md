@@ -26,6 +26,8 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 
 - `storyType()` en `js/home.js` y `js/blog-render-index.js` decide primero por la categoría (Eventos, Recuerdos, Adoptados) y después por el título. Un evento con «adopción» en el título se clasifica como evento y sale en Inicio y en la pestaña Eventos.
 - `HistoriasAPI` (`js/blog-api.js`) lee las secciones `historias` y `eventos` del canal, para que los eventos aparezcan en la pantalla de Historias.
+- La categoría «Historias» se clasifica como `other` y sale en la pestaña «Otras historias». Las publicaciones de tipo `recuerdo` con categoría «Historias» se usan para entrevistas y prensa.
+- `PostTemplate.renderVideo` detecta URLs de audio embebido (`/embed/audio/`, p. ej. el reproductor oficial de Cadena SER) y las muestra en la sección «Audio». La CSP de `post/index.html` permite `https://cadenaser.com` en `frame-src`; las fichas estáticas heredan esa CSP de la plantilla.
 
 ## Listados de adopción
 

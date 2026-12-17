@@ -190,7 +190,7 @@ function generarHtml(post, pagina, shell, siteUrl, relacionadas) {
   );
   html = html.replace(
     '</body>',
-    '<script src="../js/post-template.js?v=30"></script>\n' +
+    '<script src="../js/post-template.js?v=31"></script>\n' +
     '<script>PostTemplate.initCarousels(document);</script>\n\n' +
     '</body>'
   );

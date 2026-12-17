@@ -79,6 +79,7 @@
     if (/evento|jornada|campan|puertas abiertas|fiesta/.test(c)) return 'evento';
     if (/d\.e\.p|fallec|recuerdo|memoria/.test(c)) return 'memory';
     if (/adoptad|final feliz|adopcion/.test(c)) return 'adopted';
+    if (/historia/.test(c)) return 'other';
     if (/evento|jornada|campan/.test(t)) return 'evento';
     if (/d\.e\.p|fallec|recuerdo/.test(t)) return 'memory';
     if (/adoptad|final feliz|adopcion/.test(t)) return 'adopted';

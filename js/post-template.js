@@ -266,19 +266,26 @@
     return [];
   }
 
+  function esAudio(v) {
+    return !!(v && (/\/embed\/audio\//i.test(String(v.url || '')) || String(v.provider || '').toLowerCase() === 'audio'));
+  }
+
   function renderVideo(pub) {
     var videos = getVideos(pub);
     if (!videos.length) return '';
+    var allAudio = videos.every(esAudio);
+    var someAudio = videos.some(esAudio);
     var items = videos.map(function (v, i) {
+      var audio = esAudio(v);
       var safeUrl = esc(toEmbedUrl(v.url));
-      var title = esc(v.title || ('Vídeo ' + (i + 1)));
+      var title = esc(v.title || ((audio ? 'Audio ' : 'Vídeo ') + (i + 1)));
       var note = v.note ? '<p class="post-video-note">' + esc(v.note) + '</p>' : '';
-      return '<div class="post-video-item">' +
+      return '<div class="post-video-item' + (audio ? ' post-audio-item' : '') + '">' +
         (videos.length > 1 && v.title ? '<h3 class="post-video-title">' + esc(v.title) + '</h3>' : '') +
         '<div class="post-video-frame"><iframe src="' + safeUrl + '" title="' + title + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>' +
         note + '</div>';
     }).join('');
-    var heading = videos.length > 1 ? 'Vídeos' : 'Vídeo';
+    var heading = allAudio ? (videos.length > 1 ? 'Audios' : 'Audio') : (someAudio ? 'Vídeos y audio' : (videos.length > 1 ? 'Vídeos' : 'Vídeo'));
     return '<section class="post-section post-media-block" aria-label="' + heading + '">' +
       '<div class="section-head section-head--compact"><h2>' + heading + '</h2></div>' +
       '<div class="post-videos' + (videos.length > 1 ? ' post-videos--multi' : '') + '">' + items + '</div>' +
