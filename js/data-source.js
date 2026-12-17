@@ -40,6 +40,7 @@
       casosExternos:  { mode: 'real' },
       grupos:         { mode: 'real' },
       eventos:        { mode: 'real' },
+      finalesFelices: { mode: 'real' },
       apadrinamiento: { mode: 'fake' }, // el sitio aún no tiene sección propia
       home:           { mode: 'real' },
       detalle:        { mode: 'real' }

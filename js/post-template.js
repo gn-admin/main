@@ -173,12 +173,16 @@
     if (from === 'gatos') return { href: '../gatos-en-adopcion/', label: 'Volver a gatos en adopción' };
     if (from === 'perros') return { href: '../perros-en-adopcion/', label: 'Volver a perros en adopción' };
     if (from === 'otros') return { href: '../otros-en-adopcion/', label: 'Volver a otros en adopción' };
-    if (from === 'eventos') return { href: '../', label: 'Volver al inicio' };
-    if (from === 'historias') return { href: '../historias/', label: 'Volver a historias' };
     if (cat === 'Gatos en adopción') return { href: '../gatos-en-adopcion/', label: 'Volver a gatos en adopción' };
     if (cat === 'Perros en adopción') return { href: '../perros-en-adopcion/', label: 'Volver a perros en adopción' };
     if (cat === 'Otros en adopción' || cat === 'Otros') return { href: '../otros-en-adopcion/', label: 'Volver a otros en adopción' };
-    if (/evento/i.test(cat)) return { href: '../', label: 'Volver al inicio' };
+    if (/^eventos?$/i.test(cat)) return { href: '../historias/eventos/', label: 'Volver a eventos' };
+    if (/^recuerdos?$/i.test(cat)) return { href: '../historias/recuerdos/', label: 'Volver a recuerdos' };
+    if (/^prensa$/i.test(cat)) return { href: '../historias/prensa/', label: 'Volver a prensa' };
+    if (/^(historias?|otras historias)$/i.test(cat)) return { href: '../historias/otras-historias/', label: 'Volver a otras historias' };
+    if (from === 'eventos') return { href: '../', label: 'Volver al inicio' };
+    if (from === 'historias') return { href: '../historias/', label: 'Volver a historias' };
+    if (/evento/i.test(cat)) return { href: '../historias/eventos/', label: 'Volver a eventos' };
     return { href: '../historias/', label: 'Volver a historias' };
   }
 
@@ -187,7 +191,7 @@
     var type = String(post.type || '').toLowerCase();
     if (type === 'evento' || type === 'recuerdo' || type === 'final_feliz' || type === 'historia') return false;
     if (cat === 'Adoptados') return false;
-    if (/^(eventos?|recuerdos?|historias?|otras historias)$/i.test(cat)) return false;
+    if (/^(eventos?|recuerdos?|historias?|otras historias|prensa)$/i.test(cat)) return false;
     return !!post.publication || cat === 'Gatos en adopción' || cat === 'Perros en adopción' ||
       cat === 'Otros en adopción' || cat === 'Otros' ||
       cat === 'Acogida' || cat === 'Acogidas' || cat === 'Caso externo';
@@ -201,7 +205,7 @@
     var type = norm(post && post.type);
     if (type === 'evento' || /^eventos?$/.test(cat)) return 'evento';
     if (/^recuerdos?$/.test(cat)) return 'recuerdo';
-    if (type === 'recuerdo' && !/historia/.test(cat)) return 'recuerdo';
+    if (type === 'recuerdo' && !/historia|prensa/.test(cat)) return 'recuerdo';
     return 'historia';
   }
 

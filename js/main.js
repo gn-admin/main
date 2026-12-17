@@ -48,7 +48,8 @@
     var link = document.querySelector('link[rel="stylesheet"][href*="main.css"]');
     if (link) {
       var href = link.getAttribute('href') || '';
-      if (href.indexOf('../') === 0) return '../';
+      var prefijo = href.match(/^(\.\.\/)+/);
+      if (prefijo) return prefijo[0];
     }
     return '';
   }
@@ -403,7 +404,7 @@
         render();
       });
     }).catch(function(){
-      containers.forEach(function(root){ root.innerHTML = '<div class="listing-empty">No se pudo cargar el listado ahora mismo. Puedes escribirnos en <a href="../contacto/">contacto</a>.</div>'; });
+      containers.forEach(function(root){ root.innerHTML = '<div class="listing-empty">No se pudo cargar el listado ahora mismo. Puedes escribirnos en <a href="' + raizRelativa() + 'contacto/">contacto</a>.</div>'; });
     });
   })();
 
@@ -462,10 +463,11 @@
       document.body.classList.remove('modal-open');
     }
 
+    var prefijo = raizRelativa();
     var base = {
-      perros: '../perros-en-adopcion/',
-      gatos: '../gatos-en-adopcion/',
-      otros: '../otros-en-adopcion/'
+      perros: prefijo + 'perros-en-adopcion/',
+      gatos: prefijo + 'gatos-en-adopcion/',
+      otros: prefijo + 'otros-en-adopcion/'
     };
     var currentTarget = '';
 
@@ -482,7 +484,7 @@
     $$('[data-species-origin]', modal).forEach(function (b) {
       b.addEventListener('click', function () {
         var origin = b.getAttribute('data-species-origin');
-        var url = base[currentTarget] || '../';
+        var url = base[currentTarget] || prefijo;
         if (origin === 'nebak' || origin === 'ayuntamiento') url += '?origen=' + origin;
         window.location.href = url;
       });

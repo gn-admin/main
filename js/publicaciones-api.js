@@ -79,6 +79,11 @@ var PublicacionesAPI = (function () {
       categories: ['Evento', 'Eventos'],
       query: { endpoint: 'publicaciones', type: 'evento' }
     },
+    finalesFelices: {
+      scope: 'category',
+      categories: [],
+      query: { endpoint: 'finales-felices-publicos' }
+    },
     apadrinamiento: {
       scope: 'category',
       categories: ['Apadrinamiento'],
@@ -244,7 +249,8 @@ var PublicacionesAPI = (function () {
     var link = document.querySelector('link[rel="stylesheet"][href*="main.css"]');
     if (link) {
       var href = link.getAttribute('href') || '';
-      if (href.indexOf('../') === 0) return '../' + nombre;
+      var prefijo = href.match(/^(\.\.\/)+/);
+      if (prefijo) return prefijo[0] + nombre;
     }
     return nombre;
   }
@@ -468,6 +474,7 @@ var PublicacionesAPI = (function () {
   // Sección local propietaria de una publicación: primera sección de categoría
   // que la reclama; el resto (historias, eventos, D.E.P…) pertenece a 'historias'.
   function fakeSectionFor(post) {
+    if (post && String(post.type || '') === 'final_feliz') return 'finalesFelices';
     var category = String((post && post.category) || '').trim();
     for (var name in SECTIONS) {
       if (!Object.prototype.hasOwnProperty.call(SECTIONS, name)) continue;

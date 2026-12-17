@@ -5,7 +5,7 @@ var HistoriasAPI = (function () {
 
   // El feed de historias es el resto editorial; los eventos van en su propia
   // sección del canal y se suman para que salgan en la pestaña Eventos.
-  var SECCIONES = ['historias', 'eventos'];
+  var SECCIONES = ['historias', 'eventos', 'finalesFelices'];
 
   function api() {
     return (typeof PublicacionesAPI !== 'undefined') ? PublicacionesAPI : null;
@@ -16,8 +16,10 @@ var HistoriasAPI = (function () {
     var seen = {};
     SECCIONES.forEach(function (s) {
       (a.getPostsFor(s) || []).forEach(function (p) {
-        if (!p || !p.slug || seen[p.slug]) return;
-        seen[p.slug] = true;
+        if (!p) return;
+        var clave = p.slug || (String(p.type || '') === 'final_feliz' ? 'ff:' + (p.id || p.title || p.date || '') : '');
+        if (!clave || seen[clave]) return;
+        seen[clave] = true;
         out.push(p);
       });
     });

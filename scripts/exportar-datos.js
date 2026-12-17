@@ -107,6 +107,30 @@ async function descargarListado(consultar, pageSize) {
   return { items: items, paginas: Math.min(totalPages, MAX_PAGINAS), total: total };
 }
 
+// Los finales felices tienen su propio endpoint público (no salen en el listado
+// general del canal). Se añaden al JSON estático para que la web pueda pintar
+// su carrusel con datos estáticos.
+async function descargarFinalesFelices(consultar, pageSize) {
+  const items = [];
+  const vistos = {};
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const res = await consultar('finales-felices-publicos', { pageSize: pageSize, page: page });
+    if (!res || res.status !== 'success') throw new Error('Finales felices: ' + ((res && res.error) || (res && res.status)));
+    (Array.isArray(res.data) ? res.data : []).forEach(function (fila) {
+      if (!fila || String(fila.type || '') !== 'final_feliz') return;
+      const clave = fila.id || fila.title;
+      if (clave && vistos[clave]) return;
+      if (clave) vistos[clave] = true;
+      items.push(fila);
+    });
+    totalPages = (res.pagination && Number(res.pagination.totalPages)) || 1;
+    page += 1;
+  } while (page <= totalPages && page <= MAX_PAGINAS);
+  return items;
+}
+
 function escribirJsonAtomico(nombre, obj) {
   const destino = path.join(DATA_DIR, nombre);
   const tmp = destino + '.tmp';
@@ -158,16 +182,31 @@ async function exportar() {
     listado = await descargarListado(consultar, config.pageSize);
   }
 
+  let finalesFelices = [];
+  const fixtureFinales = leerFixture('finales-felices.json');
+  if (fixtureFinales) {
+    finalesFelices = (Array.isArray(fixtureFinales.data) ? fixtureFinales.data : []).filter(function (f) {
+      return f && String(f.type || '') === 'final_feliz';
+    });
+  } else if (!FIXTURE) {
+    try {
+      finalesFelices = await descargarFinalesFelices(consultar, config.pageSize);
+    } catch (err) {
+      avisos.push('finales-felices-publicos: ' + err.message);
+    }
+  }
+  const posts = listado.items.concat(finalesFelices);
+
   const publicaciones = {
     generatedAt: new Date().toISOString(),
     source: 'gas-canal',
     site: { name: 'Grupo Nebak', url: SITE_URL + '/' },
-    posts: listado.items,
+    posts: posts,
     pagination: {
       page: 1,
       pageSize: config.pageSize,
       totalPages: listado.paginas,
-      total: listado.total
+      total: listado.total + finalesFelices.length
     }
   };
   guardar('publicaciones.json', publicaciones, errores);
