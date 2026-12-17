@@ -18,6 +18,10 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - Fichas prerenderizadas en build por `scripts/prerender.js` + `scripts/prerender-paginas.js`.
 - `data/blog-posts.json` sigue siendo fuente rica de historias; `data/animal-posts.json` y `data/blog-list.json` se eliminaron por no estar referenciados.
 
+## Fichas de animales
+
+- «También te puede interesar» (`renderRelated` en `js/post-template.js`) muestra hasta 4 fichas de la misma especie. En escritorio es una rejilla; en móvil (<= 719 px) es un carrusel horizontal de una ficha por vista con flechas, puntos y avance automático cada 4,5 s, pausado al pasar el ratón o al enfocar y sin avance con `prefers-reduced-motion`. `PostTemplate.initCarousels` inicializa `[data-related-carousel]` tanto en la ficha SPA como en las páginas estáticas del prerender.
+
 ## SEO
 
 - Se inyectaron metadatos (canonical, Open Graph, Twitter Card, JSON-LD) en las paginas principales.

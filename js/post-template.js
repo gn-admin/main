@@ -351,18 +351,27 @@
       var img = imagen(p.image || (p.coverImage && p.coverImage.src) || '', fallbackImage);
       var alt = p.imageAlt || (p.coverImage && p.coverImage.alt) || p.title || 'Animal en adopción';
       var meta = p.category || (p.animal && p.animal.species) || 'Adopción';
-      return '<article class="card listing-card reveal is-visible">' +
+      return '<div class="post-related-slide"><article class="card listing-card reveal is-visible">' +
         (img ? '<a href="' + esc(url) + '" aria-label="' + esc(p.title || alt) + '"><img src="' + esc(img) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" onerror="window.__nebakImgFallback(this)"></a>' : '') +
         '<div class="card-body">' +
           '<p class="meta">' + esc(meta) + '</p>' +
           '<h3>' + esc(p.title || '') + '</h3>' +
           '<a class="card-link" href="' + esc(url) + '">Ver ficha →</a>' +
         '</div>' +
-      '</article>';
+      '</article></div>';
     }).join('');
     return '<section class="post-related" aria-labelledby="post-related-title">' +
       '<div class="section-head section-head--compact"><h2 id="post-related-title">También te puede interesar</h2><p>Otros animales de la misma especie que buscan familia.</p></div>' +
-      '<div class="listing-grid post-related-grid">' + cards + '</div>' +
+      '<div class="post-related-carousel' + (related.length <= 1 ? ' is-single' : '') + '" data-related-carousel>' +
+        '<div class="post-related-viewport">' +
+          '<div class="listing-grid post-related-grid post-related-track" data-related-track>' + cards + '</div>' +
+        '</div>' +
+        '<div class="carousel-controls post-related-controls">' +
+          '<button class="carousel-btn" type="button" data-related-prev aria-label="Recomendaciones anteriores">‹</button>' +
+          '<div class="carousel-dots" data-related-dots></div>' +
+          '<button class="carousel-btn" type="button" data-related-next aria-label="Siguientes recomendaciones">›</button>' +
+        '</div>' +
+      '</div>' +
     '</section>';
   }
 
@@ -648,10 +657,113 @@
     });
   }
 
+  // Recomendaciones: en móvil se comportan como el carrusel del inicio; en
+  // escritorio siguen siendo una rejilla. El mismo markup sirve para los dos.
+  function initRelatedCarousels(scope) {
+    if (!scope || !scope.querySelectorAll) return;
+    Array.prototype.forEach.call(scope.querySelectorAll('[data-related-carousel]'), function (car) {
+      if (car.__relatedInit) return;
+      var track = car.querySelector('[data-related-track]');
+      var slides = car.querySelectorAll('.post-related-slide');
+      var prev = car.querySelector('[data-related-prev]');
+      var next = car.querySelector('[data-related-next]');
+      var dotsWrap = car.querySelector('[data-related-dots]');
+      if (!track || !slides.length) return;
+      car.__relatedInit = true;
+      var index = 0;
+      var timer = null;
+      var mq = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(max-width: 719px)') : null;
+      function isMobile() {
+        if (mq) return mq.matches;
+        return typeof window !== 'undefined' && window.innerWidth <= 719;
+      }
+      function maxIndex() { return Math.max(0, slides.length - 1); }
+      function renderDots() {
+        if (!dotsWrap) return;
+        dotsWrap.innerHTML = '';
+        if (slides.length <= 1) return;
+        for (var i = 0; i < slides.length; i++) {
+          (function (i) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'carousel-dot' + (i === index ? ' active' : '');
+            b.setAttribute('aria-label', 'Ver recomendación ' + (i + 1));
+            b.addEventListener('click', function () { go(i); start(); });
+            dotsWrap.appendChild(b);
+          })(i);
+        }
+      }
+      function update() {
+        if (!isMobile()) {
+          track.style.transform = '';
+          return;
+        }
+        if (index > maxIndex()) index = maxIndex();
+        track.style.transform = 'translateX(-' + (index * 100) + '%)';
+        if (dotsWrap) {
+          Array.prototype.slice.call(dotsWrap.querySelectorAll('.carousel-dot')).forEach(function (d, i) {
+            var on = i === index;
+            d.classList.toggle('active', on);
+            if (on) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+          });
+        }
+      }
+      function go(i) {
+        index = Math.min(Math.max(0, i), maxIndex());
+        update();
+      }
+      function step(dir) { go(index + dir); }
+      function stop() {
+        if (timer) { window.clearInterval(timer); timer = null; }
+      }
+      function start() {
+        stop();
+        if (!isMobile() || slides.length <= 1) return;
+        if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        timer = window.setInterval(function () {
+          go(index >= maxIndex() ? 0 : index + 1);
+        }, 4500);
+      }
+      function onResize() {
+        if (!isMobile()) stop();
+        update();
+        if (isMobile()) start();
+      }
+      if (prev) prev.addEventListener('click', function () { step(-1); start(); });
+      if (next) next.addEventListener('click', function () { step(1); start(); });
+      car.addEventListener('mouseenter', stop);
+      car.addEventListener('mouseleave', start);
+      car.addEventListener('focusin', stop);
+      car.addEventListener('focusout', start);
+      if (typeof window !== 'undefined') {
+        window.addEventListener('resize', onResize);
+        if (mq) {
+          if (mq.addEventListener) mq.addEventListener('change', onResize);
+          else if (mq.addListener) mq.addListener(onResize);
+        }
+      }
+      var startX = null;
+      track.addEventListener('touchstart', function (e) {
+        startX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
+      }, { passive: true });
+      track.addEventListener('touchend', function (e) {
+        if (startX == null || !isMobile()) { startX = null; return; }
+        var dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : startX) - startX;
+        if (Math.abs(dx) > 40) { step(dx < 0 ? 1 : -1); start(); }
+        startX = null;
+      }, { passive: true });
+      track.addEventListener('touchcancel', function () { startX = null; }, { passive: true });
+      renderDots();
+      update();
+      start();
+    });
+  }
+
   function initCarousels(root) {
     var scope = root || (typeof document !== 'undefined' ? document : null);
     if (!scope || !scope.querySelectorAll) return;
     bindLightboxEvents();
+    initRelatedCarousels(scope);
     Array.prototype.forEach.call(scope.querySelectorAll('[data-post-carousel]'), function (car) {
       if (car.__postCarouselGo) return;
       var track = car.querySelector('.post-carousel-track');

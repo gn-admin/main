@@ -2,6 +2,11 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-17
+
+- Fichas de animales en móvil: «También te puede interesar» pasa a carrusel horizontal con flechas, puntos y avance automático (como el carrusel del inicio) en pantallas de hasta 719 px; en escritorio se mantiene la rejilla de 4 columnas. Se aplica a perros, gatos y otros, tanto en la ficha SPA como en las páginas estáticas del prerender. Se pausa al pasar el ratón o al enfocar y respeta `prefers-reduced-motion`.
+- Versiones de assets: `main.css?v=39`, `post-template.js?v=30`.
+
 ## 2026-12-16
 
 - Formularios: pulsar un campo dentro de un formulario incrustado ya no abre el modal de contacto; solo los disparadores explícitos (`data-open-form`) lo abren.

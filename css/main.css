@@ -1080,8 +1080,21 @@ body.post-lightbox-open { overflow: hidden; }
 /* Recomendaciones al final de la ficha de animal */
 .post-related { margin-top: 2.25rem; padding-top: 1.75rem; border-top: 1px solid var(--border); }
 .post-related .section-head { margin-bottom: 1rem; }
+.post-related-carousel { position: relative; }
+.post-related-viewport { overflow: visible; }
 .post-related-grid { align-items: stretch; }
+.post-related-slide { display: flex; min-width: 0; }
+.post-related-slide .listing-card { width: 100%; }
 .post-related .listing-card h3 { margin: .1rem 0 .35rem; font-size: 1.08rem; line-height: 1.25; }
+.post-related-controls { display: none; }
+.post-related-carousel.is-single .post-related-controls { display: none !important; }
+@media (max-width: 719px) {
+  .post-related-viewport { overflow: hidden; border-radius: var(--radius); }
+  .post-related-track { display: flex; gap: 0; transition: transform 450ms cubic-bezier(.2,.7,.2,1); will-change: transform; }
+  .post-related-slide { flex: 0 0 100%; min-width: 100%; padding: .15rem 0; }
+  .post-related-slide .card-body { padding: 1.1rem; }
+  .post-related-controls { display: flex; }
+}
 /* Typed form modal */
 body.modal-open { overflow: hidden; }
 .form-modal { position: fixed; inset: 0; z-index: 132; display: none; align-items: center; justify-content: center; padding: 1rem; background: rgba(16,32,24,.45); backdrop-filter: blur(4px); }
