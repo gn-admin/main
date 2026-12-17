@@ -25,6 +25,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 ## Eventos e historias
 
 - `storyType()` en `js/home.js` y `js/blog-render-index.js` decide primero por la categoría (Eventos, Recuerdos, Adoptados) y después por el título. Un evento con «adopción» en el título se clasifica como evento y sale en Inicio y en la pestaña Eventos.
+- `HistoriasAPI` (`js/blog-api.js`) lee las secciones `historias` y `eventos` del canal, para que los eventos aparezcan en la pantalla de Historias.
 
 ## Listados de adopción
 
