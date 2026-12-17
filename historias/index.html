@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/main.css?v=43">
+  <link rel="stylesheet" href="../css/main.css?v=44">
 <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
 
   <!-- seo:start -->
@@ -84,12 +84,15 @@
   <main id="contenido">
     <section class="page-hero historias-hero"><div class="container reveal">
       <h1>Historias y eventos</h1>
-      <p class="lead">Finales felices, eventos y recuerdos de Grupo Nebak. <span id="blogCount" class="historias-count"></span></p>
+      <p class="lead">Finales felices, eventos, recuerdos y otras historias de Grupo Nebak. <span id="blogCount" class="historias-count"></span></p>
     </div></section>
 
     <section class="section historias-section"><div class="container">
+      <nav class="historias-categorias" id="historiasCategorias" aria-label="Categorías de historias"></nav>
+      <div class="historias-secciones" id="historiasSecciones"></div>
+
       <!-- Adoptar / acoger: mismo comportamiento que en las páginas de adopción -->
-      <div class="adoption-quicklinks historias-quicklinks reveal">
+      <div class="adoption-quicklinks historias-quicklinks historias-quicklinks--bottom reveal">
         <div>
           <p class="historias-quicklinks-title">¿Buscas adoptar o acoger?</p>
           <p>Estas historias son el resultado del trabajo de la protectora. Elige especie y origen para ver el listado completo, o pasa directamente a acogida.</p>
@@ -101,9 +104,6 @@
           <a class="btn btn-primary" href="../acoge/">Acoger</a>
         </div>
       </div>
-
-      <div class="historias-tabs" id="historiasTabs" role="tablist" aria-label="Tipos de historia"></div>
-      <div class="historias-panels" id="historiasPanels"></div>
 
       <noscript><p class="notice">Este apartado necesita JavaScript para cargar las historias desde <code>data/blog-posts.json</code>. Ábrelo con un servidor HTTP.</p></noscript>
     </div></section>
@@ -151,7 +151,7 @@
   <script src="../js/canal-publico.js?v=3"></script>
   <script src="../js/publicaciones-api.js?v=14"></script>
   <script src="../js/blog-api.js?v=7"></script>
-  <script src="../js/blog-render-index.js?v=9"></script>
+  <script src="../js/blog-render-index.js?v=10"></script>
   <div class="cookie-banner" id="cookieBanner" role="region" aria-label="Aviso de cookies" aria-hidden="true">
   <div class="cookie-inner">
     <p class="cookie-text">Usamos cookies necesarias para que la web funcione y, solo si las aceptas, cookies analíticas y de marketing. Puedes aceptarlas o configurarlas. Más información en la <a href="../politicas-de-cookies/">Política de Cookies</a> y la <a href="../politica-de-privacidad/">Política de Privacidad</a>.</p>

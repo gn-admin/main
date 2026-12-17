@@ -24,13 +24,18 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 
 ## Eventos e historias
 
-- `storyType()` en `js/home.js` y `js/blog-render-index.js` decide primero por la categoría (Eventos, Recuerdos, Adoptados) y después por el título. Un evento con «adopción» en el título se clasifica como evento y sale en Inicio y en la pestaña Eventos.
+- `storyType()` en `js/home.js` y `js/blog-render-index.js` decide primero por la categoría (Eventos, Recuerdos, Adoptados) y después por el título. Un evento con «adopción» en el título se clasifica como evento y sale en Inicio y en la sección Eventos. Inicio incluye también las publicaciones de tipo `other` (Otras historias), como la entrevista de Cadena SER.
 - `HistoriasAPI` (`js/blog-api.js`) lee las secciones `historias` y `eventos` del canal, para que los eventos aparezcan en la pantalla de Historias.
-- La categoría «Historias» se clasifica como `other` y sale en la pestaña «Otras historias». Las publicaciones de tipo `recuerdo` con categoría «Historias» se usan para entrevistas y prensa.
+- La categoría «Historias» se clasifica como `other` y sale en la sección «Otras historias». Las publicaciones de tipo `recuerdo` con categoría «Historias» se usan para entrevistas y prensa.
+- La pantalla de Historias es una página única sin pestañas: arriba hay tarjetas de categoría (Eventos, Recuerdos, Finales felices y Otras historias) con descripción y contador, y las vacías se muestran apagadas. Debajo se apilan las secciones con contenido; los filtros de texto y fechas solo aparecen cuando una sección tiene más de una publicación. Las accesos de adoptar/acoger están al final. Los enlaces `#eventos`, `#recuerdos`, `#finales-felices` y `#otras-historias` hacen scroll a su sección.
 - `PostTemplate.renderVideo` detecta URLs de audio embebido (`/embed/audio/`, p. ej. el reproductor oficial de Cadena SER) y las muestra en la sección «Audio». La CSP de `post/index.html` permite `https://cadenaser.com` en `frame-src`; las fichas estáticas heredan esa CSP de la plantilla.
 - `isFichaPost` no considera ficha a los tipos `evento`, `recuerdo`, `final_feliz` ni `historia`, ni a las categorías Eventos/Recuerdos/Historias/Otras historias, aunque tengan galería o audio. Así usan la plantilla de historia y el título «La historia».
 - La cabecera `.post-hero-story` usa una rejilla con imagen y texto superpuestos (`grid-area: 1 / 1`); la altura crece con el contenido para no recortar títulos largos y la imagen se estira al alto de la fila.
 - Estética por tipo (`tipoEditorial` en `js/post-template.js`): los eventos (`post-sheet--evento`, `post-hero-story--evento`) llevan insignia «Evento», bloque `post-event-strip` con fecha, hora y lugar a partir de `post.event`, y epígrafe «Sobre el evento»; los recuerdos (`post-sheet--recuerdo`, `post-hero-story--recuerdo`) usan tono cálido, tipografía serif y epígrafe «Siempre en el recuerdo». Las historias, incluidas las de categoría «Historias» con tipo `recuerdo`, mantienen la plantilla de historia.
+
+## Formularios y reCAPTCHA
+
+- Todos los formularios públicos usan reCAPTCHA v2 invisible con la misma site key: el modal de contacto y el formulario incrustado de Contacto pasan por `NebakFormsTransport.send` (que obtiene el token y lo envía a EmailJS); los formularios del chat (`formAdopt`, `formContact`, `formDonar`, `formSocio`) usan el mismo transporte; el alta de voluntariado y la firma de contrato piden token en DNI, OTP, reenvío, subida y guardado. El chat deriva acogida y voluntariado a los formularios oficiales externos.
 
 ## Listados de adopción
 

@@ -70,8 +70,8 @@
   }
 
   // Mismo criterio de tipos que la pantalla de historias (blog-render-index.js):
-  // la home solo mostrará eventos y recuerdos, nunca finales felices ni fichas
-  // de animales.
+  // la home muestra eventos, recuerdos e historias (como la entrevista de
+  // Cadena SER), nunca finales felices ni fichas de animales.
   function storyType(post) {
     var c = weight(post && post.category);
     var t = weight((post && post.title) || '');
@@ -272,14 +272,14 @@
         if (carouselRoot) initCarousel(carouselRoot);
       }
 
-      // Events + stories: solo eventos y recuerdos (sin finales felices ni
-      // fichas de animales), los más recientes y como máximo 4.
+      // Events + stories: eventos, recuerdos e historias editoriales (sin
+      // finales felices ni fichas de animales), los más recientes y como máximo 4.
       if (eventsGrid) {
         var events = uniquePosts((api.getPostsFor('eventos') || []).concat(api.getPostsFor('historias') || []))
           .filter(function (p) {
             if (esFichaAnimal(p)) return false;
             var type = storyType(p);
-            return type === 'evento' || type === 'memory';
+            return type === 'evento' || type === 'memory' || type === 'other';
           });
         events.sort(function (a, b) {
           return homeStoryDate(b).localeCompare(homeStoryDate(a));
