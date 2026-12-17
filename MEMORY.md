@@ -28,6 +28,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - `HistoriasAPI` (`js/blog-api.js`) lee las secciones `historias` y `eventos` del canal, para que los eventos aparezcan en la pantalla de Historias.
 - La categoría «Historias» se clasifica como `other` y sale en la pestaña «Otras historias». Las publicaciones de tipo `recuerdo` con categoría «Historias» se usan para entrevistas y prensa.
 - `PostTemplate.renderVideo` detecta URLs de audio embebido (`/embed/audio/`, p. ej. el reproductor oficial de Cadena SER) y las muestra en la sección «Audio». La CSP de `post/index.html` permite `https://cadenaser.com` en `frame-src`; las fichas estáticas heredan esa CSP de la plantilla.
+- `isFichaPost` no considera ficha a los tipos `evento`, `recuerdo`, `final_feliz` ni `historia`, ni a las categorías Eventos/Recuerdos/Historias/Otras historias, aunque tengan galería o audio. Así usan la plantilla de historia y el título «La historia».
 
 ## Listados de adopción
 

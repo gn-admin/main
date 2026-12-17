@@ -184,7 +184,10 @@
 
   function isFichaPost(post) {
     var cat = String(post.category || '');
+    var type = String(post.type || '').toLowerCase();
+    if (type === 'evento' || type === 'recuerdo' || type === 'final_feliz' || type === 'historia') return false;
     if (cat === 'Adoptados') return false;
+    if (/^(eventos?|recuerdos?|historias?|otras historias)$/i.test(cat)) return false;
     return !!post.publication || cat === 'Gatos en adopción' || cat === 'Perros en adopción' ||
       cat === 'Otros en adopción' || cat === 'Otros' ||
       cat === 'Acogida' || cat === 'Acogidas' || cat === 'Caso externo';
