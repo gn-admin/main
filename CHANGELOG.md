@@ -4,9 +4,10 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
 ## 2026-12-17
 
+- Navegación en escritorio: los submenús desplegables quedan por encima de la guirnalda y las luces de Navidad, que ya no tapan sus opciones.
 - Listados de adopción: la insignia «Necesidades especiales» y su filtro salen solo de la etiqueta del animal, de `health.specialNeeds` o de términos médicos concretos (ciego, tuerto, neuronal, discapacidad, parálisis, epilepsia). Ya no se activan por palabras genéricas como «cuidados» o «momentos especiales»; las aves vuelven a mostrar su especie («Ave», «Pájaro») en la tarjeta.
 - Fichas de animales en móvil: «También te puede interesar» pasa a carrusel horizontal con flechas, puntos y avance automático (como el carrusel del inicio) en pantallas de hasta 719 px; en escritorio se mantiene la rejilla de 4 columnas. Se aplica a perros, gatos y otros, tanto en la ficha SPA como en las páginas estáticas del prerender. Se pausa al pasar el ratón o al enfocar y respeta `prefers-reduced-motion`.
-- Versiones de assets: `main.css?v=39`, `main.js?v=43`, `post-template.js?v=30`.
+- Versiones de assets: `main.css?v=40`, `main.js?v=43`, `post-template.js?v=30`.
 
 ## 2026-12-16
 

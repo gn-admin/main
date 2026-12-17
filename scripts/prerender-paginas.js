@@ -245,7 +245,7 @@ function paginaRedirect(destino) {
     '  <meta name="robots" content="noindex,follow">\n' +
     '  <link rel="canonical" href="' + url + '">\n' +
     '  <meta http-equiv="refresh" content="0; url=' + url + '">\n' +
-    '  <link rel="stylesheet" href="../css/main.css?v=39">\n' +
+    '  <link rel="stylesheet" href="../css/main.css?v=40">\n' +
     '  <script>location.replace(' + json + ');</script>\n' +
     '</head>\n<body>\n' +
     '  <main id="contenido" class="section"><div class="container" style="max-width:720px">\n' +

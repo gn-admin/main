@@ -26,6 +26,10 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 
 - `tagFlags()` (`js/main.js`) deduce la insignia «Necesidades especiales» de la etiqueta `necesidades especiales`, de `animal.health.specialNeeds` o de términos médicos concretos (ciego, tuerto, neuronal, discapacidad, parálisis, epilepsia), nunca de palabras genéricas como «cuidados» o «especial». En «Otros en adopción», las aves sin insignias muestran su especie (`Ave`, `Pájaro`).
 
+## Navegación y tema navideño
+
+- En escritorio `.dropdown-menu` lleva `z-index: 4` para quedar por encima de la guirnalda y las luces del header en modo Navidad (`z-index` 2 y 3); así los submenús no quedan tapados.
+
 ## SEO
 
 - Se inyectaron metadatos (canonical, Open Graph, Twitter Card, JSON-LD) en las paginas principales.

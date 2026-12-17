@@ -115,7 +115,9 @@ h3 { font-size: 1.25rem; line-height: 1.25; }
   .nav-list { display: flex; align-items: center; gap: .2rem; }
   .nav-list a, .nav-dropdown > button { padding: .48rem .78rem; font-size: .94rem; }
   .nav-dropdown { position: relative; }
-  .dropdown-menu { position: absolute; top: calc(100% + .25rem); left: 0; margin: 0; min-width: 220px; background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: .4rem; }
+  /* z-index propio para quedar por encima de la guirnalda y las luces
+     navideñas del header (z-index 2 y 3), que si no tapan el submenú. */
+  .dropdown-menu { position: absolute; top: calc(100% + .25rem); left: 0; margin: 0; min-width: 220px; background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: .4rem; z-index: 4; }
   .nav-dropdown.open .dropdown-menu { display: grid; }
 }
 
