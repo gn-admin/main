@@ -976,15 +976,18 @@ body.post-lightbox-open { overflow: hidden; }
 /* Detalle inmersivo estilo Galería (historias y eventos) */
 .post-hero-story {
   position: relative;
+  display: grid;
   border-radius: 28px;
   overflow: hidden;
   margin: 0;
   min-height: 420px;
 }
 .post-hero-media-story {
+  grid-area: 1 / 1;
   position: relative;
   width: 100%;
-  height: 420px;
+  min-height: 420px;
+  height: 100%;
 }
 .post-hero-media-story img {
   width: 100%;
@@ -993,13 +996,13 @@ body.post-lightbox-open { overflow: hidden; }
   display: block;
 }
 .post-hero-copy-story {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   padding: 2.5rem 2rem 2rem;
-  background: linear-gradient(to top, rgba(16,32,24,.85), transparent);
+  background: linear-gradient(to top, rgba(16,32,24,.85), rgba(16,32,24,.15));
   color: #fff;
 }
 .post-hero-copy-story .eyebrow {
@@ -1015,6 +1018,7 @@ body.post-lightbox-open { overflow: hidden; }
   font-size: clamp(2.2rem, 6vw, 3.5rem);
   line-height: 1.1;
   color: #fff;
+  text-shadow: 0 2px 12px rgba(0,0,0,.35);
 }
 .post-hero-copy-story .lead {
   margin: 0 0 1.5rem;
@@ -1073,7 +1077,7 @@ body.post-lightbox-open { overflow: hidden; }
   font-size: 1.1rem;
 }
 @media (max-width: 719px) {
-  .post-hero-media-story { height: 320px; }
+  .post-hero-media-story { min-height: 320px; height: 100%; }
   .post-sheet--story .post-body { padding: 1.5rem; }
 }
 @media (max-width: 719px) {

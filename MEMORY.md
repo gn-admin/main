@@ -29,6 +29,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - La categoría «Historias» se clasifica como `other` y sale en la pestaña «Otras historias». Las publicaciones de tipo `recuerdo` con categoría «Historias» se usan para entrevistas y prensa.
 - `PostTemplate.renderVideo` detecta URLs de audio embebido (`/embed/audio/`, p. ej. el reproductor oficial de Cadena SER) y las muestra en la sección «Audio». La CSP de `post/index.html` permite `https://cadenaser.com` en `frame-src`; las fichas estáticas heredan esa CSP de la plantilla.
 - `isFichaPost` no considera ficha a los tipos `evento`, `recuerdo`, `final_feliz` ni `historia`, ni a las categorías Eventos/Recuerdos/Historias/Otras historias, aunque tengan galería o audio. Así usan la plantilla de historia y el título «La historia».
+- La cabecera `.post-hero-story` usa una rejilla con imagen y texto superpuestos (`grid-area: 1 / 1`); la altura crece con el contenido para no recortar títulos largos y la imagen se estira al alto de la fila.
 
 ## Listados de adopción
 
