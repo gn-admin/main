@@ -193,6 +193,54 @@
       cat === 'Acogida' || cat === 'Acogidas' || cat === 'Caso externo';
   }
 
+  // Los eventos y los recuerdos tienen su propia estética editorial; las
+  // historias con categoría «Historias» (aunque sean de tipo recuerdo) se
+  // mantienen como historia normal.
+  function tipoEditorial(post) {
+    var cat = norm(post && post.category);
+    var type = norm(post && post.type);
+    if (type === 'evento' || /^eventos?$/.test(cat)) return 'evento';
+    if (/^recuerdos?$/.test(cat)) return 'recuerdo';
+    if (type === 'recuerdo' && !/historia/.test(cat)) return 'recuerdo';
+    return 'historia';
+  }
+
+  function fechaLarga(value) {
+    var raw = String(value || '').slice(0, 10);
+    var m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return '';
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var txt;
+    try {
+      txt = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (e) { txt = raw; }
+    return txt.replace(/^./, function (c) { return c.toUpperCase(); });
+  }
+
+  function renderEventoDatos(post) {
+    var ev = post && post.event;
+    if (!ev || typeof ev !== 'object') return '';
+    var fecha = fechaLarga(ev.startDate);
+    var fin = fechaLarga(ev.endDate);
+    if (fin && fin !== fecha) fecha = fecha ? fecha + ' – ' + fin : fin;
+    var hi = String(ev.startTime || '').slice(0, 5);
+    var hf = String(ev.endTime || '').slice(0, 5);
+    var hora = '';
+    if (hi && hf) hora = hi + ' – ' + hf + ' h';
+    else if (hi) hora = hi + ' h';
+    else if (hf) hora = 'Hasta las ' + hf + ' h';
+    else if (ev.allDay) hora = 'Todo el día';
+    var loc = ev.location && typeof ev.location === 'object' ? ev.location : {};
+    var lugar = [loc.name, loc.city].filter(Boolean).join(', ');
+    if (!lugar) lugar = [loc.address, loc.city].filter(Boolean).join(', ');
+    var items = [];
+    if (fecha) items.push('<div class="post-event-fact post-event-fact--fecha"><span class="post-event-fact-label">Fecha</span><strong>' + esc(fecha) + '</strong></div>');
+    if (hora) items.push('<div class="post-event-fact post-event-fact--hora"><span class="post-event-fact-label">Hora</span><strong>' + esc(hora) + '</strong></div>');
+    if (lugar) items.push('<div class="post-event-fact post-event-fact--lugar"><span class="post-event-fact-label">Lugar</span><strong>' + esc(lugar) + '</strong></div>');
+    if (!items.length) return '';
+    return '<section class="post-event-strip" aria-label="Datos del evento">' + items.join('') + '</section>';
+  }
+
   function renderIcons(pub, post) {
     var icons = pub && Array.isArray(pub.icons) ? pub.icons : [];
     if (!icons.length) return '';
@@ -391,6 +439,10 @@
     var fallbackImage = opts.fallbackImage;
     var fromParam = opts.from;
     var ficha = isFichaPost(post);
+    var tipo = tipoEditorial(post);
+    var tipoClase = tipo === 'evento' ? ' post-sheet--evento' : (tipo === 'recuerdo' ? ' post-sheet--recuerdo' : '');
+    var heroClase = 'post-hero-story' + (tipo === 'evento' ? ' post-hero-story--evento' : (tipo === 'recuerdo' ? ' post-hero-story--recuerdo' : ''));
+    var eyebrowHistoria = tipo === 'evento' ? 'Evento' : (tipo === 'recuerdo' ? 'Recuerdo' : (post.category || 'Historia'));
     var image = imagen(post.image, fallbackImage);
     var cta = post.cta || { label: 'Contactar con Nebak', url: '../contacto/' };
     var ctaHtml;
@@ -432,10 +484,10 @@
         '<div class="post-hero-media"><img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="eager" decoding="async"></div>' +
       '</header>'
     ) : (
-      '<header class="post-hero-story">' +
+      '<header class="' + heroClase + '">' +
         '<div class="post-hero-media-story"><img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="eager" decoding="async"></div>' +
         '<div class="post-hero-copy-story">' +
-          '<p class="eyebrow">' + esc(post.category || 'Historia') + '</p>' +
+          '<p class="eyebrow">' + esc(eyebrowHistoria) + '</p>' +
           insignias +
           '<h1>' + esc(post.title) + '</h1>' +
           (post.excerpt ? '<p class="lead">' + esc(post.excerpt) + '</p>' : '') +
@@ -456,15 +508,20 @@
 
     var descHead = ficha
       ? '<div class="section-head section-head--compact"><h2>Sobre este caso</h2></div>'
-      : '<div class="section-head section-head--compact"><h2>La historia</h2></div>';
+      : (tipo === 'evento'
+        ? '<div class="section-head section-head--compact"><h2>Sobre el evento</h2></div>'
+        : (tipo === 'recuerdo'
+          ? '<div class="section-head section-head--compact"><h2>Siempre en el recuerdo</h2></div>'
+          : '<div class="section-head section-head--compact"><h2>La historia</h2></div>'));
     var relatedHtml = opts.related ? renderRelated(post, opts.related, {
       fallbackImage: fallbackImage,
       urlFor: opts.relatedUrl
     }) : '';
 
     return '<a class="card-link post-back" href="' + esc(back.href) + '">← ' + esc(back.label) + '</a>' +
-      '<article class="post-sheet ' + (ficha ? 'post-sheet--ficha' : 'post-sheet--story') + '">' +
+      '<article class="post-sheet ' + (ficha ? 'post-sheet--ficha' : 'post-sheet--story') + tipoClase + '">' +
         hero +
+        (tipo === 'evento' ? renderEventoDatos(post) : '') +
         renderIcons(pub, post) +
         (tags.length ? '<div class="card-tags post-tags">' + tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
         '<section class="post-section post-section--desc">' + descHead + '<div class="post-body">' + content + '</div></section>' +

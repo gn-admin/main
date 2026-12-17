@@ -4,6 +4,7 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
 ## 2026-12-17
 
+- Publicaciones: eventos y recuerdos tienen estética propia y ya no parecen ficha de animal. Los eventos usan cabecera con insignia «Evento», bloque destacado con fecha, hora y lugar, y el epígrafe «Sobre el evento»; los recuerdos usan cabecera y cuerpo en tono cálido con tipografía serif y el epígrafe «Siempre en el recuerdo». Las historias (incluida la entrevista de categoría «Historias») mantienen la plantilla de historia. Versiones: `main.css?v=42`, `post-template.js?v=33`.
 - Eventos en Inicio e Historias: la clasificación por tipo prioriza la categoría sobre el título, así un evento con «adopción» o «adopciones» en el título se muestra en la sección de eventos y en la pestaña Eventos. `HistoriasAPI` suma la sección `eventos` del canal al feed de Historias.
 - Historias: las publicaciones con categoría «Historias» se muestran en la pestaña «Otras historias» y ya no dependen del título. La ficha incrusta el audio con reproductor oficial de Cadena SER (iframe) y la CSP de la ficha permite `https://cadenaser.com` en `frame-src`. Los eventos, recuerdos e historias con galería o audio mantienen la plantilla de historia («La historia») y no la de ficha de animal. La cabecera de historia crece con el contenido para que los títulos largos no se recorten, con una sombra suave en el título.
 - Navegación en escritorio: los submenús desplegables quedan por encima de la guirnalda y las luces de Navidad, que ya no tapan sus opciones.

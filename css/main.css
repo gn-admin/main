@@ -1076,9 +1076,111 @@ body.post-lightbox-open { overflow: hidden; }
   border-radius: 0 12px 12px 0;
   font-size: 1.1rem;
 }
+/* Personalidad de eventos y recuerdos */
+.post-hero-story--evento {
+  border-radius: 22px 22px 52px 22px;
+  box-shadow: 0 22px 48px rgba(10,46,27,.16);
+}
+.post-hero-story--evento .post-hero-copy-story {
+  background: linear-gradient(to top, rgba(7,46,27,.95), rgba(7,46,27,.66) 52%, rgba(7,46,27,.14));
+}
+.post-hero-story--evento .post-hero-copy-story .eyebrow {
+  align-self: flex-start;
+  padding: .34rem .8rem;
+  border-radius: 999px;
+  background: rgba(253,230,138,.2);
+  border: 1px solid rgba(253,230,138,.6);
+  color: #fde68a;
+  margin-bottom: .85rem;
+}
+.post-hero-story--evento .post-hero-copy-story h1 { font-weight: 800; letter-spacing: -.02em; }
+.post-event-strip {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: .75rem;
+  margin: .15rem 0 0;
+}
+.post-event-fact {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--brand);
+  border-radius: 16px;
+  padding: .9rem 1rem;
+  box-shadow: 0 14px 30px rgba(16,32,24,.10);
+}
+.post-event-fact-label {
+  display: block;
+  margin-bottom: .2rem;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.post-event-fact strong { display: block; font-size: .98rem; line-height: 1.35; color: var(--ink); }
+.post-sheet--evento .post-section--desc .section-head h2::after,
+.post-sheet--recuerdo .post-section--desc .section-head h2::after {
+  content: '';
+  display: block;
+  width: 54px;
+  height: 3px;
+  margin-top: .55rem;
+  border-radius: 3px;
+}
+.post-sheet--evento .post-section--desc .section-head h2::after { background: var(--brand); }
+.post-sheet--evento .post-body { border-top: 5px solid var(--brand); }
+
+.post-hero-story--recuerdo {
+  border-radius: 24px;
+  border: 1px solid rgba(214,191,150,.65);
+  box-shadow: 0 22px 48px rgba(43,34,24,.16);
+}
+.post-hero-story--recuerdo .post-hero-media-story img { filter: saturate(.82) contrast(1.02); }
+.post-hero-story--recuerdo .post-hero-copy-story {
+  background: linear-gradient(to top, rgba(40,32,22,.94), rgba(40,32,22,.55) 58%, rgba(40,32,22,.08));
+}
+.post-hero-story--recuerdo .post-hero-copy-story .eyebrow { color: #f1dfbe; letter-spacing: .08em; }
+.post-hero-story--recuerdo .post-hero-copy-story h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  font-size: clamp(2rem, 5vw, 3.15rem);
+  letter-spacing: -.01em;
+}
+.post-hero-story--recuerdo .post-hero-copy-story .lead {
+  color: #f5ebdc;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.25rem;
+}
+.post-hero-story--recuerdo .post-hero-copy-story .meta { color: #eadcc4; }
+.post-sheet--recuerdo .post-section--desc .post-body {
+  background: #fbf8f2;
+  border-color: #e9dfcf;
+  border-top: 5px solid #c8a24a;
+}
+.post-sheet--recuerdo .post-section--desc .section-head h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #3d3124;
+}
+.post-sheet--recuerdo .post-section--desc .section-head h2::after {
+  background: linear-gradient(90deg, #c8a24a, rgba(200,162,74,0));
+}
+.post-sheet--recuerdo .post-body blockquote {
+  border-left-color: #c8a24a;
+  background: #f5eddf;
+  color: #5a4935;
+}
 @media (max-width: 719px) {
   .post-hero-media-story { min-height: 320px; height: 100%; }
   .post-sheet--story .post-body { padding: 1.5rem; }
+  .post-event-strip { grid-template-columns: 1fr; gap: .55rem; }
+  .post-event-fact { padding: .75rem .85rem; }
+  .post-hero-story--evento { border-radius: 20px 20px 36px 20px; }
+  .post-hero-story--recuerdo { border-radius: 20px; }
 }
 @media (max-width: 719px) {
   .post-sheet--story .post-body { padding: 1rem; }
