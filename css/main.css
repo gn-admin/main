@@ -952,7 +952,7 @@ body.post-lightbox-open { overflow: hidden; }
 .post-hero-copy .lead { margin: 0; color: var(--ink-soft); font-size: 1.05rem; }
 .post-hero-copy .actions { margin-top: .5rem; }
 .post-hero-media { min-width: 0; }
-.post-hero-media img { width: 100%; height: 100%; max-height: 420px; object-fit: cover; border-radius: 18px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin: 0; }
+.post-hero-media img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin: 0; }
 .post-header-simple img { width: 100%; border-radius: 18px; margin-top: .75rem; }
 .post-facts .section-head, .post-section .section-head { margin-bottom: .85rem; }
 .post-facts .section-head h2, .post-section .section-head h2 { font-size: 1.35rem; margin-bottom: .25rem; }
@@ -975,7 +975,6 @@ body.post-lightbox-open { overflow: hidden; }
 }
 @media (max-width: 719px) {
   .post-hero { padding: 1rem; border-radius: 20px; }
-  .post-hero-media img { max-height: 320px; aspect-ratio: 4 / 3; }
   .post-hero-copy .actions { flex-direction: column; }
   .post-hero-copy .actions .btn { width: 100%; }
   .post-facts-grid { grid-template-columns: 1fr; }
@@ -992,7 +991,6 @@ body.post-lightbox-open { overflow: hidden; }
 .post-sheet--ficha .post-hero-copy h1 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); }
 .post-sheet--ficha .post-hero-copy .lead { font-size: .98rem; line-height: 1.55; }
 .post-sheet--ficha .post-hero-copy .meta { font-size: .9rem; }
-.post-sheet--ficha .post-hero-media img { max-height: 300px; aspect-ratio: 4 / 3; }
 .post-sheet--ficha .post-facts-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .6rem; }
 .post-sheet--ficha .post-fact-card { padding: .75rem .8rem; gap: .55rem; align-items: center; display: grid; grid-template-columns: 44px 1fr; text-align: left; }
 .post-sheet--ficha .post-fact-card .feature-icon { width: 44px; height: 44px; border-radius: 14px; margin: 0; }
@@ -1008,7 +1006,6 @@ body.post-lightbox-open { overflow: hidden; }
 @media (min-width: 900px) {
   .post-sheet--ficha { gap: 1.1rem; }
   .post-sheet--ficha .post-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); padding: 1.1rem 1.2rem; }
-  .post-sheet--ficha .post-hero-media img { max-height: 280px; }
   .post-media-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
   .post-media-grid .post-section { margin: 0; }
 }
@@ -1016,7 +1013,6 @@ body.post-lightbox-open { overflow: hidden; }
   .post-sheet--ficha .post-facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .post-sheet--ficha .post-fact-card { grid-template-columns: 1fr; justify-items: start; gap: .4rem; }
   .post-sheet--ficha .post-fact-card .feature-icon { width: 40px; height: 40px; }
-  .post-sheet--ficha .post-hero-media img { max-height: 240px; }
   .post-sheet--ficha .post-slide img { aspect-ratio: 4 / 3; max-height: 260px; }
 }
 @media (max-width: 420px) {
