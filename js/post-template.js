@@ -449,13 +449,16 @@
     var eyebrowHistoria = tipo === 'evento' ? 'Evento' : (tipo === 'recuerdo' ? 'Recuerdo' : (post.category || 'Historia'));
     var image = imagen(post.image, fallbackImage);
     var cta = post.cta || { label: 'Contactar con Nebak', url: '../contacto/' };
+    var ctaUrl = (cta && cta.url) || '../contacto/';
+    var ctaExterno = /^https?:\/\//i.test(String(ctaUrl));
     var ctaHtml;
-    if (cta && /contacto/.test(String(cta.url || ''))) {
+    if (cta && !ctaExterno && /contacto/.test(String(cta.url || ''))) {
       var formType = (post.category === 'Acogida' || post.category === 'Acogidas') ? 'acogida' : 'adopcion-animal';
       var concept = formType === 'acogida' ? ('Consulta de acogida: ' + post.title) : ('Consulta de adopción: ' + post.title);
       ctaHtml = '<a class="btn btn-primary" href="../contacto/" data-open-form="' + formType + '" data-form-concept="' + esc(concept) + '" data-form-subject="' + esc(concept) + '" data-animal="' + esc(post.title) + '" data-animal-slug="' + esc(post.slug) + '">' + esc(cta.label || 'Contactar con Nebak') + '</a>';
     } else {
-      ctaHtml = '<a class="btn btn-primary" href="' + esc((cta && cta.url) || '../contacto/') + '">' + esc((cta && cta.label) || 'Contactar con Nebak') + '</a>';
+      var ctaAtributos = ctaExterno ? ' target="_blank" rel="noopener noreferrer"' : '';
+      ctaHtml = '<a class="btn btn-primary" href="' + esc(ctaUrl) + '"' + ctaAtributos + '>' + esc((cta && cta.label) || 'Contactar con Nebak') + '</a>';
     }
     var tags = Array.isArray(post.tags) ? post.tags : [];
     var content = post.content || ('<p>' + esc(post.excerpt || '') + '</p>');
