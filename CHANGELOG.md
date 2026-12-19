@@ -4,6 +4,10 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
 ## 2026-12-19
 
+- Inicio: se retiran del hero los pills «Adopción responsable», «Control de colonias felinas (CES)» y «Casas de acogida»; se mantiene el botón «Ver eventos e historias» que baja a `#eventos-e-historias`.
+- Inicio · Eventos e historias: sección rediseñada antes de las fichas de animales, con tarjetas responsive (4 columnas en escritorio, 2 en tablet y 1 horizontal en móvil) y un máximo de 4 publicaciones: la destacada de Eventos, Recuerdos y Prensa o, si no hay, la más reciente de cada categoría; el resto de huecos se completa con las mejores restantes.
+- Inicio · Ver más historias: el botón abre un modal accesible para elegir categoría (Eventos, Recuerdos, Prensa y Finales felices), con cierre por botón, fondo o tecla Escape.
+- Versiones de assets: `main.css?v=48`, `home.js?v=17`.
 - Historias: el menú principal «Historias» pasa a ser un desplegable con Eventos, Recuerdos, Finales felices y Prensa. Cada opción abre su pantalla en modo listado con filtros (salvo Finales felices); se retira «Otras historias» y `/historias/` redirige a `/historias/eventos/`.
 - Finales felices: galería sin filtros con imagen, título y tipo de animal (`animalType`); se elimina el carrusel y el bloque introductorio largo.
 - Inicio: el botón de la sección «Eventos e historias» pasa a «Ver eventos» y enlaza a `/historias/eventos/`; `home.js?v=16`.

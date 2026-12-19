@@ -102,11 +102,133 @@
     return String((p && (p.publishedAt || p.date || p.updatedAt)) || '');
   }
 
-  var MAX_HOME_STORIES = 3;
+  var MAX_HOME_STORIES = 4;
+  var HOME_STORY_KEYS = ['evento', 'memory', 'prensa'];
+  var HOME_STORY_LABELS = { evento: 'Evento', memory: 'Recuerdo', prensa: 'Prensa' };
 
   function sortByRecent(list) {
     return (list || []).slice().sort(function (a, b) {
       return homeStoryDate(b).localeCompare(homeStoryDate(a));
+    });
+  }
+
+  function homeStoryFeatured(p) {
+    if (!p) return false;
+    return p.featured === true || p.featured === 'true' || p.featured === 1 || p.featured === '1' || p.destacado === true;
+  }
+
+  function homeStoryLabel(type) {
+    return HOME_STORY_LABELS[type] || 'Historia';
+  }
+
+  function sortStoriesBest(list) {
+    return (list || []).slice().sort(function (a, b) {
+      var fa = homeStoryFeatured(a) ? 1 : 0;
+      var fb = homeStoryFeatured(b) ? 1 : 0;
+      if (fa !== fb) return fb - fa;
+      return homeStoryDate(b).localeCompare(homeStoryDate(a));
+    });
+  }
+
+  // Hasta 4 publicaciones editoriales: primero la destacada de cada categoría
+  // (Eventos, Recuerdos y Prensa) o, si no hay destacada, la más reciente;
+  // el resto de huecos se llena con las mejores candidatas restantes.
+  function pickHomeStories(posts, max) {
+    var limit = max > 0 ? max : MAX_HOME_STORIES;
+    var pool = uniquePosts(posts).filter(function (p) {
+      if (esFichaAnimal(p)) return false;
+      return HOME_STORY_KEYS.indexOf(storyType(p)) !== -1;
+    });
+    var buckets = {};
+    HOME_STORY_KEYS.forEach(function (key) {
+      buckets[key] = sortStoriesBest(pool.filter(function (p) { return storyType(p) === key; }));
+    });
+    var picked = [];
+    var seen = {};
+    function add(p) {
+      if (!p || !p.slug || seen[p.slug] || picked.length >= limit) return false;
+      seen[p.slug] = true;
+      picked.push(p);
+      return true;
+    }
+    HOME_STORY_KEYS.forEach(function (key) { add(buckets[key][0]); });
+    sortStoriesBest(pool).forEach(add);
+    return sortStoriesBest(picked);
+  }
+
+  function homeStoryDateText(p) {
+    if (p && p.dateFormatted) return String(p.dateFormatted);
+    var iso = homeStoryDate(p);
+    if (!iso) return '';
+    var d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso + 'T00:00:00' : iso);
+    if (isNaN(d.getTime())) return iso.slice(0, 10);
+    try {
+      return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\.$/, '');
+    } catch (e) { return iso.slice(0, 10); }
+  }
+
+  function homeStoryCardHTML(p) {
+    var type = storyType(p);
+    var url = fichaUrl(p);
+    var img = imgOf(p);
+    var alt = altOf(p);
+    var date = homeStoryDateText(p);
+    var featured = homeStoryFeatured(p);
+    return '<article class="card home-story-card home-story-card--' + esc(type) + '">' +
+      '<a class="home-story-media" href="' + escAttr(url) + '" tabindex="-1" aria-hidden="true">' +
+        '<img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/logo.jpg\'">' +
+      '</a>' +
+      '<div class="card-body home-story-body">' +
+        '<div class="home-story-meta">' +
+          '<span class="home-story-type">' + esc(homeStoryLabel(type)) + '</span>' +
+          (featured ? '<span class="home-story-featured">Destacado</span>' : '') +
+        '</div>' +
+        (date ? '<p class="home-story-date">' + esc(date) + '</p>' : '') +
+        '<h3><a href="' + escAttr(url) + '">' + esc(p.title || '') + '</a></h3>' +
+        '<a class="card-link" href="' + escAttr(url) + '">Ver historia →</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function initStoriesModal() {
+    var modal = document.getElementById('storiesPicker');
+    var triggers = Array.prototype.slice.call(document.querySelectorAll('[data-stories-open]'));
+    if (!modal || !triggers.length) return;
+    var dialog = modal.querySelector('.form-modal-dialog');
+    var lastFocus = null;
+    function close() {
+      if (!modal.classList.contains('is-open')) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    }
+    function open(trigger) {
+      lastFocus = trigger || document.activeElement;
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      var first = modal.querySelector('.stories-option');
+      if (first) { try { first.focus(); } catch (e) {} }
+    }
+    triggers.forEach(function (btn) {
+      btn.addEventListener('click', function () { open(btn); });
+    });
+    Array.prototype.slice.call(modal.querySelectorAll('[data-stories-close]')).forEach(function (b) {
+      b.addEventListener('click', close);
+    });
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (!modal.classList.contains('is-open')) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'Tab' && dialog) {
+        var focusables = Array.prototype.slice.call(dialog.querySelectorAll('a[href], button:not([disabled])'));
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     });
   }
 
@@ -226,6 +348,7 @@
   }
 
   function run() {
+    initStoriesModal();
     var marquee = document.querySelector('[data-marquee]');
     var track = document.querySelector('[data-carousel-track]');
     var eventsGrid = document.querySelector('[data-events-stories]');
@@ -277,28 +400,23 @@
         if (carouselRoot) initCarousel(carouselRoot);
       }
 
-      // Events + stories: eventos, recuerdos e historias editoriales (sin
-      // finales felices ni fichas de animales), los más recientes y como máximo 3.
+      // Events + stories: eventos, recuerdos y prensa (sin finales felices ni
+      // fichas de animales). Máximo 4: la destacada de cada categoría o, si no
+      // hay, la más reciente; el resto se completa con las mejores restantes.
       if (eventsGrid) {
-        var events = uniquePosts((api.getPostsFor('eventos') || []).concat(api.getPostsFor('historias') || []))
-          .filter(function (p) {
-            if (esFichaAnimal(p)) return false;
-            var type = storyType(p);
-            return type === 'evento' || type === 'memory' || type === 'prensa';
-          });
-        events.sort(function (a, b) {
-          return homeStoryDate(b).localeCompare(homeStoryDate(a));
-        });
-        events = events.slice(0, MAX_HOME_STORIES);
-        eventsGrid.innerHTML = events.map(function (p) {
-          var url = fichaUrl(p);
-          var img = imgOf(p);
-          var alt = altOf(p);
-          var meta = esc(p.category || '') + (p.dateFormatted || p.date ? ' · ' + esc(p.dateFormatted || String(p.date).slice(0, 10)) : '');
-          return '<article class="card reveal event-row is-visible"><img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/logo.jpg\'"><div class="card-body"><p class="meta">' + meta + '</p><h3><a href="' + escAttr(url) + '">' + esc(p.title) + '</a></h3></div></article>';
-        }).join('');
+        var editorialPosts = uniquePosts((api.getPostsFor('eventos') || []).concat(api.getPostsFor('historias') || []));
+        var stories = pickHomeStories(editorialPosts, MAX_HOME_STORIES);
+        if (!stories.length) {
+          eventsGrid.innerHTML = '<div class="home-stories-empty"><strong>Próximamente</strong><p>Todavía no hay eventos ni historias publicados. Vuelve pronto para ver las novedades.</p></div>';
+        } else {
+          eventsGrid.innerHTML = stories.map(homeStoryCardHTML).join('');
+        }
       }
-    }).catch(function () { /* keep empty */ });
+    }).catch(function () {
+      if (eventsGrid) {
+        eventsGrid.innerHTML = '<div class="home-stories-empty"><strong>No se han podido cargar</strong><p>Inténtalo de nuevo en unos minutos.</p></div>';
+      }
+    });
   }
 
   if (document.readyState === 'loading') {
