@@ -268,7 +268,7 @@
       var zoomIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg>';
       return '<figure class="post-slide">' +
         '<button type="button" class="post-slide-zoom" data-lightbox-open data-lightbox-index="' + i + '" aria-label="Ampliar imagen ' + (i + 1) + ' de ' + g.length + ': ' + esc(alt) + '">' +
-          '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async">' +
+          '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" width="1200" height="800" decoding="async">' +
           '<span class="post-slide-zoom-hint" aria-hidden="true">' + zoomIcon + '</span>' +
         '</button>' + cap +
       '</figure>';
@@ -414,7 +414,7 @@
       var alt = p.imageAlt || (p.coverImage && p.coverImage.alt) || p.title || 'Animal en adopción';
       var meta = p.category || (p.animal && p.animal.species) || 'Adopción';
       return '<div class="post-related-slide"><article class="card listing-card reveal is-visible">' +
-        (img ? '<a href="' + esc(url) + '" aria-label="' + esc(p.title || alt) + '"><img src="' + esc(img) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" onerror="window.__nebakImgFallback(this)"></a>' : '') +
+        (img ? '<a href="' + esc(url) + '" aria-label="' + esc(p.title || alt) + '"><img src="' + esc(img) + '" alt="' + esc(alt) + '" width="400" height="300" loading="lazy" decoding="async" onerror="window.__nebakImgFallback(this)"></a>' : '') +
         '<div class="card-body">' +
           '<p class="meta">' + esc(meta) + '</p>' +
           '<h3>' + esc(p.title || '') + '</h3>' +
@@ -488,11 +488,11 @@
           (metaLine ? '<p class="meta">' + esc(metaLine) + '</p>' : '') +
           '<div class="actions">' + ctaHtml + '<button type="button" class="btn btn-secondary post-share-btn" data-title="' + esc(post.title) + '">Compartir</button><a class="btn btn-secondary" href="' + esc(back.href) + '">' + esc(back.label) + '</a></div>' +
         '</div>' +
-        '<div class="post-hero-media"><img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="eager" decoding="async"></div>' +
+        '<div class="post-hero-media"><img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" width="1200" height="800" loading="eager" decoding="async"></div>' +
       '</header>'
     ) : (
       '<header class="' + heroClase + '">' +
-        '<div class="post-hero-media-story"><img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" loading="eager" decoding="async"></div>' +
+        '<div class="post-hero-media-story"><img src="' + esc(image) + '" alt="' + esc(post.imageAlt || post.title) + '" width="1200" height="800" loading="eager" decoding="async"></div>' +
         '<div class="post-hero-copy-story">' +
           '<p class="eyebrow">' + esc(eyebrowHistoria) + '</p>' +
           insignias +
@@ -602,7 +602,7 @@
     var items = lightboxState.items;
     if (!parts.track) return;
     parts.track.innerHTML = items.map(function (item) {
-      return '<figure class="post-lightbox-slide"><img src="' + esc(item.src) + '" alt="' + esc(item.alt) + '" decoding="async"></figure>';
+      return '<figure class="post-lightbox-slide"><img src="' + esc(item.src) + '" alt="' + esc(item.alt) + '" width="1200" height="800" decoding="async"></figure>';
     }).join('');
     if (parts.dialog) parts.dialog.classList.toggle('is-single', items.length <= 1);
     if (parts.dots) {
