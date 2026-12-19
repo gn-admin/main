@@ -67,48 +67,141 @@ function imagenSeo(post, siteUrl) {
   return absoluta(siteUrl, src);
 }
 
+function esEvento(post) {
+  const tipo = String((post && post.type) || '').toLowerCase();
+  const categoria = String((post && post.category) || '').toLowerCase();
+  return tipo === 'evento' || /evento/.test(categoria);
+}
+
+function seccionUrl(siteUrl, seccion) {
+  const base = String(siteUrl).replace(/\/+$/, '');
+  const mapa = {
+    gatos: base + '/gatos-en-adopcion/',
+    perros: base + '/perros-en-adopcion/',
+    otros: base + '/otros-en-adopcion/',
+    historias: base + '/historias/eventos/'
+  };
+  return mapa[seccion] || (base + '/');
+}
+
+function seccionNombre(seccion) {
+  const mapa = {
+    gatos: 'Gatos en adopcion',
+    perros: 'Perros en adopcion',
+    otros: 'Otros en adopcion',
+    historias: 'Eventos e historias'
+  };
+  return mapa[seccion] || 'Inicio';
+}
+
+function esEvento(post) {
+  const tipo = String((post && post.type) || '').toLowerCase();
+  const categoria = String((post && post.category) || '').toLowerCase();
+  return tipo === 'evento' || /evento/.test(categoria);
+}
+
+function seccionUrl(siteUrl, seccion) {
+  const base = String(siteUrl).replace(/\/+$/, '');
+  const mapa = {
+    gatos: base + '/gatos-en-adopcion/',
+    perros: base + '/perros-en-adopcion/',
+    otros: base + '/otros-en-adopcion/',
+    historias: base + '/historias/eventos/'
+  };
+  return mapa[seccion] || (base + '/');
+}
+
+function seccionNombre(seccion) {
+  const mapa = {
+    gatos: 'Gatos en adopcion',
+    perros: 'Perros en adopcion',
+    otros: 'Otros en adopcion',
+    historias: 'Eventos e historias'
+  };
+  return mapa[seccion] || 'Inicio';
+}
+
+function esEvento(post) {
+  const tipo = String((post && post.type) || '').toLowerCase();
+  const categoria = String((post && post.category) || '').toLowerCase();
+  return tipo === 'evento' || /evento/.test(categoria);
+}
+
+function seccionUrl(siteUrl, seccion) {
+  const base = String(siteUrl).replace(/\/+$/, '');
+  const mapa = {
+    gatos: base + '/gatos-en-adopcion/',
+    perros: base + '/perros-en-adopcion/',
+    otros: base + '/otros-en-adopcion/',
+    historias: base + '/historias/eventos/'
+  };
+  return mapa[seccion] || (base + '/');
+}
+
+function seccionNombre(seccion) {
+  const mapa = {
+    gatos: 'Gatos en adopcion',
+    perros: 'Perros en adopcion',
+    otros: 'Otros en adopcion',
+    historias: 'Eventos e historias'
+  };
+  return mapa[seccion] || 'Inicio';
+}
+
 function jsonLd(post, canonical, siteUrl) {
   const imagen = imagenSeo(post, siteUrl);
-  let datos;
-  if (post.type === 'evento' && post.event && post.event.startDate) {
-    const lugar = post.event.location || {};
-    datos = {
-      '@context': 'https://schema.org',
-      '@type': 'Event',
-      name: post.title,
-      description: descripcionSeo(post),
-      startDate: post.event.startDate,
-      endDate: post.event.endDate || post.event.startDate,
-      eventStatus: 'https://schema.org/EventScheduled',
-      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      url: canonical,
-      image: imagen,
-      location: {
-        '@type': 'Place',
-        name: lugar.name || 'Grupo Nebak',
-        address: lugar.address || ''
-      },
-      organizer: { '@type': 'Organization', name: 'Grupo Nebak', url: siteUrl }
-    };
-  } else {
-    datos = {
-      '@context': 'https://schema.org',
-      '@type': 'Article',
-      headline: post.title,
-      description: descripcionSeo(post),
-      image: imagen,
-      datePublished: post.publishedAt || post.date || '',
-      dateModified: post.updatedAt || post.publishedAt || post.date || '',
-      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-      url: canonical,
-      author: { '@type': 'Organization', name: 'Grupo Nebak' },
-      publisher: { '@type': 'Organization', name: 'Grupo Nebak', url: siteUrl }
-    };
-  }
+  const seccion = seccionDe(post);
+  const principal = esEvento(post)
+    ? {
+        '@type': 'Event',
+        name: post.title,
+        description: descripcionSeo(post),
+        startDate: (post.event && post.event.startDate) || post.publishedAt || post.date || '',
+        endDate: (post.event && (post.event.endDate || post.event.startDate)) || post.publishedAt || post.date || '',
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        url: canonical,
+        image: imagen,
+        location: {
+          '@type': 'Place',
+          name: (post.event && post.event.location && post.event.location.name) || 'Grupo Nebak',
+          address: (post.event && post.event.location && post.event.location.address) || 'Irun, Gipuzkoa, ES'
+        },
+        organizer: { '@type': 'Organization', name: 'Grupo Nebak', url: siteUrl }
+      }
+    : {
+        '@type': 'Article',
+        headline: post.title,
+        description: descripcionSeo(post),
+        image: imagen,
+        datePublished: post.publishedAt || post.date || '',
+        dateModified: post.updatedAt || post.publishedAt || post.date || '',
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        url: canonical,
+        author: { '@type': 'Organization', name: 'Grupo Nebak' },
+        publisher: { '@type': 'Organization', name: 'Grupo Nebak', url: siteUrl }
+      };
+
+  const breadcrumb = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: String(siteUrl).replace(/\/+$/, '') + '/' },
+      { '@type': 'ListItem', position: 2, name: seccionNombre(seccion), item: seccionUrl(siteUrl, seccion) },
+      { '@type': 'ListItem', position: 3, name: post.title, item: canonical }
+    ]
+  };
+
+  const datos = {
+    '@context': 'https://schema.org',
+    '@graph': [principal, breadcrumb]
+  };
   return '<script type="application/ld+json">' +
-    JSON.stringify(datos).replace(/</g, '\\u003c') +
+    JSON.stringify(datos).replace(/</g, '\u003c') +
     '</script>';
 }
+
+
+
 
 function cabeceraSeo(post, pagina, siteUrl) {
   const canonical = pagina.canonical;

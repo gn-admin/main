@@ -698,10 +698,20 @@ function validarFichaHtml(html, esperado) {
     try {
       var data = JSON.parse(jsonLd);
       if (!data || data['@context'] !== 'https://schema.org') errores.push('JSON-LD sin @context schema.org');
-      if (!data || !data['@type']) errores.push('JSON-LD sin @type');
+      var tipos = [];
+      if (Array.isArray(data && data['@graph'])) {
+        data['@graph'].forEach(function (n) { if (n && n['@type']) tipos.push(n['@type']); });
+      } else if (data && data['@type']) {
+        tipos.push(data['@type']);
+      }
+      if (!tipos.length) errores.push('JSON-LD sin @type');
       if (canonEsperada) {
-        var id = data && data.mainEntityOfPage && data.mainEntityOfPage['@id'];
-        if (id !== canonEsperada) errores.push('JSON-LD mainEntityOfPage no coincide con canonical');
+        var principal = Array.isArray(data && data['@graph']) ? data['@graph'][0] : data;
+        var id = principal && principal.mainEntityOfPage && principal.mainEntityOfPage['@id'];
+        // Event no lleva mainEntityOfPage; se valida solo en Article.
+        if (principal && principal['@type'] === 'Article' && id !== canonEsperada) {
+          errores.push('JSON-LD mainEntityOfPage no coincide con canonical');
+        }
       }
     } catch (e) {
       errores.push('JSON-LD no parseable: ' + e.message);
