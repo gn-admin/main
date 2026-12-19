@@ -638,9 +638,14 @@ async function main(argv) {
       var indexPath = path.join(RAIZ, 'index.html');
       if (fs.existsSync(indexPath)) {
         var indexHtml = fs.readFileSync(indexPath, 'utf8');
-        var placeholder = '<p class="home-stories-loading">Cargando eventos e historias…</p>';
-        if (indexHtml.indexOf(placeholder) !== -1) {
-          indexHtml = indexHtml.replace(placeholder, homeStoriesHtml);
+        var markerStart = '<!-- home-stories:start -->';
+        var markerEnd = '<!-- home-stories:end -->';
+        var i = indexHtml.indexOf(markerStart);
+        var j = indexHtml.indexOf(markerEnd);
+        if (i !== -1 && j !== -1 && j > i) {
+          indexHtml = indexHtml.slice(0, i + markerStart.length) +
+            '\n' + homeStoriesHtml + '\n' +
+            indexHtml.slice(j);
           fs.writeFileSync(indexPath, indexHtml, 'utf8');
           console.log('home: historias inyectadas en index.html');
         }
