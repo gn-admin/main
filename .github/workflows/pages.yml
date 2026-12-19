@@ -44,6 +44,10 @@ jobs:
         env:
           NAVIDAD_MODE: ${{ github.event.inputs.navidad || vars.NAVIDAD_MODE }}
         run: node scripts/build-tema.js
+      - name: Convertir imágenes a WebP y AVIF
+        run: |
+          python -m pip install --quiet Pillow
+          python scripts/convert-images.py
       - name: Exportar datos estáticos
         env:
           SITE_URL: https://www.gruponebak.net

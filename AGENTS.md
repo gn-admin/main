@@ -25,6 +25,7 @@ Guia operativa para agentes y desarrolladores que trabajen en este repositorio.
 
 ```powershell
 node --test
+python scripts/convert-images.py
 node scripts/prerender.js --dry
 node scripts/check-links.js .
 node scripts/exportar-datos.js --dry
