@@ -140,7 +140,7 @@
   // rango de fechas.
   function filtroHTML(cat) {
     var label = cat.label.toLowerCase();
-    return '<div class="search-panel adoption-filters reveal" role="search" aria-label="Filtrar ' + esc(label) + '">' +
+    return '<div class="search-panel adoption-filters" role="search" aria-label="Filtrar ' + esc(label) + '">' +
       '<div class="adoption-filters-top adoption-filters-top--stories">' +
         '<label class="filter-field filter-field--search"><span class="filter-label">Buscar</span>' +
           '<input type="search" data-f="q" placeholder="Título, tema o palabra clave..." autocomplete="off" aria-label="Buscar por texto"></label>' +

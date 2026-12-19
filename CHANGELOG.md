@@ -7,7 +7,8 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 - Historias: el menú principal «Historias» pasa a ser un desplegable con Eventos, Recuerdos, Finales felices y Prensa. Cada opción abre su pantalla en modo listado con filtros (salvo Finales felices); se retira «Otras historias» y `/historias/` redirige a `/historias/eventos/`.
 - Finales felices: galería sin filtros con imagen, título y tipo de animal (`animalType`); se elimina el carrusel y el bloque introductorio largo.
 - Inicio: el botón de la sección «Eventos e historias» pasa a «Ver eventos» y enlaza a `/historias/eventos/`; `home.js?v=16`.
-- Versiones de assets: `main.css?v=47`, `blog-render-index.js?v=12`, `post-template.js?v=36`. El sitemap deja de incluir `/historias/` y `/historias/otras-historias/`.
+- Las pantallas de categoría ya no muestran el bloque de «¿Quieres adoptar o acoger?» y el panel de filtros aparece desde el primer render (sin animación de entrada).
+- Versiones de assets: `main.css?v=47`, `blog-render-index.js?v=13`, `post-template.js?v=36`. El sitemap deja de incluir `/historias/` y `/historias/otras-historias/`.
 
 ## 2026-12-18
 
