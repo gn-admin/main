@@ -166,30 +166,9 @@ function normalizePost(p) {
 
 function generarHomeStoriesHtml(publicaciones) {
   var posts = (publicaciones || []).map(normalizePost);
-  var editorial = uniquePosts(posts.filter(function (p) {
-    // Only eventos and historias (not fichas de animales)
-    if (esFichaAnimal(p)) return false;
-    return true;
-  }));
-  // Filter to eventos + historias categories (match home.js: getPostsFor('eventos') + getPostsFor('historias'))
-  var eventos = posts.filter(function (p) {
-    if (esFichaAnimal(p)) return false;
-    var cat = String(p.category || '').toLowerCase();
-    var type = String(p.type || '').toLowerCase();
-    return type === 'evento' || /evento/.test(cat);
-  });
-  var historias = posts.filter(function (p) {
-    if (esFichaAnimal(p)) return false;
-    var cat = String(p.category || '').toLowerCase();
-    var type = String(p.type || '').toLowerCase();
-    if (type === 'evento' || /evento/.test(cat)) return false;
-    // historias feed: excluded categories
-    var excluded = ['acogida', 'acogidas', 'gatos en adopción', 'perros en adopción', 'otros en adopción', 'otros', 'sc'];
-    if (excluded.indexOf(cat) !== -1) return false;
-    return true;
-  });
-  var combined = uniquePosts(eventos.concat(historias));
-  var stories = pickHomeStories(combined, MAX_HOME_STORIES);
+  // pickHomeStories ya filtra fichas de animales y por HOME_STORY_KEYS (evento,
+  // memory, prensa). No hace falta pre-filtrar por categoría aquí.
+  var stories = pickHomeStories(posts, MAX_HOME_STORIES);
   if (!stories.length) {
     return '<div class="home-stories-empty"><strong>Próximamente</strong><p>Todavía no hay eventos ni historias publicados. Vuelve pronto para ver las novedades.</p></div>';
   }

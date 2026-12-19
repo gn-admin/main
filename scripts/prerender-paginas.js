@@ -73,79 +73,28 @@ function esEvento(post) {
   return tipo === 'evento' || /evento/.test(categoria);
 }
 
+const SECCIONES_META = {
+  gatos: { url: 'gatos-en-adopcion/', nombre: 'Gatos en adopcion' },
+  perros: { url: 'perros-en-adopcion/', nombre: 'Perros en adopcion' },
+  otros: { url: 'otros-en-adopcion/', nombre: 'Otros en adopcion' },
+  historias: { url: 'historias/eventos/', nombre: 'Eventos e historias' }
+};
+
 function seccionUrl(siteUrl, seccion) {
   const base = String(siteUrl).replace(/\/+$/, '');
-  const mapa = {
-    gatos: base + '/gatos-en-adopcion/',
-    perros: base + '/perros-en-adopcion/',
-    otros: base + '/otros-en-adopcion/',
-    historias: base + '/historias/eventos/'
-  };
-  return mapa[seccion] || (base + '/');
+  const meta = SECCIONES_META[seccion];
+  return meta ? base + '/' + meta.url : base + '/';
 }
 
 function seccionNombre(seccion) {
-  const mapa = {
-    gatos: 'Gatos en adopcion',
-    perros: 'Perros en adopcion',
-    otros: 'Otros en adopcion',
-    historias: 'Eventos e historias'
-  };
-  return mapa[seccion] || 'Inicio';
+  const meta = SECCIONES_META[seccion];
+  return meta ? meta.nombre : 'Inicio';
 }
 
 function esEvento(post) {
   const tipo = String((post && post.type) || '').toLowerCase();
   const categoria = String((post && post.category) || '').toLowerCase();
   return tipo === 'evento' || /evento/.test(categoria);
-}
-
-function seccionUrl(siteUrl, seccion) {
-  const base = String(siteUrl).replace(/\/+$/, '');
-  const mapa = {
-    gatos: base + '/gatos-en-adopcion/',
-    perros: base + '/perros-en-adopcion/',
-    otros: base + '/otros-en-adopcion/',
-    historias: base + '/historias/eventos/'
-  };
-  return mapa[seccion] || (base + '/');
-}
-
-function seccionNombre(seccion) {
-  const mapa = {
-    gatos: 'Gatos en adopcion',
-    perros: 'Perros en adopcion',
-    otros: 'Otros en adopcion',
-    historias: 'Eventos e historias'
-  };
-  return mapa[seccion] || 'Inicio';
-}
-
-function esEvento(post) {
-  const tipo = String((post && post.type) || '').toLowerCase();
-  const categoria = String((post && post.category) || '').toLowerCase();
-  return tipo === 'evento' || /evento/.test(categoria);
-}
-
-function seccionUrl(siteUrl, seccion) {
-  const base = String(siteUrl).replace(/\/+$/, '');
-  const mapa = {
-    gatos: base + '/gatos-en-adopcion/',
-    perros: base + '/perros-en-adopcion/',
-    otros: base + '/otros-en-adopcion/',
-    historias: base + '/historias/eventos/'
-  };
-  return mapa[seccion] || (base + '/');
-}
-
-function seccionNombre(seccion) {
-  const mapa = {
-    gatos: 'Gatos en adopcion',
-    perros: 'Perros en adopcion',
-    otros: 'Otros en adopcion',
-    historias: 'Eventos e historias'
-  };
-  return mapa[seccion] || 'Inicio';
 }
 
 function jsonLd(post, canonical, siteUrl) {
