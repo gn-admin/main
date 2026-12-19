@@ -2,6 +2,20 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-19
+
+- Historias: el menú principal «Historias» pasa a ser un desplegable con Eventos, Recuerdos, Finales felices y Prensa. Cada opción abre su pantalla en modo listado con filtros (salvo Finales felices); se retira «Otras historias» y `/historias/` redirige a `/historias/eventos/`.
+- Finales felices: galería sin filtros con imagen, título y tipo de animal (`animalType`); se elimina el carrusel y el bloque introductorio largo.
+- Inicio: el botón de la sección «Eventos e historias» pasa a «Ver eventos» y enlaza a `/historias/eventos/`; `home.js?v=16`.
+- Versiones de assets: `main.css?v=47`, `blog-render-index.js?v=12`, `post-template.js?v=36`. El sitemap deja de incluir `/historias/` y `/historias/otras-historias/`.
+
+## 2026-12-18
+
+- Inicio: la sección «Eventos e historias» sube antes de «Conoce a quienes buscan hogar o acogida» y muestra como máximo 3 publicaciones recientes (eventos, recuerdos, otras historias y prensa).
+- Inicio: el hero añade el botón «Ver eventos e historias» que baja a la sección `#eventos-e-historias` de la propia página.
+- Inicio: las pills del hero («Adopción responsable», «Control de colonias felinas (CES)», «Casas de acogida») quedan comentadas en `index.html` para poder recuperarlas más adelante; el CSS se mantiene.
+- Versiones de assets: `home.js?v=15`.
+
 ## 2026-12-17
 
 - Prensa: nueva categoría pública «Prensa» para entrevistas, reportajes y apariciones en medios (como la entrevista de Cadena SER). En el gestor, el formulario de recuerdos permite elegir entre «Recuerdos» y «Prensa»; la entrevista de Cadena SER pasa a categoría «Prensa».

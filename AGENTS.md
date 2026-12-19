@@ -65,6 +65,7 @@ node scripts/build-tema.js --dry
 
 - Los cambios en HTML incluyen bloques SEO entre `<!-- seo:start -->` y `<!-- seo:end -->`.
 - Las versiones de assets (`?v=...`) deben incrementarse al cambiar JS/CSS relevantes.
+- Historias tiene cuatro categorías (Eventos, Recuerdos, Finales felices y Prensa) en un desplegable del menú; `/historias/` y `/historias/otras-historias/` son páginas de redirección y no entran en el sitemap.
 - El modo de formularios esta activo (`enabled: true`) con EmailJS + reCAPTCHA v2.
 - El alta de voluntariado (`alta-voluntariado/`) usa su propio flujo DNI -> documento con reCAPTCHA v2 invisible en ambos pasos; no pasa por EmailJS.
 - La firma del contrato de adopción vive en `firma-contrato/` (DNI -> OTP -> descarga/editor PDF). Los endpoints públicos son `contrato-firma-*` y el enlace nuevo es `PUBLIC_WEB_BASE_URL/firma-contrato/?token=...`.

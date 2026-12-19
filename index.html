@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/main.css?v=46">
+  <link rel="stylesheet" href="css/main.css?v=47">
 <link rel="icon" href="assets/images/favicon.ico" type="image/x-icon">
 
   <!-- seo:start -->
@@ -110,7 +110,7 @@
     <li><a href="sobre-nebak/">Sobre Nebak</a></li>
     <li class="nav-dropdown"><button type="button" aria-expanded="false">Adopciones</button><ul class="dropdown-menu"><li><a href="protocolo/">Protocolo</a></li><li><a href="gatos-en-adopcion/">Gatos</a></li><li><a href="perros-en-adopcion/">Perros</a></li><li><a href="otros-en-adopcion/">Otros</a></li></ul></li>
     <li class="nav-dropdown"><button type="button" aria-expanded="false">Ayudar</button><ul class="dropdown-menu"><li><a href="acoge/">Acoger</a></li><li><a href="hazte-socio/">Voluntariado</a></li><li><a href="donaciones/">Donar</a></li></ul></li>
-    <li><a href="historias/">Historias</a></li>
+    <li class="nav-dropdown"><button type="button" aria-expanded="false">Historias</button><ul class="dropdown-menu"><li><a href="historias/eventos/">Eventos</a></li><li><a href="historias/recuerdos/">Recuerdos</a></li><li><a href="historias/finales-felices/">Finales felices</a></li><li><a href="historias/prensa/">Prensa</a></li></ul></li>
     <li><a href="contacto/">Contacto</a></li>
   </ul></nav>
 </div></header>
@@ -130,12 +130,15 @@
           <div class="actions">
             <a class="btn btn-primary" href="#animales-en-adopcion" data-adoption-open>Ver animales en adopción</a>
             <a class="btn btn-secondary" href="acoge/">Quiero acoger</a>
+            <a class="btn btn-secondary" href="#eventos-e-historias">Ver eventos e historias</a>
           </div>
+          <!-- Pills informativas: ocultas por ahora. Descomentar para volver a mostrarlas.
           <div class="hero-badges">
             <span class="pill">Adopción responsable</span>
             <span class="pill">Control de colonias felinas (CES)</span>
             <span class="pill">Casas de acogida</span>
           </div>
+          -->
           <div class="marquee-wrap" aria-label="Algunos animales y casos de Grupo Nebak">
             <div class="marquee" data-marquee></div>
           </div>
@@ -191,6 +194,18 @@
         <div class="split-media reveal from-right">
           <img class="rounded-img" src="assets/images/nueva/hogar-adopcion.jpg" alt="Perro feliz en un hogar, adopción responsable" loading="lazy" style="object-position:center 30%">
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="eventos-e-historias" style="scroll-margin-top: calc(var(--header-h, 80px) + 1rem)">
+      <div class="container split">
+        <div class="split-body reveal">
+          <p class="eyebrow">Actualidad</p>
+          <h2>Eventos e historias</h2>
+          <p>Campañas, urgencias y noticias para dar visibilidad a los animales que lo necesitan.</p>
+          <div class="actions"><a class="btn btn-secondary" href="historias/eventos/">Ver eventos</a></div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr;gap:1rem" data-events-stories></div>
       </div>
     </section>
 
@@ -268,18 +283,6 @@
             <a class="card-link" href="hazte-socio/">Únete al equipo →</a>
           </article>
         </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container split">
-        <div class="split-body reveal">
-          <p class="eyebrow">Actualidad</p>
-          <h2>Eventos e historias</h2>
-          <p>Campañas, urgencias y noticias para dar visibilidad a los animales que lo necesitan.</p>
-          <div class="actions"><a class="btn btn-secondary" href="historias/">Ver todas las historias</a></div>
-        </div>
-        <div class="grid" style="grid-template-columns:1fr;gap:1rem" data-events-stories></div>
       </div>
     </section>
 
@@ -458,7 +461,7 @@
 <script src="js/forms-config.js?v=4"></script>
 <script src="js/forms-transport.js?v=4"></script>
 <script src="js/main.js?v=44"></script>
-<script src="js/home.js?v=14"></script>
+<script src="js/home.js?v=16"></script>
 <script>
 window.addEventListener('load', function () {
   if (location.hash === '#formas-de-ayudar') {

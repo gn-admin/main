@@ -69,52 +69,35 @@
     if (/prensa|entrevista|periodic|noticia|radio/.test(c)) return 'prensa';
     if (/d\.e\.p|fallec|recuerdo|memoria/.test(c)) return 'memory';
     if (/adoptad|final feliz|adopcion/.test(c)) return 'adopted';
-    if (/historia/.test(c)) return 'other';
+    if (/historia/.test(c)) return 'memory';
     if (ty === 'recuerdo') return 'memory';
     if (/evento|jornada|campan/.test(t)) return 'evento';
     if (/d\.e\.p|fallec|recuerdo/.test(t)) return 'memory';
     if (/adoptad|final feliz|adopcion/.test(t)) return 'adopted';
     if (/prensa|entrevista|radio/.test(t)) return 'prensa';
-    return 'other';
+    return 'memory';
   }
 
-  // Categorías de Historias. Cada una tiene su propia pantalla en
-  // /historias/<slug>/ y el menú principal enlaza a todas.
+  // Cuatro categorías de Historias. El menú principal las despliega en un
+  // submenú y cada una tiene su propia pantalla en /historias/<slug>/.
   var CATEGORIAS = [
     {
-      key: 'evento', slug: 'eventos', label: 'Eventos', link: 'Ver evento', icon: 'calendar',
-      desc: 'Jornadas, campañas y citas con la protectora.',
+      key: 'evento', slug: 'eventos', label: 'Eventos', link: 'Ver evento',
       empty: 'Todavía no hay eventos publicados.'
     },
     {
-      key: 'memory', slug: 'recuerdos', label: 'Recuerdos', link: 'Ver recuerdo', icon: 'heart',
-      desc: 'Animales que siguen en la memoria de Nebak.',
+      key: 'memory', slug: 'recuerdos', label: 'Recuerdos', link: 'Ver recuerdo',
       empty: 'Todavía no hay recuerdos publicados.'
     },
     {
-      key: 'adopted', slug: 'finales-felices', label: 'Finales felices', link: 'Ver historia', icon: 'home',
-      desc: 'Animales que ya encontraron su familia.',
+      key: 'adopted', slug: 'finales-felices', label: 'Finales felices', link: 'Ver historia',
       empty: 'Todavía no hay finales felices publicados.'
     },
     {
-      key: 'other', slug: 'otras-historias', label: 'Otras historias', link: 'Ver historia', icon: 'star',
-      desc: 'Rescates, colaboraciones y otras vivencias.',
-      empty: 'Todavía no hay otras historias publicadas.'
-    },
-    {
-      key: 'prensa', slug: 'prensa', label: 'Prensa', link: 'Ver noticia', icon: 'prensa',
-      desc: 'Entrevistas y apariciones en medios de comunicación.',
+      key: 'prensa', slug: 'prensa', label: 'Prensa', link: 'Ver noticia',
       empty: 'Todavía no hay publicaciones de prensa.'
     }
   ];
-
-  var ICONOS = {
-    calendar: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>',
-    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.2 6.2 13.5a4.2 4.2 0 0 1 5.9-5.9l.9.9.9-.9a4.2 4.2 0 0 1 5.9 5.9Z"/></svg>',
-    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4.2 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.6 7.2 19.1l.9-5.4-3.9-3.8 5.4-.8z"/></svg>',
-    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 11.6 12 5.5l7.8 6.1"/><path d="M7.2 10.8V18.5h9.6v-7.7"/><path d="M12 12.2c.8-1 2.2-1 3 0 .8 1 .5 2.2-.5 3.1L12 17.5l-2.5-2.2c-1-.9-1.3-2.1-.5-3.1.8-1 2.2-1 3 0Z"/></svg>',
-    prensa: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="12.5" height="14" rx="2"/><path d="M16.5 9H19a1.5 1.5 0 0 1 1.5 1.5V17a2 2 0 0 1-4 0V5.5A1.5 1.5 0 0 0 15 4H7"/><path d="M7 9h6.5M7 12.5h6.5M7 16h4"/></svg>'
-  };
 
   function fechaIso(p) {
     return String((p && (p.date || p.publishedAt || p.updatedAt)) || '').slice(0, 10);
@@ -247,28 +230,35 @@
     enlazarFiltro(container, cat, list);
   }
 
-  // Finales felices: carrusel de fotos con su título.
+  // Tipo de animal del final feliz: el backend lo envía normalizado en
+  // `animalType`; se acepta también `especie` por compatibilidad.
+  function tipoAnimalFinalFeliz(p) {
+    var raw = norm((p && (p.animalType || p.animal_type || p.especie)) || '').trim();
+    if (!raw) return '';
+    if (raw.indexOf('perr') === 0) return 'Perro';
+    if (raw.indexOf('gat') === 0) return 'Gato';
+    if (raw === 'otro' || raw === 'otros' || raw === 'otra' || raw === 'otras') return 'Otro';
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }
+
+  // Finales felices: galería sin filtros con imagen, título y tipo de animal.
   function renderFinales(container, list) {
     if (!list.length) {
       container.innerHTML = emptyHTML(esc(CATEGORIAS[2].empty));
       return;
     }
-    var slides = list.map(function (p) {
-      return '<div class="carousel-slide"><figure class="final-feliz">' +
-        '<img src="' + esc(imgUrl(p.image)) + '" alt="' + esc(p.imageAlt || p.title || 'Final feliz') + '" loading="lazy" onerror="window.__nebakImgFallback(this)">' +
-        '<figcaption>' + esc(p.title || '') + '</figcaption>' +
-      '</figure></div>';
-    }).join('');
-    container.innerHTML = '<div class="carousel finales-carousel" data-finales-carousel aria-label="Finales felices">' +
-      '<div class="carousel-track-wrap"><div class="carousel-track">' + slides + '</div></div>' +
-      '<div class="carousel-controls">' +
-        '<button class="carousel-btn" type="button" data-carousel-prev aria-label="Anteriores">‹</button>' +
-        '<div class="carousel-dots" aria-hidden="true"></div>' +
-        '<button class="carousel-btn" type="button" data-carousel-next aria-label="Siguientes">›</button>' +
-      '</div>' +
-    '</div>';
-    var carousel = container.querySelector('[data-finales-carousel]');
-    if (carousel) initCarousel(carousel);
+    container.innerHTML = '<div class="finales-grid">' + list.map(function (p) {
+      var tipo = tipoAnimalFinalFeliz(p);
+      var titulo = p.title || '';
+      var alt = p.imageAlt || (titulo + (tipo ? ' · ' + tipo : '')) || 'Final feliz';
+      return '<figure class="final-feliz">' +
+        '<img src="' + esc(imgUrl(p.image)) + '" alt="' + esc(alt) + '" loading="lazy" onerror="window.__nebakImgFallback(this)">' +
+        '<figcaption>' +
+          (tipo ? '<span class="final-feliz-tipo">' + esc(tipo) + '</span>' : '') +
+          '<span class="final-feliz-nombre">' + esc(titulo) + '</span>' +
+        '</figcaption>' +
+      '</figure>';
+    }).join('') + '</div>';
   }
 
   function initCarousel(root) {
@@ -350,35 +340,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var menuWrap = document.getElementById('historiasCategorias');
     var catWrap = document.querySelector('[data-historias-categoria]');
-    if (!menuWrap && !catWrap) return;
+    if (!catWrap) return;
     if (typeof HistoriasAPI === 'undefined') return;
-    var counter = document.getElementById('blogCount');
 
-    // Pantalla principal de Historias: menú de categorías.
-    if (menuWrap) {
-      menuWrap.innerHTML = emptyHTML('Cargando categorías…');
-      loadPosts().then(function (posts) {
-        if (counter) counter.textContent = posts.length + (posts.length === 1 ? ' publicación' : ' publicaciones');
-        var byType = {};
-        CATEGORIAS.forEach(function (t) {
-          byType[t.key] = posts.filter(function (p) { return storyType(p) === t.key; });
-        });
-        menuWrap.innerHTML = CATEGORIAS.map(function (t) {
-          var n = byType[t.key].length;
-          var icono = '<span class="historias-categoria-icon" aria-hidden="true">' + (ICONOS[t.icon] || '') + '</span>';
-          var copy = '<span class="historias-categoria-copy"><strong>' + esc(t.label) + '</strong><small>' + esc(n ? t.desc : 'Aún no hay publicaciones') + '</small></span>';
-          var count = '<span class="historias-categoria-count" aria-label="' + n + (n === 1 ? ' publicación' : ' publicaciones') + '">' + n + '</span>';
-          return '<a class="historias-categoria historias-categoria--' + esc(t.key) + (n ? '' : ' is-empty') + '" href="' + esc(t.slug) + '/">' + icono + copy + count + '</a>';
-        }).join('');
-      }).catch(function () {
-        menuWrap.innerHTML = emptyHTML('No se han podido cargar las historias. Inténtalo de nuevo más tarde.');
-      });
-      return;
-    }
-
-    // Pantalla de una categoría: listado con búsqueda o carrusel de finales felices.
+    // Pantalla de una categoría: listado con filtros o galería de finales felices.
     var slug = catWrap.getAttribute('data-historias-categoria');
     var cat = null;
     CATEGORIAS.forEach(function (t) { if (t.slug === slug) cat = t; });

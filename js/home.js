@@ -70,7 +70,7 @@
   }
 
   // Mismo criterio de tipos que la pantalla de historias (blog-render-index.js):
-  // la home muestra eventos, recuerdos e historias (como la entrevista de
+  // la home muestra eventos, recuerdos y prensa (como la entrevista de
   // Cadena SER), nunca finales felices ni fichas de animales.
   function storyType(post) {
     var c = weight(post && post.category);
@@ -82,13 +82,13 @@
     if (/prensa|entrevista|periodic|noticia|radio/.test(c)) return 'prensa';
     if (/d\.e\.p|fallec|recuerdo|memoria/.test(c)) return 'memory';
     if (/adoptad|final feliz|adopcion/.test(c)) return 'adopted';
-    if (/historia/.test(c)) return 'other';
+    if (/historia/.test(c)) return 'memory';
     if (ty === 'recuerdo') return 'memory';
     if (/evento|jornada|campan/.test(t)) return 'evento';
     if (/d\.e\.p|fallec|recuerdo/.test(t)) return 'memory';
     if (/adoptad|final feliz|adopcion/.test(t)) return 'adopted';
     if (/prensa|entrevista|radio/.test(t)) return 'prensa';
-    return 'other';
+    return 'memory';
   }
 
   function esFichaAnimal(post) {
@@ -102,7 +102,7 @@
     return String((p && (p.publishedAt || p.date || p.updatedAt)) || '');
   }
 
-  var MAX_HOME_STORIES = 4;
+  var MAX_HOME_STORIES = 3;
 
   function sortByRecent(list) {
     return (list || []).slice().sort(function (a, b) {
@@ -278,13 +278,13 @@
       }
 
       // Events + stories: eventos, recuerdos e historias editoriales (sin
-      // finales felices ni fichas de animales), los más recientes y como máximo 4.
+      // finales felices ni fichas de animales), los más recientes y como máximo 3.
       if (eventsGrid) {
         var events = uniquePosts((api.getPostsFor('eventos') || []).concat(api.getPostsFor('historias') || []))
           .filter(function (p) {
             if (esFichaAnimal(p)) return false;
             var type = storyType(p);
-            return type === 'evento' || type === 'memory' || type === 'other' || type === 'prensa';
+            return type === 'evento' || type === 'memory' || type === 'prensa';
           });
         events.sort(function (a, b) {
           return homeStoryDate(b).localeCompare(homeStoryDate(a));

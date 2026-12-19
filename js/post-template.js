@@ -179,11 +179,11 @@
     if (/^eventos?$/i.test(cat)) return { href: '../historias/eventos/', label: 'Volver a eventos' };
     if (/^recuerdos?$/i.test(cat)) return { href: '../historias/recuerdos/', label: 'Volver a recuerdos' };
     if (/^prensa$/i.test(cat)) return { href: '../historias/prensa/', label: 'Volver a prensa' };
-    if (/^(historias?|otras historias)$/i.test(cat)) return { href: '../historias/otras-historias/', label: 'Volver a otras historias' };
+    if (/^(historias?|otras historias)$/i.test(cat)) return { href: '../historias/recuerdos/', label: 'Volver a recuerdos' };
     if (from === 'eventos') return { href: '../', label: 'Volver al inicio' };
-    if (from === 'historias') return { href: '../historias/', label: 'Volver a historias' };
+    if (from === 'historias') return { href: '../historias/eventos/', label: 'Volver a eventos' };
     if (/evento/i.test(cat)) return { href: '../historias/eventos/', label: 'Volver a eventos' };
-    return { href: '../historias/', label: 'Volver a historias' };
+    return { href: '../historias/eventos/', label: 'Volver a eventos' };
   }
 
   function isFichaPost(post) {

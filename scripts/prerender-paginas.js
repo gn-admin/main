@@ -190,7 +190,7 @@ function generarHtml(post, pagina, shell, siteUrl, relacionadas) {
   );
   html = html.replace(
     '</body>',
-    '<script src="../js/post-template.js?v=35"></script>\n' +
+    '<script src="../js/post-template.js?v=36"></script>\n' +
     '<script>PostTemplate.initCarousels(document);</script>\n\n' +
     '</body>'
   );
@@ -226,7 +226,7 @@ function paginaRetirada(shell) {
         '<p class="lead">Esta publicación se retiró y ya no está disponible. Si llegaste desde un enlace antiguo, puedes volver al inicio o consultar las adopciones e historias actuales.</p>' +
         '<div class="actions">' +
           '<a class="btn btn-primary" href="../">Volver al inicio</a>' +
-          '<a class="btn btn-secondary" href="../historias/">Ver historias</a>' +
+          '<a class="btn btn-secondary" href="../historias/eventos/">Ver eventos</a>' +
         '</div>' +
       '</div></header>' +
     '</article>';
