@@ -627,6 +627,28 @@ async function main(argv) {
 
   var sitemapTexto = sitemapXml(plan.sitemap);
   var robotsTexto = robotsTxt(plan.siteUrl);
+
+  // Fase 1 SEO apartado A: inyecta el contenido de las historias en index.html
+  // para que los crawlers lo vean sin ejecutar JavaScript. El JS del cliente
+  // sigue actualizándolo en el navegador.
+  if (!args.dry && !args.fixture) {
+    try {
+      var homeStoriesMod = require(path.join(__dirname, 'home-stories.js'));
+      var homeStoriesHtml = homeStoriesMod.generarHomeStoriesHtml(datos.publicaciones || []);
+      var indexPath = path.join(RAIZ, 'index.html');
+      if (fs.existsSync(indexPath)) {
+        var indexHtml = fs.readFileSync(indexPath, 'utf8');
+        var placeholder = '<p class="home-stories-loading">Cargando eventos e historias…</p>';
+        if (indexHtml.indexOf(placeholder) !== -1) {
+          indexHtml = indexHtml.replace(placeholder, homeStoriesHtml);
+          fs.writeFileSync(indexPath, indexHtml, 'utf8');
+          console.log('home: historias inyectadas en index.html');
+        }
+      }
+    } catch (err) {
+      console.warn('home: no se pudieron inyectar las historias: ' + (err && err.message ? err.message : err));
+    }
+  }
   var erroresSalida = validarSalida({
     plan: plan,
     paginas: paginas,
