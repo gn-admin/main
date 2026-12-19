@@ -13,6 +13,7 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 - Inicio: el botón de la sección «Eventos e historias» pasa a «Ver eventos» y enlaza a `/historias/eventos/`; `home.js?v=16`.
 - Las pantallas de categoría ya no muestran el bloque de «¿Quieres adoptar o acoger?» y el panel de filtros aparece desde el primer render (sin animación de entrada).
 - Versiones de assets: `main.css?v=47`, `blog-render-index.js?v=13`, `post-template.js?v=36`. El sitemap deja de incluir `/historias/` y `/historias/otras-historias/`.
+- Terminología: Grupo Nebak se describe como asociación (no protectora ni refugio). Se sustituye "protectora"/"refugio" por "la asociación"/"Grupo Nebak" en textos visibles, metas, JSON-LD, pies de página y plantillas. Se aplica la definición oficial ("Somos una asociación dedicada al bienestar de los animales de la comarca del Bidasoa") en `index.html` y `sobre-nebak/`, conservando "en Irún desde 2018". Se actualizan `js/contrato-textos.js`, `js/post-template.js`, `data/blog-posts.json` y `data/config-publica.json`. En `admin-dashboard` se actualizan `WebPublicaciones.gs` (prompts, `defaultDescription`, origen) y `src/js/web.js`.
 
 ## 2026-12-18
 

@@ -56,6 +56,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 ## SEO
 
 - Se inyectaron metadatos (canonical, Open Graph, Twitter Card, JSON-LD) en las paginas principales.
+- Terminología: Grupo Nebak se describe como asociación (no protectora ni refugio). La definición oficial ("Somos una asociación dedicada al bienestar de los animales de la comarca del Bidasoa") se usa como texto de referencia en title/description, pie de página, JSON-LD y "Sobre Nebak"; se conserva "en Irún desde 2018". Los pies de página combinan la definición con "En Irún desde 2018.". El alias `protectora` se retiró de `ORIGEN_PROPIO` en `js/busqueda-publicaciones.js`.
 - El prerender ahora incluye paginas institucionales y legales en `PAGINAS_FIJAS`.
 - Pruebas SEO en `tests/seo-paginas.test.js` (locales).
 - Sitemap y robots se generan en cada deploy.
