@@ -94,7 +94,7 @@
   }
 
   var ORIGEN_AYUNTAMIENTO = /^(ayuntamiento|ayuntamientos|municipal|municipales|municipio|municipios|consistorio)$/;
-  var ORIGEN_PROPIO = /^(propio|propia|propios|propias|nebak|protectora)$/;
+  var ORIGEN_PROPIO = /^(propio|propia|propios|propias|nebak)$/;
 
   // Separa el origen pedido en la consulta ("gatos del ayuntamiento") del
   // resto del texto: el resto busca normal y el origen filtra las fichas. Si
