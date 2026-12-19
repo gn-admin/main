@@ -12,7 +12,7 @@
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  var FALLBACK_IMAGE = 'assets/images/logo.jpg';
+  var FALLBACK_IMAGE = 'assets/images/brand/logo.jpg';
 
   function esc(v) {
     return String(v == null ? '' : v)

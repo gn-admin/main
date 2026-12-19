@@ -214,7 +214,7 @@ function generarHtml(post, pagina, shell, siteUrl, relacionadas) {
 
   const articulo = PostTemplate.renderArticle(post, {
     from: seccionDe(post),
-    fallbackImage: function (src) { return src || 'assets/images/logo.jpg'; },
+    fallbackImage: function (src) { return src || 'assets/images/brand/logo.jpg'; },
     related: relacionadas || [],
     relatedUrl: function (p) {
       return 'publicaciones/' + encodeURIComponent(String(p.slug || '')) + '.html';

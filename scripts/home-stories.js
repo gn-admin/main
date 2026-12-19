@@ -115,7 +115,7 @@ function homeStoryDateText(p) {
 function imgUrl(p) {
   if (p && p.image) return p.image;
   if (p && p.coverImage && p.coverImage.src) return p.coverImage.src;
-  return 'assets/images/logo.jpg';
+  return 'assets/images/brand/logo.jpg';
 }
 
 function altText(p) {
@@ -137,7 +137,7 @@ function homeStoryCardHTML(p) {
   var featured = homeStoryFeatured(p);
   return '<article class="card home-story-card home-story-card--' + esc(type) + '">' +
     '<a class="home-story-media" href="' + escAttr(url) + '" tabindex="-1" aria-hidden="true">' +
-      '<img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" width="1600" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'assets/images/logo.jpg\'">' +
+      '<img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" width="1600" height="900" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'assets/images/brand/logo.jpg\'">' +
     '</a>' +
     '<div class="card-body home-story-body">' +
       '<div class="home-story-meta">' +

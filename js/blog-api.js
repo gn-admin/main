@@ -1,7 +1,7 @@
 /* Fachada de historias: delega en PublicacionesAPI (fuente configurable). */
 var HistoriasAPI = (function () {
   'use strict';
-  var FALLBACK_IMAGE = 'assets/images/logo.jpg';
+  var FALLBACK_IMAGE = 'assets/images/brand/logo.jpg';
 
   // El feed de historias es el resto editorial; los eventos van en su propia
   // sección del canal y se suman para que salgan en la pestaña Eventos.

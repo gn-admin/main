@@ -35,7 +35,7 @@
   function imgOf(p) {
     if (p && p.image) return p.image;
     if (p && p.coverImage && p.coverImage.src) return p.coverImage.src;
-    return 'assets/images/logo.jpg';
+    return 'assets/images/brand/logo.jpg';
   }
 
   function altOf(p) {
@@ -176,7 +176,7 @@
     var featured = homeStoryFeatured(p);
     return '<article class="card home-story-card home-story-card--' + esc(type) + '">' +
       '<a class="home-story-media" href="' + escAttr(url) + '" tabindex="-1" aria-hidden="true">' +
-        '<img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/logo.jpg\'">' +
+        '<img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/brand/logo.jpg\'">' +
       '</a>' +
       '<div class="card-body home-story-body">' +
         '<div class="home-story-meta">' +
@@ -394,7 +394,7 @@
           var alt = altOf(p);
           var meta = p.category || 'Adopción';
           var badges = (window.NebakBadges && typeof window.NebakBadges.html === 'function') ? window.NebakBadges.html(p) : '';
-          return '<div class="carousel-slide"><article class="card"><a href="' + escAttr(url) + '"><img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/logo.jpg\'"></a><div class="card-body">' + badges + '<p class="meta">' + esc(meta) + '</p><h3>' + esc(p.title) + '</h3><a class="card-link" href="' + escAttr(url) + '">Conocer historia →</a></div></article></div>';
+          return '<div class="carousel-slide"><article class="card"><a href="' + escAttr(url) + '"><img src="' + escAttr(img) + '" alt="' + escAttr(alt) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/brand/logo.jpg\'"></a><div class="card-body">' + badges + '<p class="meta">' + esc(meta) + '</p><h3>' + esc(p.title) + '</h3><a class="card-link" href="' + escAttr(url) + '">Conocer historia →</a></div></article></div>';
         }).join('');
         var carouselRoot = track.closest('[data-carousel]');
         if (carouselRoot) initCarousel(carouselRoot);

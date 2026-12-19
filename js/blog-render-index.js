@@ -11,7 +11,7 @@
     return '';
   }
 
-  window.__nebakImgFallback = function (el) { el.onerror = null; el.src = raizRelativa() + 'assets/images/logo.jpg'; };
+  window.__nebakImgFallback = function (el) { el.onerror = null; el.src = raizRelativa() + 'assets/images/brand/logo.jpg'; };
 
   function esc(v) {
     return String(v == null ? '' : v)
@@ -40,7 +40,7 @@
   function imgUrl(src) {
     var image = (typeof HistoriasAPI !== 'undefined' && HistoriasAPI.fallbackImage)
       ? HistoriasAPI.fallbackImage(src)
-      : (src || 'assets/images/logo.jpg');
+      : (src || 'assets/images/brand/logo.jpg');
     if (image && image.indexOf('http') !== 0 && image.indexOf('../') !== 0 && image.charAt(0) !== '/') {
       image = raizRelativa() + image;
     }

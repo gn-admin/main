@@ -2216,7 +2216,7 @@ body.xmas .filter-chip[data-filter="ayuntamiento"].is-active {
   box-shadow: inset 0 0 0 1px rgba(214, 40, 40, .12), 0 4px 12px rgba(214, 40, 40, .08);
 }
 
-/* El gorro va dentro del logo de Navidad (assets/images/nebi-navidad.svg),
+/* El gorro va dentro del logo de Navidad (assets/images/brand/nebi-navidad.svg),
    asi que no hace falta superponerlo con CSS. */
 
 @media (prefers-reduced-motion: reduce) {

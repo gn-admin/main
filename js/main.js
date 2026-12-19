@@ -1,5 +1,5 @@
 ﻿(function () {
-  window.__nebakImgFallback = function (el) { el.onerror = null; el.src = raizRelativa() + 'assets/images/logo.jpg'; };
+  window.__nebakImgFallback = function (el) { el.onerror = null; el.src = raizRelativa() + 'assets/images/brand/logo.jpg'; };
   'use strict';
   document.documentElement.classList.add('js');
 

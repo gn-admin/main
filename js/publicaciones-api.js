@@ -21,7 +21,7 @@ var PublicacionesAPI = (function () {
   var STATIC_DATA_URL = 'data/publicaciones.json';
   var STATIC_TAXONOMIAS_URL = 'data/taxonomias.json';
 
-  var FALLBACK_IMAGE = 'assets/images/logo.jpg';
+  var FALLBACK_IMAGE = 'assets/images/brand/logo.jpg';
 
   // Sección -> ámbito en los datos locales y consulta al canal público.
   //   scope 'category': posee esas categorías del JSON (una ficha por sección).
