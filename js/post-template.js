@@ -27,7 +27,7 @@
   }
 
   // Origen del animal: "ayuntamiento" si el dato lo marca (campo o etiqueta);
-  // en el resto de casos se considera propio de la protectora ("nebak").
+  // en el resto de casos se considera propio de la asociación ("nebak").
   function originOf(post) {
     var vals = [];
     function push(v) {
