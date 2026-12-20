@@ -345,6 +345,13 @@ input:focus, textarea:focus { border-color: var(--brand); outline: none; box-sha
 .listing-grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; }
 .listing-card { display: flex; flex-direction: column; height: 100%; }
 .listing-card .card-body { display: flex; flex-direction: column; gap: .35rem; flex: 1; }
+.listing-card h3 { display: flex; align-items: center; gap: .45rem; }
+.listing-card h3 > span:last-child { min-width: 0; }
+.listing-card .chip-icon.listing-card-icon { width: 28px; height: 28px; }
+.listing-card-icon .species-icon { width: 18px; height: 18px; }
+.listing-facts { margin: 0; font-size: .82rem; line-height: 1.4; font-weight: 600; color: var(--brand-deep); }
+.listing-excerpt { margin: .1rem 0 .4rem; font-size: .88rem; line-height: 1.45; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.listing-card .card-link { margin-top: auto; }
 .listing-empty { padding: 1rem 1.1rem; border: 1px dashed #d9d4c6; border-radius: 16px; background: #fff; color: var(--ink-soft); }
 .listing-grid .listing-empty { grid-column: 1 / -1; }
 .listing-grid .listing-loading { grid-column: 1 / -1; }
@@ -769,10 +776,19 @@ body.xmas .adoption-picker .picker-option:hover { border-color: #d62828; }
 .marquee { display: flex; gap: .75rem; width: max-content; animation: marquee 28s linear infinite; }
 .marquee:hover { animation-play-state: paused; }
 .chip {
-  display: inline-flex; align-items: center; gap: .5rem; padding: .55rem .9rem; border-radius: 999px;
-  background: #fff; border: 1px solid var(--border); color: var(--ink-soft); font-weight: 500; white-space: nowrap; box-shadow: var(--shadow-sm);
+  display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .9rem .45rem .5rem; border-radius: 999px;
+  background: #fff; border: 1px solid var(--border); color: var(--ink); font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-sm);
 }
-.chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); display: inline-block; }
+.chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); display: inline-block; margin: 0 .3rem 0 .35rem; }
+.chip-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; border-radius: 50%; }
+.chip-icon .species-icon { width: 17px; height: 17px; }
+.chip-icon--gato { background: var(--brand-soft); color: var(--brand-deep); }
+.chip-icon--perro { background: var(--accent-warm-soft); color: var(--accent-warm-strong); }
+.chip-icon--conejo { background: #f8eee8; color: #9a5e24; }
+.chip-icon--ave { background: #fff4df; color: #7a5a00; }
+.chip-icon--otros { background: var(--brand-softer); color: var(--brand-dark); }
+.species-icon { width: 1.2em; height: 1.2em; flex: none; display: inline-block; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.species-icon .fill-soft { fill: currentColor; opacity: .16; stroke: none; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 /* Carousel */
@@ -1547,7 +1563,7 @@ body.chat-open .cookie-banner { display: none; }
   grid-template-columns: 60px minmax(0, 1fr);
   gap: .55rem;
   padding: .45rem;
-  align-items: center;
+  align-items: start;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: #fff;
@@ -1555,10 +1571,16 @@ body.chat-open .cookie-banner { display: none; }
 }
 .chat-result:hover { transform: translateY(-1px); border-color: #cfe3bf; }
 .chat-result.no-img { grid-template-columns: 1fr; }
-.chat-result img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; background: #f0f0e8; }
-.chat-result h4 { margin: 0; font-size: .9rem; line-height: 1.25; }
-.chat-result p { margin: .15rem 0 0; font-size: .78rem; color: var(--muted); }
-.chat-result a { font-size: .84rem; font-weight: 600; }
+.chat-result img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; background: #f0f0e8; margin-top: .1rem; }
+.chat-result h4 { margin: 0; display: flex; align-items: center; gap: .4rem; font-size: .9rem; line-height: 1.25; }
+.chat-result h4 > span:last-child { min-width: 0; }
+.chat-result .chip-icon.chat-result-icon { width: 24px; height: 24px; }
+.chat-result-icon .species-icon { width: 15px; height: 15px; }
+.chat-result p { margin: .2rem 0 0; font-size: .78rem; color: var(--muted); }
+.chat-result .chat-result-meta { color: var(--brand-deep); font-weight: 600; }
+.chat-result .chat-result-excerpt { color: var(--ink-soft); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.chat-result a { font-size: .84rem; font-weight: 600; display: inline-block; margin-top: .2rem; }
+.chat-inline-icon { width: 1.05em; height: 1.05em; vertical-align: -.18em; }
 .chat-empty { font-size: .9rem; }
 
 .chat-form-inline {

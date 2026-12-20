@@ -18,13 +18,10 @@
   }
 
   function animalIcon(post) {
-    var species = '';
-    if (post && post.animal && post.animal.species) species = post.animal.species;
-    else if (post && post.category) species = post.category;
-    var s = String(species).toLowerCase();
-    if (s.indexOf('gat') !== -1) return '🐱';
-    if (s.indexOf('perr') !== -1 || s.indexOf('perro') !== -1) return '🐕';
-    return '🐾';
+    if (window.NebakIconos && typeof window.NebakIconos.icono === 'function') {
+      return window.NebakIconos.icono(post);
+    }
+    return '<span class="chip-dot"></span>';
   }
 
   function fichaUrl(p) {
@@ -377,7 +374,7 @@
       if (marquee) {
         var marqueeAnimals = pickMarqueeAnimals(animals, MAX_MARQUEE_CHIPS);
         var chips = marqueeAnimals.map(function (p) {
-          return '<span class="chip"><span class="chip-dot"></span>' + animalIcon(p) + ' ' + esc(animalName(p)) + '</span>';
+          return '<span class="chip">' + animalIcon(p) + '<span>' + esc(animalName(p)) + '</span></span>';
         });
         // duplicate for seamless loop
         marquee.innerHTML = chips.concat(chips).join('');

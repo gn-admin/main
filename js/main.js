@@ -6,6 +6,106 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  // Iconos propios de especie (marquee, listados y chat). Trazo cálido y
+  // reconocible, coherente con el set de iconos SVG de las fichas.
+  (function initIconosEspecie() {
+    function claveEspecie(valor) {
+      var s = String(valor == null ? '' : valor).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (/gat|felino/.test(s)) return 'gato';
+      if (/perr|\bcan\b|canin/.test(s)) return 'perro';
+      if (/conej/.test(s)) return 'conejo';
+      if (/\bave|\bpajaro|\bpajar/.test(s)) return 'ave';
+      return 'otros';
+    }
+    function especie(postOrKey) {
+      if (postOrKey && typeof postOrKey === 'object') {
+        var raw = (postOrKey.animal && postOrKey.animal.species) || (postOrKey.group && postOrKey.group.species) || '';
+        if (!raw) raw = postOrKey.category || postOrKey.title || '';
+        return claveEspecie(raw);
+      }
+      return claveEspecie(postOrKey);
+    }
+    var SVGS = {
+      gato: '<path class="fill-soft" d="M6 5.2 10 7.8h4L18 5.2l1 5.4a7 7 0 0 1-14 0L6 5.2Z"/><path d="M6 5.2 10 7.8h4L18 5.2l1 5.4a7 7 0 0 1-14 0L6 5.2Z"/><path d="M8.7 12.1c.4.6.8.9 1.2.9s.8-.3 1.2-.9M12.9 12.1c.4.6.8.9 1.2.9s.8-.3 1.2-.9"/><path d="M11.2 14.2h1.6L12 15.4l-.8-1.2Z" fill="currentColor" stroke="none"/><path d="M4.6 13.4 7 13.8M4.8 15.3l2.2-.3M19.4 13.4 17 13.8M19.2 15.3l-2.2-.3"/>',
+      perro: '<path class="fill-soft" d="M8.2 5.3c2.5-.9 5.1-.9 7.6 0 1.4 2.1 1.6 5 .8 7.9-1.2 2.4-3.4 4-4.6 4s-3.4-1.6-4.6-4c-.8-2.9-.6-5.8.8-7.9Z"/><path d="M8.2 5.3c2.5-.9 5.1-.9 7.6 0 1.4 2.1 1.6 5 .8 7.9-1.2 2.4-3.4 4-4.6 4s-3.4-1.6-4.6-4c-.8-2.9-.6-5.8.8-7.9Z"/><path d="M8.2 5.5C5.6 5.5 4.2 7.3 4.3 9.4c.1 1.4.7 2.5 1.7 3.3M15.8 5.5c2.6 0 4 1.8 3.9 3.9-.1 1.4-.7 2.5-1.7 3.3"/><circle cx="9.6" cy="10.8" r=".8" fill="currentColor" stroke="none"/><circle cx="14.4" cy="10.8" r=".8" fill="currentColor" stroke="none"/><path d="M10 13.8c.6-.6 1.3-.9 2-.9s1.4.3 2 .9"/><path d="M11.2 14.3h1.6l-.8.9-.8-.9Z" fill="currentColor" stroke="none"/><path d="M12 15.2v1.2c0 .8-.6 1.2-1.3 1.2M12 16.4c0 .8.6 1.2 1.3 1.2"/>',
+      conejo: '<ellipse class="fill-soft" cx="12" cy="15.2" rx="5" ry="4.4"/><path d="M8.7 11.8C7.5 9.4 7 5.6 8 4.1c1.1-1.6 2.7.8 3.1 4.6M15.3 11.8c1.2-2.4 1.7-6.2.7-7.7-1.1-1.6-2.7.8-3.1 4.6"/><path d="M7 15.2c0-2.4 2.2-4.3 5-4.3s5 1.9 5 4.3-2.2 4.3-5 4.3-5-1.9-5-4.3Z"/><circle cx="9.9" cy="14.9" r=".8" fill="currentColor" stroke="none"/><circle cx="14.1" cy="14.9" r=".8" fill="currentColor" stroke="none"/><path d="M11.2 15.9h1.6L12 17l-.8-1.1Z" fill="currentColor" stroke="none"/><path d="M10.4 17.5c.4.4.9.5 1.6.5s1.2-.1 1.6-.5"/>',
+      ave: '<path class="fill-soft" d="M7 13.7c0-2.8 2.1-4.9 4.8-4.9 1.9 0 3.5 1 4.4 2.6l2.5.7c.5.2.5.8 0 1l-2.6.8c-.8 2.1-2.5 3.6-4.8 3.6C9 17.5 7 16 7 13.7Z"/><path d="M7 13.7c0-2.8 2.1-4.9 4.8-4.9 1.9 0 3.5 1 4.4 2.6l2.5.7c.5.2.5.8 0 1l-2.6.8c-.8 2.1-2.5 3.6-4.8 3.6C9 17.5 7 16 7 13.7Z"/><path d="M16.2 11l3.1 1.2-2.9 1.2z" fill="currentColor" stroke="none"/><circle cx="13.2" cy="10.7" r=".8" fill="currentColor" stroke="none"/><path d="M8.5 13.4c1.4-.8 3.1-.6 4.2.5-1.2 1.3-3.1 1.7-4.5.8M11 18.3v1.9M10.2 20.2h1.7M14 18.1v2.1M13.2 20.2h1.7M7.7 13.2 4.8 14.6l2.7.3"/>',
+      otros: '<ellipse class="fill-soft" cx="12" cy="15.3" rx="4.8" ry="3.8"/><circle class="fill-soft" cx="7.4" cy="9.6" r="1.8"/><circle class="fill-soft" cx="12" cy="8" r="1.9"/><circle class="fill-soft" cx="16.6" cy="9.6" r="1.8"/><circle cx="7.4" cy="9.6" r="1.8"/><circle cx="12" cy="8" r="1.9"/><circle cx="16.6" cy="9.6" r="1.8"/><path d="M7.2 15.1c0-2.8 2.2-4.6 4.8-4.6s4.8 1.8 4.8 4.6c0 2.3-2.1 4.1-4.8 4.1s-4.8-1.8-4.8-4.1Z"/><path d="M10.2 15c.5-.9 1.1-1.3 1.8-1.3s1.3.4 1.8 1.3"/>',
+      saludo: '<path d="M7.4 11.2V6.4a1.3 1.3 0 0 1 2.6 0v3.8M10 9.4V4.6a1.3 1.3 0 0 1 2.6 0v4.8M12.6 9V5.4a1.3 1.3 0 0 1 2.6 0v4.4M15.2 9.8V7.2a1.3 1.3 0 0 1 2.6 0v5.1c0 3.3-2.3 5.9-5.4 5.9h-.5c-1.4 0-2.7-.6-3.5-1.8l-3-4.1a1.4 1.4 0 0 1 2.1-1.8l1.5 1.5"/>'
+    };
+    SVGS.huella = SVGS.otros;
+    function svg(postOrKey, clave) {
+      var key = clave || especie(postOrKey);
+      if (!SVGS[key]) key = 'otros';
+      return '<svg class="species-icon species-icon--' + key + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + SVGS[key] + '</svg>';
+    }
+    function icono(postOrKey, extraClass) {
+      var key = especie(postOrKey);
+      return '<span class="chip-icon' + (extraClass ? ' ' + extraClass : '') + ' chip-icon--' + key + '">' + svg(postOrKey, key) + '</span>';
+    }
+    function svgInline(clave) {
+      var key = clave || 'otros';
+      if (!SVGS[key]) key = 'otros';
+      return '<svg class="species-icon species-icon--' + key + ' chat-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + SVGS[key] + '</svg>';
+    }
+    window.NebakIconos = { especie: especie, svg: svg, icono: icono, svgInline: svgInline };
+  })();
+
+  function capitalizarTexto(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    if (s === s.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(s) && s.length > 3) s = s.toLocaleLowerCase('es');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  // Datos identificativos de una ficha de animal para mostrarlos en listados y
+  // resultados del chat sin tener que abrir la ficha.
+  function datosAnimal(post) {
+    var a = post && (post.animal || post.group);
+    if (!a) return null;
+    var species = capitalizarTexto(a.species || '');
+    var breed = capitalizarTexto(a.breed || '');
+    var sex = Array.isArray(a.sex) ? a.sex.filter(Boolean).join(' / ') : String(a.sex || '');
+    sex = capitalizarTexto(sex);
+    var age = '';
+    if (a.age) {
+      if (typeof a.age === 'string') age = a.age;
+      else if (typeof a.age === 'object') age = a.age.label || [a.age.value, a.age.unit].filter(Boolean).join(' ');
+    }
+    if (!age) {
+      var m = String((post.excerpt || '') + ' ' + (post.title || '')).match(/\b\d+\s*(?:años?|meses?)\b/i);
+      if (m) age = m[0];
+    }
+    age = capitalizarTexto(age);
+    var size = capitalizarTexto(a.size || '');
+    return { species: species, breed: breed, sex: sex, age: age, size: size };
+  }
+  function datosAnimalTexto(post) {
+    var d = datosAnimal(post);
+    if (!d) return '';
+    var parts = [d.species, d.breed, d.sex, d.age, d.size];
+    var seen = {};
+    var out = [];
+    parts.forEach(function (v) {
+      if (!v) return;
+      var k = String(v).toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(v);
+    });
+    return out.join(' · ');
+  }
+  function extractoPost(post, max) {
+    var raw = String((post && post.excerpt) || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!raw) return '';
+    var limit = max || 140;
+    if (raw.length <= limit) return raw;
+    var cut = raw.slice(0, limit);
+    var sp = cut.lastIndexOf(' ');
+    if (sp > limit * 0.6) cut = cut.slice(0, sp);
+    return cut.replace(/[.,;:!?]+$/, '') + '…';
+  }
+
   // La canónica de una ficha es su página estática; si aún no existe, se usa
   // el enlace dinámico antiguo.
   // Origen y apadrinamiento: mismo criterio en listados, inicio, historias y ficha.
@@ -324,12 +424,18 @@
         }
 
         function render(){
-          var q = norm(state.q);
+          var q = String(state.q || '').trim();
           var filtered = list.filter(function(p){
             // Descartar publicaciones retiradas o redirigidas.
             if (p && (p.status === 'gone' || p.redirect)) return false;
-            var text = norm([p.title,p.excerpt,p.category,(p.tags||[]).join(' ')].join(' '));
-            if (q && text.indexOf(q) === -1) return false;
+            if (q) {
+              if (window.NebakBusqueda && typeof window.NebakBusqueda.coincide === 'function') {
+                if (!window.NebakBusqueda.coincide(p, q)) return false;
+              } else {
+                var text = norm([p.title,p.excerpt,p.category,(p.tags||[]).join(' ')].join(' '));
+                if (text.indexOf(norm(q)) === -1) return false;
+              }
+            }
             var isTax = !!(taxonomyStatuses && taxonomyStatuses.length);
             if (state.filter !== 'all') {
               if (isTax) {
@@ -347,12 +453,14 @@
             return true;
           });
           if (state.sort === 'name') filtered.sort(function(a,b){ return (a.title||'').localeCompare(b.title||'', 'es'); });
-          else filtered.sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+          else filtered.sort(function(a,b){ return String(b.date||b.publishedAt||'').localeCompare(String(a.date||a.publishedAt||'')); });
           if (meta) meta.textContent = filtered.length + ' caso' + (filtered.length===1?'':'s') + ' mostrado' + (filtered.length===1?'':'s');
           if (!filtered.length) {
-            var emptyMsg = (state.filter && state.filter !== 'all')
-              ? 'No hay animales disponibles con este filtro. Prueba con «Todos».'
-              : 'No hay animales disponibles en este momento.';
+            var emptyMsg = q
+              ? 'No hay animales que coincidan con «' + esc(q) + '». Prueba con otro nombre, especie o raza.'
+              : ((state.filter && state.filter !== 'all')
+                ? 'No hay animales disponibles con este filtro. Prueba con «Todos».'
+                : 'No hay animales disponibles en este momento.');
             root.innerHTML = '<div class="listing-empty">' + emptyMsg + '</div>';
             return;
           }
@@ -378,9 +486,15 @@
             if (flags.especial) badges.push('Necesidades especiales');
             var metaFallback = (seccion === 'otros' && p.animal && p.animal.species) ? p.animal.species : (p.category || 'Adopción');
             var badgeHtml = badges.length ? '<p class="meta">' + badges.join(' · ') + '</p>' : '<p class="meta">' + esc(metaFallback) + '</p>';
+            var factsTxt = datosAnimalTexto(p);
+            var excerpt = extractoPost(p, 150);
+            var iconHtml = ((p.animal || p.group) && window.NebakIconos) ? window.NebakIconos.icono(p, 'listing-card-icon') : '';
             return '<article class="card listing-card reveal is-visible">' +
               (img ? '<a href="'+href+'"><img src="'+img+'" alt="'+escAttr(p.title||'Animal en adopción')+'" loading="lazy" onerror="window.__nebakImgFallback(this)"></a>' : '') +
-              '<div class="card-body">' + insigniasHTML(p) + badgeHtml + '<h3>'+esc(p.title||'')+'</h3>' +
+              '<div class="card-body">' + insigniasHTML(p) + badgeHtml +
+              '<h3>' + iconHtml + '<span>' + esc(p.title||'') + '</span></h3>' +
+              (factsTxt ? '<p class="listing-facts">' + esc(factsTxt) + '</p>' : '') +
+              (excerpt ? '<p class="listing-excerpt">' + esc(excerpt) + '</p>' : '') +
               '<a class="card-link" href="'+href+'">Ver ficha →</a></div></article>';
           }).join('');
         }
@@ -1143,7 +1257,7 @@
         convState.lastSearch = { query: '', filter: '' };
         convState.pendingForm = null;
         convState.lastSuggestion = null;
-        appendMsg('<strong>Hola, soy Nebi 👋</strong><br>Busco fichas de animales, grupos y casos, eventos e historias, y te paso el formulario o enlace oficial que necesites.', 'bot', { ts: false });
+        appendMsg('<strong>Hola, soy Nebi ' + ((window.NebakIconos && window.NebakIconos.svgInline('saludo')) || '') + '</strong><br>Busco fichas de animales, grupos y casos, eventos e historias, y te paso el formulario o enlace oficial que necesites.', 'bot', { ts: false });
         var gen = convState.gen;
         window.setTimeout(function () {
           if (gen !== convState.gen) return;
@@ -1261,7 +1375,7 @@
       var s = sugerenciaForm(q, filtro, items);
       if (!items.length) {
         var vacio = q
-          ? 'No he encontrado <strong>"' + escHtml(q) + '"</strong>. Puedes probar con otro nombre, una especie o cambiar el filtro:'
+          ? 'No he encontrado <strong>"' + escHtml(q) + '"</strong>. Puedes probar con otro nombre, especie o raza, o cambiar el filtro:'
           : 'No hay publicaciones en este apartado ahora mismo. Puedes cambiar el filtro o probar con otra consulta:';
         var empty = appendMsg(vacio, 'bot', { announce: true });
         empty.classList.add('chat-empty');
@@ -1279,11 +1393,16 @@
       var rows = items.map(function (item) {
         var p = item.post || {};
         var img = imgPath(p.image);
-        var meta = [item.etiqueta, p.category, p.dateFormatted].filter(Boolean).join(' · ');
+        var facts = datosAnimalTexto(p);
+        var meta = (facts ? [item.etiqueta, facts] : [item.etiqueta, p.category, p.dateFormatted]).filter(Boolean).join(' · ');
+        var excerpt = extractoPost(p, 130);
+        var iconHtml = ((p.animal || p.group) && window.NebakIconos) ? window.NebakIconos.icono(p, 'chat-result-icon') : '';
         var imgTag = img ? ('<img src="' + escHtml(img) + '" alt="" loading="lazy" onerror="this.hidden=true;this.parentElement.classList.add(&#39;no-img&#39;)">') : '';
         return '<div class="chat-result' + (img ? '' : ' no-img') + '">' +
           imgTag +
-          '<div><h4>' + escHtml(p.title) + '</h4><p>' + escHtml(meta) + '</p><a href="' + escHtml(resultUrl(p)) + '" data-chat-open-ficha>Ver ficha →</a></div>' +
+          '<div><h4>' + iconHtml + '<span>' + escHtml(p.title) + '</span></h4><p class="chat-result-meta">' + escHtml(meta) + '</p>' +
+          (excerpt ? '<p class="chat-result-excerpt">' + escHtml(excerpt) + '</p>' : '') +
+          '<a href="' + escHtml(resultUrl(p)) + '" data-chat-open-ficha>Ver ficha →</a></div>' +
         '</div>';
       }).join('');
       var count = items.length === 1 ? 'Mostrando 1 coincidencia' : 'Mostrando ' + items.length + ' coincidencias';
@@ -1366,7 +1485,7 @@
       var intent = matchIntent(t);
 
       if (intent.type === 'saludo') {
-        botSay('¡Hola! 👋 Soy Nebi, el asistente de Grupo Nebak. Puedo buscar animales en adopción o acogida, enseñarte eventos e historias, y pasarte el formulario o enlace oficial que necesites. ¿Qué te apetece?', { then: pushQuicks });
+        botSay('¡Hola! ' + ((window.NebakIconos && window.NebakIconos.svgInline('saludo')) || '') + ' Soy Nebi, el asistente de Grupo Nebak. Puedo buscar animales en adopción o acogida, enseñarte eventos e historias, y pasarte el formulario o enlace oficial que necesites. ¿Qué te apetece?', { then: pushQuicks });
         return;
       }
       if (intent.type === 'agradecimiento') {
@@ -1374,7 +1493,7 @@
         return;
       }
       if (intent.type === 'despedida') {
-        botSay('¡Hasta luego! Cuando quieras, aquí estaré para ayudarte. 🐾');
+        botSay('¡Hasta luego! Cuando quieras, aquí estaré para ayudarte. ' + ((window.NebakIconos && window.NebakIconos.svgInline('huella')) || ''));
         return;
       }
       if (intent.type === 'ayuda') {
