@@ -1101,7 +1101,7 @@
     function avatarMini() {
       var navidad = !!(window.NebakNavidad && typeof window.NebakNavidad.activa === 'function' && window.NebakNavidad.activa());
       var file = navidad ? 'nebi-navidad.svg' : 'nebi.svg';
-      return '<span class="chat-avatar-mini" aria-hidden="true"><img class="chat-logo chat-logo-mini" src="' + raizRelativa() + 'assets/images/' + file + '" alt="" width="18" height="18" decoding="async"></span>';
+      return '<span class="chat-avatar-mini" aria-hidden="true"><img class="chat-logo chat-logo-mini" src="' + raizRelativa() + 'assets/images/brand/' + file + '" alt="" width="18" height="18" decoding="async"></span>';
     }
 
     function nowStr() {
