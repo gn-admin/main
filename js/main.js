@@ -95,17 +95,6 @@
     });
     return out.join(' · ');
   }
-  function extractoPost(post, max) {
-    var raw = String((post && post.excerpt) || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!raw) return '';
-    var limit = max || 140;
-    if (raw.length <= limit) return raw;
-    var cut = raw.slice(0, limit);
-    var sp = cut.lastIndexOf(' ');
-    if (sp > limit * 0.6) cut = cut.slice(0, sp);
-    return cut.replace(/[.,;:!?]+$/, '') + '…';
-  }
-
   // La canónica de una ficha es su página estática; si aún no existe, se usa
   // el enlace dinámico antiguo.
   // Origen y apadrinamiento: mismo criterio en listados, inicio, historias y ficha.
@@ -293,15 +282,17 @@
     function imgPath(p){ if(!p) return ''; var s=String(p); if(s.indexOf('http://')===0 || s.indexOf('https://')===0 || s.indexOf('../')===0 || s.charAt(0)==='/') return s; return raizRelativa()+s; }
     function sameCat(a,b){ return norm(a) === norm(b); }
     function tagFlags(p){
-      var t = norm([p.title,p.excerpt,p.content,p.contentHtml,(p.tags||[]).join(' ')].join(' '));
-      // La etiqueta de necesidades especiales sale de la ficha (tag o salud),
-      // nunca de palabras genéricas como «cuidados» o «momentos especiales».
+      // Solo datos estructurados y etiquetas: nada de buscar en descripciones
+      // o extractos, que dan lugar a badges y filtros confusos.
       var tagsTxt = norm((p.tags||[]).join(' '));
+      var age = p.animal && p.animal.age;
+      var ageTxt = norm(age && (typeof age === 'object' ? [age.label, age.value, age.unit].filter(Boolean).join(' ') : age));
+      var t = norm([p.title || '', tagsTxt, ageTxt].join(' '));
       var saludEsp = !!(p.animal && p.animal.health && p.animal.health.specialNeeds === true);
       return {
         urgente: /urgent|urgente/.test(t),
-        cachorro: /cachorr|gatit|beb[eé]|meses?/.test(t),
-        adulto: /adult|senior|a[nñ]os?/.test(t) && !/meses?/.test(t),
+        cachorro: /cachorr|gatit|\bbebes?\b/.test(t) || /\bmeses?\b/.test(ageTxt),
+        adulto: /adult|senior/.test(t) || /\ba[nñ]os?\b/.test(ageTxt),
         especial: /necesidades especiales/.test(tagsTxt) || saludEsp ||
           /\b(cieg[oa]s?|tuert[oa]s?|neuron\w*|discapacidad(?:es)?|paralisis|epilepsia)\b/.test(t)
       };
@@ -432,7 +423,7 @@
               if (window.NebakBusqueda && typeof window.NebakBusqueda.coincide === 'function') {
                 if (!window.NebakBusqueda.coincide(p, q)) return false;
               } else {
-                var text = norm([p.title,p.excerpt,p.category,(p.tags||[]).join(' ')].join(' '));
+                var text = norm([p.title,p.category,(p.tags||[]).join(' ')].join(' '));
                 if (text.indexOf(norm(q)) === -1) return false;
               }
             }
@@ -487,14 +478,12 @@
             var metaFallback = (seccion === 'otros' && p.animal && p.animal.species) ? p.animal.species : (p.category || 'Adopción');
             var badgeHtml = badges.length ? '<p class="meta">' + badges.join(' · ') + '</p>' : '<p class="meta">' + esc(metaFallback) + '</p>';
             var factsTxt = datosAnimalTexto(p);
-            var excerpt = extractoPost(p, 150);
             var iconHtml = ((p.animal || p.group) && window.NebakIconos) ? window.NebakIconos.icono(p, 'listing-card-icon') : '';
             return '<article class="card listing-card reveal is-visible">' +
               (img ? '<a href="'+href+'"><img src="'+img+'" alt="'+escAttr(p.title||'Animal en adopción')+'" loading="lazy" onerror="window.__nebakImgFallback(this)"></a>' : '') +
               '<div class="card-body">' + insigniasHTML(p) + badgeHtml +
               '<h3>' + iconHtml + '<span>' + esc(p.title||'') + '</span></h3>' +
               (factsTxt ? '<p class="listing-facts">' + esc(factsTxt) + '</p>' : '') +
-              (excerpt ? '<p class="listing-excerpt">' + esc(excerpt) + '</p>' : '') +
               '<a class="card-link" href="'+href+'">Ver ficha →</a></div></article>';
           }).join('');
         }
@@ -1395,13 +1384,11 @@
         var img = imgPath(p.image);
         var facts = datosAnimalTexto(p);
         var meta = (facts ? [item.etiqueta, facts] : [item.etiqueta, p.category, p.dateFormatted]).filter(Boolean).join(' · ');
-        var excerpt = extractoPost(p, 130);
         var iconHtml = ((p.animal || p.group) && window.NebakIconos) ? window.NebakIconos.icono(p, 'chat-result-icon') : '';
         var imgTag = img ? ('<img src="' + escHtml(img) + '" alt="" loading="lazy" onerror="this.hidden=true;this.parentElement.classList.add(&#39;no-img&#39;)">') : '';
         return '<div class="chat-result' + (img ? '' : ' no-img') + '">' +
           imgTag +
           '<div><h4>' + iconHtml + '<span>' + escHtml(p.title) + '</span></h4><p class="chat-result-meta">' + escHtml(meta) + '</p>' +
-          (excerpt ? '<p class="chat-result-excerpt">' + escHtml(excerpt) + '</p>' : '') +
           '<a href="' + escHtml(resultUrl(p)) + '" data-chat-open-ficha>Ver ficha →</a></div>' +
         '</div>';
       }).join('');
@@ -1449,7 +1436,7 @@
           } else {
             var nq = normalize(q);
             items = posts.filter(function (p) {
-              return !nq || (normalize(p.title) + ' ' + normalize(p.excerpt) + ' ' + normalize(p.category)).indexOf(nq) !== -1;
+              return !nq || (normalize(p.title) + ' ' + normalize(p.category)).indexOf(nq) !== -1;
             }).slice(0, 8).map(function (p) { return { post: p, etiqueta: p.category || '' }; });
           }
           renderSearchResults(items, q, filtro);

@@ -4,10 +4,9 @@
  * Se indexan las fichas por campos útiles (nombre, especie, raza, sexo, edad,
  * tamaño, carácter, etiquetas, estado, origen...) y se puntúan las
  * coincidencias con sinónimos (gato/gata/felino, perro/cachorro, ave/pájaro,
- * evento/jornada...). El texto libre de la descripción de una ficha de animal
- * NO se usa para devolver resultados: así una palabra suelta del cuerpo no
- * hace aparecer animales que no encajan con lo pedido. En eventos e historias
- * el extracto sí se tiene en cuenta como apoyo.
+ * evento/jornada...). Ni las descripciones ni los extractos cortos se indexan:
+ * así una palabra suelta de la descripción no hace aparecer fichas que no
+ * encajan con lo pedido.
  *
  * API:
  *   window.NebakBusqueda.buscar(posts, consulta, filtro, limite)
@@ -86,9 +85,9 @@
   };
 
   // Orden de peso por campo: el título y el nombre del animal mandan.
-  var WEIGHTS = { title: 8, names: 8, species: 7, breed: 6, attrs: 5, tags: 4, category: 3, body: 1.5 };
+  var WEIGHTS = { title: 8, names: 8, species: 7, breed: 6, attrs: 5, tags: 4, category: 3 };
   // Longitud mínima para aceptar coincidencia por prefijo en cada campo.
-  var PREFIX_LEN = { title: 3, names: 3, species: 3, breed: 3, attrs: 4, tags: 4, category: 4, body: 4 };
+  var PREFIX_LEN = { title: 3, names: 3, species: 3, breed: 3, attrs: 4, tags: 4, category: 4 };
 
   function normalizar(value) {
     return String(value == null ? '' : value)
@@ -255,9 +254,10 @@
     var caracter = caracterDe(post);
     if (caracter) parts.push(caracter);
 
-    // Edad visible en título/extracto ("11 años", "4 meses") y palabras de
-    // perfil que sí describen al animal (cachorro, joven, senior, urgente...).
-    var visible = [post.title, post.excerpt].filter(Boolean).join(' ');
+    // Edad en el título ("11 años", "4 meses") y palabras de perfil que sí
+    // describen al animal (cachorro, joven, senior, urgente...) desde título y
+    // etiquetas. El extracto/descripción no se usa para buscar.
+    var visible = [post.title].filter(Boolean).join(' ');
     var ageMatch = visible.match(/\b\d+\s*(?:a[nñ]os?|meses?)\b/i);
     if (ageMatch) parts.push(ageMatch[0]);
     var raw = normalizar([visible, Array.isArray(post.tags) ? post.tags.join(' ') : post.tags].join(' '));
@@ -315,10 +315,7 @@
       breed: normalizar(breedParts.join(' ')),
       attrs: attrsPost(post),
       tags: tagsBusqueda(post),
-      category: normalizar(catBits.filter(Boolean).join(' ')),
-      // El texto libre de las fichas de animal no se indexa; en eventos e
-      // historias el extracto sirve de apoyo.
-      body: kind === 'animal' ? '' : normalizar(post.excerpt || '')
+      category: normalizar(catBits.filter(Boolean).join(' '))
     };
     if (cache) cache.set(post, index);
     return index;
