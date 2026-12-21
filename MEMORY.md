@@ -26,6 +26,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 
 ## Eventos e historias
 
+- Recuerdos: usan el mismo esquema de galería que las fichas de animales (mosaico con fotos y vídeos integrados en una sola galería, visor ampliado mixto, límite de 6 piezas con botón «+N · Ver galería»); los audios mantienen su bloque propio. `js/post-template.js?v=41`.
 - Historias: el menú principal es un desplegable con cuatro categorías (Eventos, Recuerdos, Finales felices y Prensa). Cada categoría tiene su pantalla en `/historias/<slug>/` en modo listado con filtros; Finales felices no lleva filtros y muestra una galería de imágenes con título y tipo de animal (`animalType`). «Otras historias» desaparece; `/historias/` redirige a `/historias/eventos/` y `/historias/otras-historias/` a `/historias/recuerdos/` (ambas fuera del sitemap).
 - Las pantallas de categoría no llevan el bloque de «¿Quieres adoptar o acoger?»; el panel de filtros se inyecta sin clase `.reveal` para que sea visible desde el primer render.
 - Finales felices en el backend: `animalType` (Perro, Gato u Otro) se guarda en la columna `especie`; si el origen es un animal adoptado se hereda de su ficha y es obligatorio para publicar.

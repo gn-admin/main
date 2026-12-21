@@ -659,9 +659,12 @@
     var mediaBlocks = '';
     if (ficha) {
       mediaBlocks = renderFichaMedia(pub, fallbackImage);
+    } else if (tipo === 'recuerdo') {
+      // Recuerdos: mismo esquema de galería que las fichas (mosaico con fotos
+      // y vídeos integrados en una sola galería, visor ampliado mixto, +N).
+      mediaBlocks = renderFichaMedia(pub, fallbackImage);
     } else {
-      var galleryLayout = (tipo === 'recuerdo') ? 'mosaic' : 'carousel';
-      mediaBlocks = renderGallery(pub, fallbackImage, { layout: galleryLayout }) + renderVideo(pub);
+      mediaBlocks = renderGallery(pub, fallbackImage, { layout: 'carousel' }) + renderVideo(pub);
     }
 
     var descHead = ficha
