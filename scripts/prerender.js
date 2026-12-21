@@ -101,7 +101,13 @@ function resolverDestino(siteUrl, valor) {
 function normalizarRedirect(fila) {
   if (!fila) return null;
   var slug = slugSeguro(fila.slug || fila.desde || fila.from);
-  var destino = fila.to || fila.destino || fila.nuevoSlug || fila.destinoSlug || fila.url || '';
+  // El canal puede enviar `to` con URLs "bonitas" (/historias/<slug>,
+  // /animales/<slug>) que no existen como ficheros estáticos. Si trae
+  // currentSlug/nuevoSlug se usa ese slug y se enlaza a publicaciones/<slug>.html.
+  var candidatoSlug = fila.currentSlug || fila.nuevoSlug || fila.destinoSlug || '';
+  var destino = (candidatoSlug && slugSeguro(candidatoSlug))
+    ? candidatoSlug
+    : (fila.destino || fila.to || fila.url || '');
   return { slug: slug, destino: String(destino || '').trim() };
 }
 
