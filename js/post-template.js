@@ -260,15 +260,19 @@
 
   function renderGallery(pub, fallbackImage, opts) {
     var g = pub && Array.isArray(pub.gallery) ? pub.gallery : [];
-    if (!g.length) return '';
     var options = opts || {};
     var layout = options.layout || 'carousel';
+    var extraVideos = (layout === 'mosaic' && Array.isArray(options.videos)) ? options.videos : [];
+    if (!g.length && !extraVideos.length) return '';
+    var mosaicLimit = 6;
+    var totalMosaic = g.length + extraVideos.length;
+    var visibleLimit = (layout === 'mosaic' && totalMosaic > mosaicLimit) ? (mosaicLimit - 1) : totalMosaic;
     var slides = g.map(function (item, i) {
       var src = imagen(item.src || item.image || '', fallbackImage);
       var alt = item.alt || ('Imagen ' + (i + 1));
       var cap = item.caption ? '<figcaption>' + esc(item.caption) + '</figcaption>' : '';
       var zoomIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg>';
-      var figClass = 'post-slide' + (layout === 'mosaic' ? ' post-gallery-item' : '');
+      var figClass = 'post-slide' + (layout === 'mosaic' ? ' post-gallery-item' + (i >= visibleLimit ? ' post-gallery-item--extra' : '') : '');
       return '<figure class="' + figClass + '">' +
         '<button type="button" class="post-slide-zoom" data-lightbox-open data-lightbox-index="' + i + '" aria-label="Ampliar imagen ' + (i + 1) + ' de ' + g.length + ': ' + esc(alt) + '">' +
           '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" width="1200" height="800" decoding="async">' +
@@ -278,13 +282,70 @@
     }).join('');
 
     if (layout === 'mosaic') {
-      var count = g.length;
-      var mod = count % 3;
-      var mosaicClass = 'post-gallery-mosaic post-gallery-mosaic--n' + count + (mod === 1 ? ' is-tail-1' : (mod === 2 ? ' is-tail-2' : ''));
-      var countLabel = count === 1 ? '1 foto' : (count + ' fotos');
-      return '<section class="post-section post-media-block post-media-block--gallery" aria-label="Galería de imágenes">' +
+      var imageCount = g.length;
+      var mediaIndex = imageCount;
+      var videoSlides = extraVideos.map(function (v, vi) {
+        var info = videoEmbedInfo(v.url);
+        var title = v.title || 'Vídeo';
+        var providerLabel = info.provider === 'youtube' ? 'YouTube'
+          : (info.provider === 'vimeo' ? 'Vimeo'
+            : ((info.provider === 'tiktok' || info.provider === 'tiktok-link') ? 'TikTok'
+              : ((info.provider === 'instagram' || info.provider === 'instagram-link') ? 'Instagram'
+                : ((info.provider === 'drive' || info.provider === 'file') ? 'Vídeo propio' : 'Vídeo'))));
+        var embed = info.provider === 'youtube' || info.provider === 'vimeo' || info.provider === 'tiktok' || info.provider === 'instagram' || info.provider === 'drive' || info.provider === 'file';
+        var vertical = info.provider === 'tiktok' || info.provider === 'tiktok-link' || info.provider === 'instagram' || info.provider === 'instagram-link';
+        var thumbSrc = '';
+        if (info.provider === 'youtube') {
+          var yt = info.url.match(/\/embed\/([A-Za-z0-9_-]+)/);
+          if (yt && yt[1]) thumbSrc = 'https://i.ytimg.com/vi/' + yt[1] + '/hqdefault.jpg';
+        }
+        var thumb = thumbSrc
+          ? '<img src="' + esc(thumbSrc) + '" alt="" loading="lazy" width="1200" height="800" decoding="async" onerror="this.style.display=\'none\'">'
+          : '';
+        var playIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+        var tileInner = thumb +
+          '<span class="post-gallery-video-play" aria-hidden="true"><span class="post-gallery-video-play-icon">' + playIcon + '</span></span>' +
+          '<span class="post-gallery-video-meta"><span class="post-gallery-video-kicker">' + esc(providerLabel) + '</span><span class="post-gallery-video-title">' + esc(title) + '</span></span>';
+        var note = v.note ? '<figcaption>' + esc(v.note) + '</figcaption>' : '';
+        var figClass = 'post-slide post-gallery-item post-gallery-video' + (vertical ? ' post-gallery-video--vertical' : '') + ((imageCount + vi) >= visibleLimit ? ' post-gallery-item--extra' : '');
+        if (embed) {
+          var idx = mediaIndex++;
+          var caption = title + (v.note ? ' · ' + v.note : '');
+          return '<figure class="' + figClass + '" data-media-type="video" data-video-url="' + esc(info.url) + '" data-video-provider="' + esc(info.provider) + '" data-video-title="' + esc(title) + '" data-video-caption="' + esc(caption) + '" data-video-vertical="' + (vertical ? '1' : '0') + '">' +
+            '<button type="button" class="post-slide-zoom post-gallery-video-tile post-gallery-video-tile--' + esc(info.provider) + '" data-lightbox-open data-lightbox-index="' + idx + '" aria-label="Reproducir vídeo: ' + esc(title) + '">' +
+              tileInner +
+            '</button>' + note +
+          '</figure>';
+        }
+        return '<figure class="' + figClass + '" data-media-type="link">' +
+          '<a class="post-slide-zoom post-gallery-video-tile post-gallery-video-tile--' + esc(info.provider) + '" href="' + esc(info.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Abrir vídeo (' + esc(providerLabel) + '): ' + esc(title) + '">' +
+            tileInner +
+            '<span class="post-gallery-video-open" aria-hidden="true">Abrir ↗</span>' +
+          '</a>' + note +
+        '</figure>';
+      }).join('');
+      var count = imageCount + extraVideos.length;
+      var shownCount = count > mosaicLimit ? mosaicLimit : count;
+      var mod = shownCount % 3;
+      var mosaicClass = 'post-gallery-mosaic post-gallery-mosaic--n' + shownCount + (mod === 1 ? ' is-tail-1' : (mod === 2 ? ' is-tail-2' : ''));
+      var moreTile = '';
+      if (count > mosaicLimit) {
+        var remaining = count - visibleLimit;
+        moreTile = '<figure class="post-slide post-gallery-item post-gallery-more" data-media-type="more">' +
+          '<button type="button" class="post-gallery-more-btn" data-lightbox-open data-lightbox-index="' + visibleLimit + '" aria-label="Ver ' + remaining + ' elementos más de la galería">' +
+            '<span class="post-gallery-more-count" aria-hidden="true">+' + remaining + '</span>' +
+            '<span class="post-gallery-more-label" aria-hidden="true">Ver galería</span>' +
+          '</button>' +
+        '</figure>';
+      }
+      var countParts = [];
+      if (imageCount) countParts.push(imageCount === 1 ? '1 foto' : (imageCount + ' fotos'));
+      if (extraVideos.length) countParts.push(extraVideos.length === 1 ? '1 vídeo' : (extraVideos.length + ' vídeos'));
+      var countLabel = countParts.join(' · ');
+      var sectionLabel = extraVideos.length ? 'Galería de fotos y vídeos' : 'Galería de imágenes';
+      return '<section class="post-section post-media-block post-media-block--gallery" aria-label="' + sectionLabel + '">' +
         '<div class="section-head section-head--compact"><h2>Galería</h2><p class="post-gallery-count">' + countLabel + '</p></div>' +
-        '<div class="' + mosaicClass + '" data-post-carousel>' + slides + '</div>' +
+        '<div class="' + mosaicClass + '" data-post-carousel>' + slides + videoSlides + moreTile + '</div>' +
       '</section>';
     }
 
@@ -296,6 +357,21 @@
       '<div class="section-head section-head--compact"><h2>Galería</h2></div>' +
       '<div class="post-carousel" data-post-carousel><div class="post-carousel-viewport"><div class="post-carousel-track">' + slides + '</div></div>' + controls + dots + '</div>' +
     '</section>';
+  }
+
+  // Galería unificada de las fichas de animales: fotos y vídeos en mosaico.
+  // Los audios (p. ej. reproductores de Cadena SER) siguen en su bloque.
+  function renderFichaMedia(pub, fallbackImage) {
+    var gallery = pub && Array.isArray(pub.gallery) ? pub.gallery : [];
+    var videos = getVideos(pub);
+    var embeds = videos.filter(function (v) { return !esAudio(v); });
+    var audios = videos.filter(esAudio);
+    var html = '';
+    if (gallery.length || embeds.length) {
+      html += renderGallery(pub, fallbackImage, { layout: 'mosaic', videos: embeds });
+    }
+    if (audios.length) html += renderVideo({ videos: audios });
+    return html;
   }
 
   function videoEmbedInfo(url) {
@@ -336,6 +412,22 @@
       // no se puede resolver el ID sin red, así que mostramos enlace directo.
       return { url: s, provider: 'tiktok-link' };
     }
+    // Instagram (reel, publicación o vídeo)
+    if (lower.indexOf('instagram.com') !== -1) {
+      var ig = s.match(/instagram\.com\/(reels?|p|tv)\/([A-Za-z0-9_-]+)/);
+      if (ig && ig[2]) {
+        var igKind = ig[1] === 'p' ? 'p' : (ig[1] === 'tv' ? 'tv' : 'reel');
+        return { url: 'https://www.instagram.com/' + igKind + '/' + ig[2] + '/embed/', provider: 'instagram' };
+      }
+      return { url: s, provider: 'instagram-link' };
+    }
+    // Google Drive (vídeos propios subidos desde el gestor)
+    if (lower.indexOf('drive.google.com') !== -1) {
+      var drive = s.match(/\/file\/d\/([A-Za-z0-9_-]+)/) || s.match(/[?&]id=([A-Za-z0-9_-]+)/);
+      if (drive && drive[1]) return { url: 'https://drive.google.com/file/d/' + drive[1] + '/preview', provider: 'drive' };
+    }
+    // Archivo de vídeo directo (mp4, webm, mov)
+    if (/\.(?:mp4|webm|mov)(?:[?#]|$)/i.test(s)) return { url: s, provider: 'file' };
     return { url: s, provider: 'other' };
   }
 
@@ -359,7 +451,7 @@
     var metas = videos.map(function (v) {
       var audio = esAudio(v);
       var info = videoEmbedInfo(v.url);
-      var vertical = info.provider === 'tiktok' || info.provider === 'tiktok-link';
+      var vertical = info.provider === 'tiktok' || info.provider === 'tiktok-link' || info.provider === 'instagram' || info.provider === 'instagram-link';
       return { audio: audio, info: info, vertical: vertical };
     });
     var allVertical = metas.every(function (m) { return m.vertical; });
@@ -378,11 +470,18 @@
         '</a>';
       } else {
         var safeUrl = esc(info.url);
-        var frameClass = 'post-video-frame' + (info.provider === 'tiktok' ? ' post-video-frame--tiktok' : '') + (audio ? ' post-video-frame--audio' : '');
-        var allow = info.provider === 'tiktok'
-          ? 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen'
-          : 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-        frame = '<div class="' + frameClass + '"><iframe src="' + safeUrl + '" title="' + title + '" loading="lazy" allow="' + allow + '" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>';
+        var frameClass = 'post-video-frame'
+          + ((info.provider === 'tiktok' || info.provider === 'instagram') ? ' post-video-frame--' + info.provider : '')
+          + (info.provider === 'file' ? ' post-video-frame--file' : '')
+          + (audio ? ' post-video-frame--audio' : '');
+        if (info.provider === 'file') {
+          frame = '<div class="' + frameClass + '"><video controls playsinline preload="metadata" src="' + safeUrl + '" title="' + title + '"></video></div>';
+        } else {
+          var allow = (info.provider === 'tiktok' || info.provider === 'instagram')
+            ? 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen'
+            : 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          frame = '<div class="' + frameClass + '"><iframe src="' + safeUrl + '" title="' + title + '" loading="lazy" allow="' + allow + '" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>';
+        }
       }
       return '<div class="post-video-item' + (audio ? ' post-audio-item' : '') + (meta.vertical ? ' post-video-item--tiktok' : '') + (multi ? ' post-video-item--card' : '') + '">' +
         (multi && v.title ? '<h3 class="post-video-title">' + esc(v.title) + '</h3>' : '') +
@@ -557,13 +656,11 @@
       '</header>'
     );
 
-    var hasGallery = pub && Array.isArray(pub.gallery) && pub.gallery.length;
-    var hasVideos = getVideos(pub).length > 0;
-    var galleryLayout = (tipo === 'recuerdo') ? 'mosaic' : 'carousel';
     var mediaBlocks = '';
-    if (ficha && hasGallery && hasVideos) {
-      mediaBlocks = '<div class="post-media-grid">' + renderGallery(pub, fallbackImage, { layout: galleryLayout }) + renderVideo(pub) + '</div>';
+    if (ficha) {
+      mediaBlocks = renderFichaMedia(pub, fallbackImage);
     } else {
+      var galleryLayout = (tipo === 'recuerdo') ? 'mosaic' : 'carousel';
       mediaBlocks = renderGallery(pub, fallbackImage, { layout: galleryLayout }) + renderVideo(pub);
     }
 
@@ -649,19 +746,58 @@
       dot.classList.toggle('active', on);
       if (on) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
     });
+    syncLightboxVideo();
+  }
+
+  // Solo la diapositiva activa tiene iframe: al cambiar de diapositiva se
+  // quita el vídeo anterior y se detiene la reproducción.
+  function syncLightboxVideo() {
+    if (!lightboxEl) return;
+    Array.prototype.forEach.call(lightboxEl.querySelectorAll('[data-video-slide]'), function (holder) {
+      var active = (parseInt(holder.getAttribute('data-video-slide'), 10) || 0) === lightboxState.idx;
+      var media = holder.querySelector('iframe, video');
+      if (active && !media) {
+        var provider = holder.getAttribute('data-video-provider') || '';
+        if (provider === 'file') {
+          var vid = document.createElement('video');
+          vid.src = holder.getAttribute('data-video-url') || '';
+          vid.controls = true;
+          vid.setAttribute('playsinline', '');
+          vid.setAttribute('preload', 'metadata');
+          holder.appendChild(vid);
+        } else {
+          var f = document.createElement('iframe');
+          f.src = holder.getAttribute('data-video-url') || '';
+          f.title = holder.getAttribute('data-video-title') || 'Vídeo';
+          var allow = provider === 'tiktok'
+            ? 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen'
+            : 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          f.setAttribute('allow', allow);
+          f.setAttribute('allowfullscreen', '');
+          f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          holder.appendChild(f);
+        }
+      } else if (!active && media) {
+        holder.removeChild(media);
+      }
+    });
   }
 
   function renderLightbox() {
     var parts = lightboxParts();
     var items = lightboxState.items;
     if (!parts.track) return;
-    parts.track.innerHTML = items.map(function (item) {
+    parts.track.innerHTML = items.map(function (item, i) {
+      if (item.type === 'video') {
+        return '<figure class="post-lightbox-slide post-lightbox-slide--video"><div class="post-lightbox-video' + (item.vertical ? ' post-lightbox-video--vertical' : '') + '" data-video-slide="' + i + '" data-video-url="' + esc(item.url) + '" data-video-provider="' + esc(item.provider || '') + '" data-video-title="' + esc(item.title || '') + '"></div></figure>';
+      }
       return '<figure class="post-lightbox-slide"><img src="' + esc(item.src) + '" alt="' + esc(item.alt) + '" width="1200" height="800" decoding="async"></figure>';
     }).join('');
     if (parts.dialog) parts.dialog.classList.toggle('is-single', items.length <= 1);
     if (parts.dots) {
-      parts.dots.innerHTML = items.length > 1 ? items.map(function (_, i) {
-        return '<button type="button" class="post-lightbox-dot" data-lightbox-dot="' + i + '" aria-label="Imagen ' + (i + 1) + '"></button>';
+      parts.dots.innerHTML = items.length > 1 ? items.map(function (item, i) {
+        var label = item.type === 'video' ? ('Vídeo ' + (i + 1)) : ('Imagen ' + (i + 1));
+        return '<button type="button" class="post-lightbox-dot" data-lightbox-dot="' + i + '" aria-label="Ver ' + label + '"></button>';
       }).join('') : '';
     }
     goLightbox(lightboxState.idx);
@@ -697,10 +833,24 @@
     var slides = Array.prototype.slice.call(carousel.querySelectorAll('.post-slide'));
     var items = [];
     slides.forEach(function (slide) {
+      var mediaType = slide.getAttribute('data-media-type');
+      if (mediaType === 'link' || mediaType === 'more') return;
+      if (mediaType === 'video') {
+        items.push({
+          type: 'video',
+          url: slide.getAttribute('data-video-url') || '',
+          provider: slide.getAttribute('data-video-provider') || '',
+          title: slide.getAttribute('data-video-title') || 'Vídeo',
+          caption: slide.getAttribute('data-video-caption') || slide.getAttribute('data-video-title') || '',
+          vertical: slide.getAttribute('data-video-vertical') === '1'
+        });
+        return;
+      }
       var img = slide.querySelector('img');
       if (!img) return;
       var cap = slide.querySelector('figcaption');
       items.push({
+        type: 'image',
         src: img.getAttribute('src') || '',
         alt: img.getAttribute('alt') || '',
         caption: cap ? String(cap.textContent || '').trim() : ''
@@ -728,6 +878,9 @@
     el.classList.remove('is-open');
     el.setAttribute('aria-hidden', 'true');
     if (document.body) document.body.classList.remove('post-lightbox-open');
+    Array.prototype.forEach.call(el.querySelectorAll('[data-video-slide] iframe, [data-video-slide] video'), function (f) {
+      if (f.parentNode) f.parentNode.removeChild(f);
+    });
     var carousel = lightboxState.carousel;
     var trigger = lightboxState.trigger;
     if (carousel && typeof carousel.__postCarouselGo === 'function') carousel.__postCarouselGo(lightboxState.idx);
@@ -764,9 +917,12 @@
         // no conviene abrir el modal en ese caso.
         if (carousel.__postCarouselSwipeAt && Date.now() - carousel.__postCarouselSwipeAt < 500) return;
         e.preventDefault();
-        var slide = opener.closest('.post-slide');
-        var slides = Array.prototype.slice.call(carousel.querySelectorAll('.post-slide'));
-        var index = slide ? slides.indexOf(slide) : (parseInt(opener.getAttribute('data-lightbox-index'), 10) || 0);
+        var index = parseInt(opener.getAttribute('data-lightbox-index'), 10);
+        if (isNaN(index)) {
+          var slide = opener.closest('.post-slide');
+          var slides = Array.prototype.slice.call(carousel.querySelectorAll('.post-slide'));
+          index = slide ? slides.indexOf(slide) : 0;
+        }
         openLightbox(carousel, index, opener);
         return;
       }
