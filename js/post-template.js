@@ -282,8 +282,8 @@
       var mod = count % 3;
       var mosaicClass = 'post-gallery-mosaic post-gallery-mosaic--n' + count + (mod === 1 ? ' is-tail-1' : (mod === 2 ? ' is-tail-2' : ''));
       var countLabel = count === 1 ? '1 foto' : (count + ' fotos');
-      return '<section class="post-section post-media-block post-media-block--gallery" aria-label="Galer?a de im?genes">' +
-        '<div class="section-head section-head--compact"><h2>Galer?a</h2><p class="post-gallery-count">' + countLabel + '</p></div>' +
+      return '<section class="post-section post-media-block post-media-block--gallery" aria-label="Galería de imágenes">' +
+        '<div class="section-head section-head--compact"><h2>Galería</h2><p class="post-gallery-count">' + countLabel + '</p></div>' +
         '<div class="' + mosaicClass + '" data-post-carousel>' + slides + '</div>' +
       '</section>';
     }
@@ -291,9 +291,9 @@
     var dots = g.length > 1 ? '<div class="post-carousel-dots" role="tablist" aria-label="Seleccionar imagen">' + g.map(function (_, i) {
       return '<button type="button" class="post-carousel-dot' + (i === 0 ? ' active' : '') + '" data-index="' + i + '" aria-label="Imagen ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>';
     }).join('') + '</div>' : '';
-    var controls = g.length > 1 ? '<div class="post-carousel-controls"><button type="button" class="post-carousel-btn" data-dir="-1" aria-label="Imagen anterior">?</button><button type="button" class="post-carousel-btn" data-dir="1" aria-label="Imagen siguiente">?</button></div>' : '';
-    return '<section class="post-section post-media-block" aria-label="Galer?a de im?genes">' +
-      '<div class="section-head section-head--compact"><h2>Galer?a</h2></div>' +
+    var controls = g.length > 1 ? '<div class="post-carousel-controls"><button type="button" class="post-carousel-btn" data-dir="-1" aria-label="Imagen anterior">‹</button><button type="button" class="post-carousel-btn" data-dir="1" aria-label="Imagen siguiente">›</button></div>' : '';
+    return '<section class="post-section post-media-block" aria-label="Galería de imágenes">' +
+      '<div class="section-head section-head--compact"><h2>Galería</h2></div>' +
       '<div class="post-carousel" data-post-carousel><div class="post-carousel-viewport"><div class="post-carousel-track">' + slides + '</div></div>' + controls + dots + '</div>' +
     '</section>';
   }
@@ -326,14 +326,14 @@
       for (var i = 0; i < rest2.length; i++) { if (/[0-9]/.test(rest2.charAt(i))) digits += rest2.charAt(i); else break; }
       if (digits) return { url: 'https://player.vimeo.com/video/' + digits, provider: 'vimeo' };
     }
-    // TikTok (v?deo o foto)
+    // TikTok (vídeo o foto)
     if (lower.indexOf('tiktok.com') !== -1) {
       var tMatch = s.match(/\/(?:video|photo|embed\/v2)\/(\d+)/);
       if (tMatch && tMatch[1]) return { url: 'https://www.tiktok.com/embed/v2/' + tMatch[1], provider: 'tiktok' };
       var qMatch = s.match(/[?&]item_id=(\d+)/);
       if (qMatch && qMatch[1]) return { url: 'https://www.tiktok.com/embed/v2/' + qMatch[1], provider: 'tiktok' };
       // Enlace corto (vm.tiktok.com / vt.tiktok.com) o formato no reconocido:
-      // no se puede resolver el ID sin red, as? que mostramos enlace directo.
+      // no se puede resolver el ID sin red, así que mostramos enlace directo.
       return { url: s, provider: 'tiktok-link' };
     }
     return { url: s, provider: 'other' };
@@ -358,14 +358,14 @@
     var items = videos.map(function (v, i) {
       var audio = esAudio(v);
       var info = videoEmbedInfo(v.url);
-      var title = esc(v.title || ((audio ? 'Audio ' : 'V?deo ') + (i + 1)));
+      var title = esc(v.title || ((audio ? 'Audio ' : 'Vídeo ') + (i + 1)));
       var note = v.note ? '<p class="post-video-note">' + esc(v.note) + '</p>' : '';
       var frame;
       if (info.provider === 'tiktok-link') {
         var safeLink = esc(info.url);
         frame = '<a class="post-video-external post-video-external--tiktok" href="' + safeLink + '" target="_blank" rel="noopener noreferrer">' +
           '<span class="post-video-external-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.3 0 .59.04.88.1V9.01a6.33 6.33 0 0 0-.88-.06 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.02-.06z"/></svg></span>' +
-          '<span class="post-video-external-body"><span class="post-video-external-kicker">TikTok</span><span class="post-video-external-title">Ver v?deo en TikTok</span><span class="post-video-external-cta">Abrir ?</span></span>' +
+          '<span class="post-video-external-body"><span class="post-video-external-kicker">TikTok</span><span class="post-video-external-title">Ver vídeo en TikTok</span><span class="post-video-external-cta">Abrir ↗</span></span>' +
         '</a>';
       } else {
         var safeUrl = esc(info.url);
@@ -379,7 +379,7 @@
         (videos.length > 1 && v.title ? '<h3 class="post-video-title">' + esc(v.title) + '</h3>' : '') +
         frame + note + '</div>';
     }).join('');
-    var heading = allAudio ? (videos.length > 1 ? 'Audios' : 'Audio') : (someAudio ? 'V?deos y audio' : (videos.length > 1 ? 'V?deos' : 'V?deo'));
+    var heading = allAudio ? (videos.length > 1 ? 'Audios' : 'Audio') : (someAudio ? 'Vídeos y audio' : (videos.length > 1 ? 'Vídeos' : 'Vídeo'));
     return '<section class="post-section post-media-block" aria-label="' + heading + '">' +
       '<div class="section-head section-head--compact"><h2>' + heading + '</h2></div>' +
       '<div class="post-videos' + (videos.length > 1 ? ' post-videos--multi' : '') + '">' + items + '</div>' +

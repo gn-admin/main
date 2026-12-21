@@ -1183,7 +1183,7 @@ body.post-lightbox-open { overflow: hidden; }
   font-size: 1.1rem;
 }
 
-/* Galer?a mosaico (recuerdos) */
+/* Galería mosaico (recuerdos) */
 .post-gallery-count { margin: .15rem 0 0; font-size: .88rem; color: var(--ink-soft); font-weight: 600; }
 .post-gallery-mosaic { display: grid; gap: .65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .post-gallery-mosaic .post-slide { min-width: 0; margin: 0; min-height: 0; }
@@ -1208,7 +1208,7 @@ body.post-lightbox-open { overflow: hidden; }
   .post-gallery-mosaic.is-tail-2 .post-gallery-item:last-child img { aspect-ratio: 16 / 9; }
 }
 
-/* V?deo TikTok / externo */
+/* Vídeo TikTok / externo */
 .post-video-frame--tiktok { aspect-ratio: 9 / 16; max-width: 340px; margin-inline: auto; }
 .post-video-item--tiktok { justify-items: center; }
 .post-video-item--tiktok .post-video-frame { width: min(100%, 340px); }
