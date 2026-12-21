@@ -145,7 +145,7 @@ function jsonLd(post, canonical, siteUrl) {
     '@graph': [principal, breadcrumb]
   };
   return '<script type="application/ld+json">' +
-    JSON.stringify(datos).replace(/</g, '\u003c') +
+    JSON.stringify(datos).replace(/</g, '\\u003c') +
     '</script>';
 }
 
@@ -232,7 +232,7 @@ function generarHtml(post, pagina, shell, siteUrl, relacionadas) {
   );
   html = html.replace(
     '</body>',
-    '<script src="../js/post-template.js?v=36"></script>\n' +
+    '<script src="../js/post-template.js?v=37"></script>\n' +
     '<script>PostTemplate.initCarousels(document);</script>\n\n' +
     '</body>'
   );
@@ -287,7 +287,7 @@ function paginaRedirect(destino) {
     '  <meta name="robots" content="noindex,follow">\n' +
     '  <link rel="canonical" href="' + url + '">\n' +
     '  <meta http-equiv="refresh" content="0; url=' + url + '">\n' +
-    '  <link rel="stylesheet" href="../css/main.css?v=48">\n' +
+    '  <link rel="stylesheet" href="../css/main.css?v=53">\n' +
     '  <script>location.replace(' + json + ');</script>\n' +
     '</head>\n<body>\n' +
     '  <main id="contenido" class="section"><div class="container" style="max-width:720px">\n' +

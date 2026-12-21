@@ -16,6 +16,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const tiktokLinks = require('./tiktok-links.js');
 
 const RAIZ = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(RAIZ, 'data');
@@ -196,6 +197,11 @@ async function exportar() {
     }
   }
   const posts = listado.items.concat(finalesFelices);
+
+  // Resuelve enlaces cortos de TikTok para que el cliente pueda embeberlos.
+  if (!FIXTURE) {
+    try { await tiktokLinks.resolverVideosEnPosts(posts); } catch (err) { avisos.push("tiktok-links: " + err.message); }
+  }
 
   const publicaciones = {
     generatedAt: new Date().toISOString(),

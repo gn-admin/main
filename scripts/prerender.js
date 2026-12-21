@@ -20,6 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const paginasMod = require(path.join(__dirname, 'prerender-paginas.js'));
+const tiktokLinks = require('./tiktok-links.js');
 
 const RAIZ = path.resolve(__dirname, '..');
 const SITE_POR_DEFECTO = 'https://www.gruponebak.net';
@@ -593,6 +594,15 @@ async function main(argv) {
     fixture: args.fixture,
     consultar: consultarEscritura
   });
+  if (!args.fixture) {
+    try {
+      var tiktokCache = new Map();
+      await Promise.all((datos.publicaciones || []).map(function (pub) { return tiktokLinks.resolverVideosEnPost(pub, tiktokCache); }));
+      await Promise.all(Object.keys(detalles).map(function (slug) { return tiktokLinks.resolverVideosEnPost(detalles[slug], tiktokCache); }));
+    } catch (err) {
+      // Si falla la resolución se conserva la URL original.
+    }
+  }
   var shell = fs.readFileSync(path.join(RAIZ, 'post', 'index.html'), 'utf8').replace(/\.\.\/js\//g, 'js/');
   var porSlug = {};
   datos.publicaciones.forEach(function (pub) { porSlug[pub.slug] = pub; });

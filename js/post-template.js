@@ -258,35 +258,50 @@
       }).join('') + '</div></section>';
   }
 
-  function renderGallery(pub, fallbackImage) {
+  function renderGallery(pub, fallbackImage, opts) {
     var g = pub && Array.isArray(pub.gallery) ? pub.gallery : [];
     if (!g.length) return '';
+    var options = opts || {};
+    var layout = options.layout || 'carousel';
     var slides = g.map(function (item, i) {
       var src = imagen(item.src || item.image || '', fallbackImage);
       var alt = item.alt || ('Imagen ' + (i + 1));
       var cap = item.caption ? '<figcaption>' + esc(item.caption) + '</figcaption>' : '';
       var zoomIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg>';
-      return '<figure class="post-slide">' +
+      var figClass = 'post-slide' + (layout === 'mosaic' ? ' post-gallery-item' : '');
+      return '<figure class="' + figClass + '">' +
         '<button type="button" class="post-slide-zoom" data-lightbox-open data-lightbox-index="' + i + '" aria-label="Ampliar imagen ' + (i + 1) + ' de ' + g.length + ': ' + esc(alt) + '">' +
           '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" width="1200" height="800" decoding="async">' +
           '<span class="post-slide-zoom-hint" aria-hidden="true">' + zoomIcon + '</span>' +
         '</button>' + cap +
       '</figure>';
     }).join('');
+
+    if (layout === 'mosaic') {
+      var count = g.length;
+      var mod = count % 3;
+      var mosaicClass = 'post-gallery-mosaic post-gallery-mosaic--n' + count + (mod === 1 ? ' is-tail-1' : (mod === 2 ? ' is-tail-2' : ''));
+      var countLabel = count === 1 ? '1 foto' : (count + ' fotos');
+      return '<section class="post-section post-media-block post-media-block--gallery" aria-label="Galer?a de im?genes">' +
+        '<div class="section-head section-head--compact"><h2>Galer?a</h2><p class="post-gallery-count">' + countLabel + '</p></div>' +
+        '<div class="' + mosaicClass + '" data-post-carousel>' + slides + '</div>' +
+      '</section>';
+    }
+
     var dots = g.length > 1 ? '<div class="post-carousel-dots" role="tablist" aria-label="Seleccionar imagen">' + g.map(function (_, i) {
       return '<button type="button" class="post-carousel-dot' + (i === 0 ? ' active' : '') + '" data-index="' + i + '" aria-label="Imagen ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>';
     }).join('') + '</div>' : '';
-    var controls = g.length > 1 ? '<div class="post-carousel-controls"><button type="button" class="post-carousel-btn" data-dir="-1" aria-label="Imagen anterior">‹</button><button type="button" class="post-carousel-btn" data-dir="1" aria-label="Imagen siguiente">›</button></div>' : '';
-    return '<section class="post-section post-media-block" aria-label="Galería de imágenes">' +
-      '<div class="section-head section-head--compact"><h2>Galería</h2></div>' +
+    var controls = g.length > 1 ? '<div class="post-carousel-controls"><button type="button" class="post-carousel-btn" data-dir="-1" aria-label="Imagen anterior">?</button><button type="button" class="post-carousel-btn" data-dir="1" aria-label="Imagen siguiente">?</button></div>' : '';
+    return '<section class="post-section post-media-block" aria-label="Galer?a de im?genes">' +
+      '<div class="section-head section-head--compact"><h2>Galer?a</h2></div>' +
       '<div class="post-carousel" data-post-carousel><div class="post-carousel-viewport"><div class="post-carousel-track">' + slides + '</div></div>' + controls + dots + '</div>' +
     '</section>';
   }
 
-
-  function toEmbedUrl(url) {
+  function videoEmbedInfo(url) {
     var s = String(url == null ? '' : url).trim();
     var lower = s.toLowerCase();
+    // YouTube
     var ytId = '';
     if (lower.indexOf('youtu') !== -1) {
       var idx;
@@ -301,17 +316,27 @@
         ytId = (stop === -1 ? rest : rest.slice(0, stop)).trim();
       }
     }
-    if (ytId) return 'https://www.youtube-nocookie.com/embed/' + ytId + '?rel=0';
-    // vimeo
+    if (ytId) return { url: 'https://www.youtube-nocookie.com/embed/' + ytId + '?rel=0', provider: 'youtube' };
+    // Vimeo
     if (lower.indexOf('vimeo.com') !== -1) {
       var vi = lower.indexOf('vimeo.com/') + 'vimeo.com/'.length;
-      if (lower.slice(vi, vi+6) === 'video/') vi += 6;
+      if (lower.slice(vi, vi + 6) === 'video/') vi += 6;
       var rest2 = s.slice(vi);
       var digits = '';
-      for (var i=0;i<rest2.length;i++){ if (/[0-9]/.test(rest2.charAt(i))) digits += rest2.charAt(i); else break; }
-      if (digits) return 'https://player.vimeo.com/video/' + digits;
+      for (var i = 0; i < rest2.length; i++) { if (/[0-9]/.test(rest2.charAt(i))) digits += rest2.charAt(i); else break; }
+      if (digits) return { url: 'https://player.vimeo.com/video/' + digits, provider: 'vimeo' };
     }
-    return s;
+    // TikTok (v?deo o foto)
+    if (lower.indexOf('tiktok.com') !== -1) {
+      var tMatch = s.match(/\/(?:video|photo|embed\/v2)\/(\d+)/);
+      if (tMatch && tMatch[1]) return { url: 'https://www.tiktok.com/embed/v2/' + tMatch[1], provider: 'tiktok' };
+      var qMatch = s.match(/[?&]item_id=(\d+)/);
+      if (qMatch && qMatch[1]) return { url: 'https://www.tiktok.com/embed/v2/' + qMatch[1], provider: 'tiktok' };
+      // Enlace corto (vm.tiktok.com / vt.tiktok.com) o formato no reconocido:
+      // no se puede resolver el ID sin red, as? que mostramos enlace directo.
+      return { url: s, provider: 'tiktok-link' };
+    }
+    return { url: s, provider: 'other' };
   }
 
   function getVideos(pub) {
@@ -332,15 +357,29 @@
     var someAudio = videos.some(esAudio);
     var items = videos.map(function (v, i) {
       var audio = esAudio(v);
-      var safeUrl = esc(toEmbedUrl(v.url));
-      var title = esc(v.title || ((audio ? 'Audio ' : 'Vídeo ') + (i + 1)));
+      var info = videoEmbedInfo(v.url);
+      var title = esc(v.title || ((audio ? 'Audio ' : 'V?deo ') + (i + 1)));
       var note = v.note ? '<p class="post-video-note">' + esc(v.note) + '</p>' : '';
-      return '<div class="post-video-item' + (audio ? ' post-audio-item' : '') + '">' +
+      var frame;
+      if (info.provider === 'tiktok-link') {
+        var safeLink = esc(info.url);
+        frame = '<a class="post-video-external post-video-external--tiktok" href="' + safeLink + '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="post-video-external-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.3 0 .59.04.88.1V9.01a6.33 6.33 0 0 0-.88-.06 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.02-.06z"/></svg></span>' +
+          '<span class="post-video-external-body"><span class="post-video-external-kicker">TikTok</span><span class="post-video-external-title">Ver v?deo en TikTok</span><span class="post-video-external-cta">Abrir ?</span></span>' +
+        '</a>';
+      } else {
+        var safeUrl = esc(info.url);
+        var frameClass = 'post-video-frame' + (info.provider === 'tiktok' ? ' post-video-frame--tiktok' : '') + (audio ? ' post-video-frame--audio' : '');
+        var allow = info.provider === 'tiktok'
+          ? 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen'
+          : 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        frame = '<div class="' + frameClass + '"><iframe src="' + safeUrl + '" title="' + title + '" loading="lazy" allow="' + allow + '" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>';
+      }
+      return '<div class="post-video-item' + (audio ? ' post-audio-item' : '') + (info.provider === 'tiktok' || info.provider === 'tiktok-link' ? ' post-video-item--tiktok' : '') + '">' +
         (videos.length > 1 && v.title ? '<h3 class="post-video-title">' + esc(v.title) + '</h3>' : '') +
-        '<div class="post-video-frame"><iframe src="' + safeUrl + '" title="' + title + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>' +
-        note + '</div>';
+        frame + note + '</div>';
     }).join('');
-    var heading = allAudio ? (videos.length > 1 ? 'Audios' : 'Audio') : (someAudio ? 'Vídeos y audio' : (videos.length > 1 ? 'Vídeos' : 'Vídeo'));
+    var heading = allAudio ? (videos.length > 1 ? 'Audios' : 'Audio') : (someAudio ? 'V?deos y audio' : (videos.length > 1 ? 'V?deos' : 'V?deo'));
     return '<section class="post-section post-media-block" aria-label="' + heading + '">' +
       '<div class="section-head section-head--compact"><h2>' + heading + '</h2></div>' +
       '<div class="post-videos' + (videos.length > 1 ? ' post-videos--multi' : '') + '">' + items + '</div>' +
@@ -506,11 +545,12 @@
 
     var hasGallery = pub && Array.isArray(pub.gallery) && pub.gallery.length;
     var hasVideos = getVideos(pub).length > 0;
+    var galleryLayout = (tipo === 'recuerdo') ? 'mosaic' : 'carousel';
     var mediaBlocks = '';
     if (ficha && hasGallery && hasVideos) {
-      mediaBlocks = '<div class="post-media-grid">' + renderGallery(pub, fallbackImage) + renderVideo(pub) + '</div>';
+      mediaBlocks = '<div class="post-media-grid">' + renderGallery(pub, fallbackImage, { layout: galleryLayout }) + renderVideo(pub) + '</div>';
     } else {
-      mediaBlocks = renderGallery(pub, fallbackImage) + renderVideo(pub);
+      mediaBlocks = renderGallery(pub, fallbackImage, { layout: galleryLayout }) + renderVideo(pub);
     }
 
     var descHead = ficha

@@ -1182,6 +1182,48 @@ body.post-lightbox-open { overflow: hidden; }
   border-radius: 0 12px 12px 0;
   font-size: 1.1rem;
 }
+
+/* Galer?a mosaico (recuerdos) */
+.post-gallery-count { margin: .15rem 0 0; font-size: .88rem; color: var(--ink-soft); font-weight: 600; }
+.post-gallery-mosaic { display: grid; gap: .65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.post-gallery-mosaic .post-slide { min-width: 0; margin: 0; min-height: 0; }
+.post-gallery-mosaic .post-slide-zoom { height: 100%; display: block; }
+.post-gallery-mosaic .post-slide img { aspect-ratio: 4 / 3; width: 100%; height: 100%; object-fit: cover; display: block; }
+.post-gallery-mosaic.post-gallery-mosaic--n1 { grid-template-columns: 1fr; }
+.post-gallery-mosaic.post-gallery-mosaic--n1 .post-slide img { aspect-ratio: 16 / 9; max-height: 560px; }
+@media (max-width: 719px) {
+  .post-gallery-mosaic.post-gallery-mosaic--n2 .post-slide img { aspect-ratio: 3 / 4; }
+  .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-item:first-child,
+  .post-gallery-mosaic.is-tail-1 .post-gallery-item:last-child { grid-column: span 2; }
+  .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-item:first-child img,
+  .post-gallery-mosaic.is-tail-1 .post-gallery-item:last-child img { aspect-ratio: 16 / 9; }
+}
+@media (min-width: 720px) {
+  .post-gallery-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+  .post-gallery-mosaic.post-gallery-mosaic--n1 { grid-template-columns: 1fr; }
+  .post-gallery-mosaic.post-gallery-mosaic--n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .post-gallery-mosaic.post-gallery-mosaic--n2 .post-slide img { aspect-ratio: 4 / 5; }
+  .post-gallery-mosaic.post-gallery-mosaic--n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .post-gallery-mosaic.is-tail-2 .post-gallery-item:last-child { grid-column: span 2; }
+  .post-gallery-mosaic.is-tail-2 .post-gallery-item:last-child img { aspect-ratio: 16 / 9; }
+}
+
+/* V?deo TikTok / externo */
+.post-video-frame--tiktok { aspect-ratio: 9 / 16; max-width: 340px; margin-inline: auto; }
+.post-video-item--tiktok { justify-items: center; }
+.post-video-item--tiktok .post-video-frame { width: min(100%, 340px); }
+.post-video-item--tiktok .post-video-note { max-width: 340px; }
+.post-video-external { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.1rem; border-radius: 16px; border: 1px solid var(--border); background: linear-gradient(180deg,#fff,#fbfdfc); color: var(--ink); text-decoration: none; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.post-video-external:hover { transform: translateY(-1px); box-shadow: var(--shadow); border-color: #d7e7de; text-decoration: none; }
+.post-video-external-icon { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: #111; color: #fff; flex: 0 0 auto; }
+.post-video-external-body { display: grid; gap: .1rem; min-width: 0; }
+.post-video-external-kicker { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.post-video-external-title { font-size: 1rem; font-weight: 800; color: var(--ink); }
+.post-video-external-cta { font-size: .88rem; font-weight: 700; color: var(--brand-dark); }
+@media (max-width: 640px) {
+  .post-video-frame--tiktok { max-width: 100%; }
+  .post-video-item--tiktok .post-video-frame, .post-video-item--tiktok .post-video-note { max-width: 100%; width: 100%; }
+}
 /* Personalidad de eventos y recuerdos */
 .post-hero-story--evento {
   border-radius: 22px 22px 52px 22px;
