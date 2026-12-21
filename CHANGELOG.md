@@ -2,6 +2,11 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-21
+
+- Descripciones de publicaciones: el saneado del canal publico (Apps Script, `WebPublicaciones.gs`) conserva ya las etiquetas y estilos inline habituales del gestor (`div`, `span`, `article`, `aside`, `h1`, `mark`, `dl/dt/dd`, `section` y propiedades como `background-color`, `box-shadow`, `font-family`, `grid`, `transform`, `transition`, `max-width`, etc.). Se mantienen las restricciones de seguridad: sin `script`/`style`/`iframe`/formularios, sin eventos `on*`, sin `url()`, `expression()`, `!important` ni posicionamiento. Los estilos de las descripciones existentes se aplican de nuevo en la web sin tocar el HTML guardado.
+- Backend Apps Script: version 374 activa en GN-Backend. El siguiente deploy de Pages actualiza `data/publicaciones.json` y las fichas prerenderizadas.
+
 ## 2026-12-19
 
 - Inicio: se retiran del hero los pills «Adopción responsable», «Control de colonias felinas (CES)» y «Casas de acogida»; se mantiene el botón «Ver eventos e historias» que baja a `#eventos-e-historias`.

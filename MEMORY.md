@@ -17,6 +17,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - El deploy ejecuta la exportacion con `--soft` antes del prerender.
 - Fichas prerenderizadas en build por `scripts/prerender.js` + `scripts/prerender-paginas.js`.
 - `data/blog-posts.json` sigue siendo fuente rica de historias; `data/animal-posts.json` y `data/blog-list.json` se eliminaron por no estar referenciados.
+- Descripciones HTML del gestor: el backend (`WebPublicaciones.gs`, `webSanearHtml`/`webSanearEstiloInline`) conserva una lista blanca amplia de etiquetas y propiedades inline seguras (incluida `background-color`, fuentes, rejillas, sombras y transformaciones) para que la web muestre los estilos aplicados en el gestor. No permite scripts, hojas `<style>`, iframes, formularios, atributos `on*`, `url()`, `expression()`, `!important` ni `position`.
 
 ## Fichas de animales
 
