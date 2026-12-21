@@ -355,9 +355,18 @@
     if (!videos.length) return '';
     var allAudio = videos.every(esAudio);
     var someAudio = videos.some(esAudio);
-    var items = videos.map(function (v, i) {
+    var multi = videos.length > 1;
+    var metas = videos.map(function (v) {
       var audio = esAudio(v);
       var info = videoEmbedInfo(v.url);
+      var vertical = info.provider === 'tiktok' || info.provider === 'tiktok-link';
+      return { audio: audio, info: info, vertical: vertical };
+    });
+    var allVertical = metas.every(function (m) { return m.vertical; });
+    var items = videos.map(function (v, i) {
+      var meta = metas[i];
+      var audio = meta.audio;
+      var info = meta.info;
       var title = esc(v.title || ((audio ? 'Audio ' : 'Vídeo ') + (i + 1)));
       var note = v.note ? '<p class="post-video-note">' + esc(v.note) + '</p>' : '';
       var frame;
@@ -375,14 +384,19 @@
           : 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         frame = '<div class="' + frameClass + '"><iframe src="' + safeUrl + '" title="' + title + '" loading="lazy" allow="' + allow + '" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>';
       }
-      return '<div class="post-video-item' + (audio ? ' post-audio-item' : '') + (info.provider === 'tiktok' || info.provider === 'tiktok-link' ? ' post-video-item--tiktok' : '') + '">' +
-        (videos.length > 1 && v.title ? '<h3 class="post-video-title">' + esc(v.title) + '</h3>' : '') +
+      return '<div class="post-video-item' + (audio ? ' post-audio-item' : '') + (meta.vertical ? ' post-video-item--tiktok' : '') + (multi ? ' post-video-item--card' : '') + '">' +
+        (multi && v.title ? '<h3 class="post-video-title">' + esc(v.title) + '</h3>' : '') +
         frame + note + '</div>';
     }).join('');
     var heading = allAudio ? (videos.length > 1 ? 'Audios' : 'Audio') : (someAudio ? 'Vídeos y audio' : (videos.length > 1 ? 'Vídeos' : 'Vídeo'));
-    return '<section class="post-section post-media-block" aria-label="' + heading + '">' +
-      '<div class="section-head section-head--compact"><h2>' + heading + '</h2></div>' +
-      '<div class="post-videos' + (videos.length > 1 ? ' post-videos--multi' : '') + '">' + items + '</div>' +
+    var countLabel = multi ? (videos.length + (allAudio ? ' audios' : ' vídeos')) : '';
+    var multiClass = multi
+      ? ' post-videos--multi post-videos--gallery ' + (allVertical ? 'post-videos--reels' : 'post-videos--grid')
+      : '';
+    return '<section class="post-section post-media-block' + (multi ? ' post-media-block--videos' : '') + '" aria-label="' + heading + '">' +
+      '<div class="section-head section-head--compact"><h2>' + heading + '</h2>' +
+      (countLabel ? '<p class="post-video-count">' + countLabel + '</p>' : '') + '</div>' +
+      '<div class="post-videos' + multiClass + '">' + items + '</div>' +
     '</section>';
   }
 

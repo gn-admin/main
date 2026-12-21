@@ -1224,6 +1224,37 @@ body.post-lightbox-open { overflow: hidden; }
   .post-video-frame--tiktok { max-width: 100%; }
   .post-video-item--tiktok .post-video-frame, .post-video-item--tiktok .post-video-note { max-width: 100%; width: 100%; }
 }
+
+/* Galería de vídeos (cuando hay varias piezas) */
+.post-video-count { margin: .15rem 0 0; font-size: .88rem; color: var(--ink-soft); font-weight: 600; }
+.post-videos--gallery { gap: .9rem; }
+.post-videos--gallery .post-video-item {
+  display: flex; flex-direction: column; align-items: stretch; gap: .55rem;
+  min-width: 0; padding: .65rem; border-radius: 20px;
+  border: 1px solid var(--border); background: #fff;
+  box-shadow: 0 12px 28px rgba(43,42,36,.08);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.post-videos--gallery .post-video-title { font-size: .92rem; font-weight: 700; line-height: 1.25; margin: 0 .15rem; }
+.post-videos--gallery .post-video-note { margin: 0 .15rem .15rem; font-size: .85rem; }
+.post-videos--gallery .post-video-frame { border-radius: 14px; }
+.post-videos--gallery .post-video-external { width: 100%; }
+.post-videos--gallery .post-video-item--tiktok { align-items: center; }
+.post-videos--gallery .post-video-item--tiktok .post-video-title,
+.post-videos--gallery .post-video-item--tiktok .post-video-note { text-align: center; }
+.post-videos--reels { grid-template-columns: repeat(auto-fit, minmax(210px, 280px)); justify-content: center; align-items: start; }
+.post-videos--reels .post-video-item--card { width: 100%; }
+.post-videos--reels .post-video-item--tiktok .post-video-frame { width: 100%; max-width: 100%; }
+.post-videos--grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
+.post-videos--grid .post-video-item--tiktok .post-video-frame { width: 100%; max-width: 250px; }
+.post-videos--grid .post-video-item--tiktok .post-video-external { max-width: 300px; margin-inline: auto; }
+@media (max-width: 719px) {
+  .post-videos--gallery { gap: .7rem; }
+  .post-videos--gallery .post-video-item { padding: .5rem; border-radius: 16px; }
+}
+@media (max-width: 420px) {
+  .post-videos--reels { grid-template-columns: minmax(0, 280px); }
+}
 /* Personalidad de eventos y recuerdos */
 .post-hero-story--evento {
   border-radius: 22px 22px 52px 22px;
