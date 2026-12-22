@@ -265,26 +265,51 @@
     var extraVideos = (layout === 'mosaic' && Array.isArray(options.videos)) ? options.videos : [];
     if (!g.length && !extraVideos.length) return '';
     var mosaicLimit = 6;
-    var totalMosaic = g.length + extraVideos.length;
-    var visibleLimit = (layout === 'mosaic' && totalMosaic > mosaicLimit) ? (mosaicLimit - 1) : totalMosaic;
-    var slides = g.map(function (item, i) {
-      var src = imagen(item.src || item.image || '', fallbackImage);
-      var alt = item.alt || ('Imagen ' + (i + 1));
-      var cap = item.caption ? '<figcaption>' + esc(item.caption) + '</figcaption>' : '';
-      var zoomIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg>';
-      var figClass = 'post-slide' + (layout === 'mosaic' ? ' post-gallery-item' + (i >= visibleLimit ? ' post-gallery-item--extra' : '') : '');
-      return '<figure class="' + figClass + '">' +
-        '<button type="button" class="post-slide-zoom" data-lightbox-open data-lightbox-index="' + i + '" aria-label="Ampliar imagen ' + (i + 1) + ' de ' + g.length + ': ' + esc(alt) + '">' +
-          '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" width="1200" height="800" decoding="async">' +
-          '<span class="post-slide-zoom-hint" aria-hidden="true">' + zoomIcon + '</span>' +
-        '</button>' + cap +
-      '</figure>';
-    }).join('');
+    var zoomIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg>';
+    function ordenNum(valor) {
+      if (valor === undefined || valor === null || valor === '') return null;
+      var n = Number(valor);
+      return isFinite(n) ? n : null;
+    }
 
     if (layout === 'mosaic') {
-      var imageCount = g.length;
-      var mediaIndex = imageCount;
-      var videoSlides = extraVideos.map(function (v, vi) {
+      // Fotos y vídeos comparten una sola lista ordenada por `order`. Sin
+      // `order` en un vídeo, queda al final (como antes). Empate: foto antes
+      // que vídeo y, dentro de cada tipo, el orden original.
+      var piezas = [];
+      g.forEach(function (item, i) {
+        var o = ordenNum(item && item.order);
+        piezas.push({ tipo: 'foto', idx: i, order: o === null ? i : o, item: item || {} });
+      });
+      extraVideos.forEach(function (v, vi) {
+        var o = ordenNum(v && v.order);
+        piezas.push({ tipo: 'video', idx: vi, order: o === null ? (1e9 + vi) : o, item: v || {} });
+      });
+      piezas.sort(function (a, b) {
+        if (a.order !== b.order) return a.order - b.order;
+        if (a.tipo !== b.tipo) return a.tipo === 'foto' ? -1 : 1;
+        return a.idx - b.idx;
+      });
+      var count = piezas.length;
+      var visibleLimit = count > mosaicLimit ? (mosaicLimit - 1) : count;
+      var mediaIndex = 0;
+      var playIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+      var piezasHtml = piezas.map(function (pz, pos) {
+        var extraCls = pos >= visibleLimit ? ' post-gallery-item--extra' : '';
+        if (pz.tipo === 'foto') {
+          var item = pz.item;
+          var src = imagen(item.src || item.image || '', fallbackImage);
+          var alt = item.alt || ('Imagen ' + (pz.idx + 1));
+          var cap = item.caption ? '<figcaption>' + esc(item.caption) + '</figcaption>' : '';
+          var idxLb = mediaIndex++;
+          return '<figure class="post-slide post-gallery-item' + extraCls + '">' +
+            '<button type="button" class="post-slide-zoom" data-lightbox-open data-lightbox-index="' + idxLb + '" aria-label="Ampliar imagen ' + (pz.idx + 1) + ' de ' + g.length + ': ' + esc(alt) + '">' +
+              '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="' + (pos === 0 ? 'eager' : 'lazy') + '" width="1200" height="800" decoding="async">' +
+              '<span class="post-slide-zoom-hint" aria-hidden="true">' + zoomIcon + '</span>' +
+            '</button>' + cap +
+          '</figure>';
+        }
+        var v = pz.item;
         var info = videoEmbedInfo(v.url);
         var title = v.title || 'Vídeo';
         var providerLabel = info.provider === 'youtube' ? 'YouTube'
@@ -302,12 +327,11 @@
         var thumb = thumbSrc
           ? '<img src="' + esc(thumbSrc) + '" alt="" loading="lazy" width="1200" height="800" decoding="async" onerror="this.style.display=\'none\'">'
           : '';
-        var playIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
         var tileInner = thumb +
           '<span class="post-gallery-video-play" aria-hidden="true"><span class="post-gallery-video-play-icon">' + playIcon + '</span></span>' +
           '<span class="post-gallery-video-meta"><span class="post-gallery-video-kicker">' + esc(providerLabel) + '</span><span class="post-gallery-video-title">' + esc(title) + '</span></span>';
         var note = v.note ? '<figcaption>' + esc(v.note) + '</figcaption>' : '';
-        var figClass = 'post-slide post-gallery-item post-gallery-video' + (vertical ? ' post-gallery-video--vertical' : '') + ((imageCount + vi) >= visibleLimit ? ' post-gallery-item--extra' : '');
+        var figClass = 'post-slide post-gallery-item post-gallery-video' + (vertical ? ' post-gallery-video--vertical' : '') + extraCls;
         if (embed) {
           var idx = mediaIndex++;
           var caption = title + (v.note ? ' · ' + v.note : '');
@@ -324,7 +348,6 @@
           '</a>' + note +
         '</figure>';
       }).join('');
-      var count = imageCount + extraVideos.length;
       var shownCount = count > mosaicLimit ? mosaicLimit : count;
       var mod = shownCount % 3;
       var mosaicClass = 'post-gallery-mosaic post-gallery-mosaic--n' + shownCount + (mod === 1 ? ' is-tail-1' : (mod === 2 ? ' is-tail-2' : ''));
@@ -332,23 +355,34 @@
       if (count > mosaicLimit) {
         var remaining = count - visibleLimit;
         moreTile = '<figure class="post-slide post-gallery-item post-gallery-more" data-media-type="more">' +
-          '<button type="button" class="post-gallery-more-btn" data-lightbox-open data-lightbox-index="' + visibleLimit + '" aria-label="Ver ' + remaining + ' elementos más de la galería">' +
+          '<button type="button" class="post-gallery-more-btn" data-gallery-expand aria-label="Mostrar ' + remaining + (remaining === 1 ? ' elemento más' : ' elementos más') + ' de la galería">' +
             '<span class="post-gallery-more-count" aria-hidden="true">+' + remaining + '</span>' +
             '<span class="post-gallery-more-label" aria-hidden="true">Ver galería</span>' +
           '</button>' +
         '</figure>';
       }
       var countParts = [];
-      if (imageCount) countParts.push(imageCount === 1 ? '1 foto' : (imageCount + ' fotos'));
+      if (g.length) countParts.push(g.length === 1 ? '1 foto' : (g.length + ' fotos'));
       if (extraVideos.length) countParts.push(extraVideos.length === 1 ? '1 vídeo' : (extraVideos.length + ' vídeos'));
       var countLabel = countParts.join(' · ');
       var sectionLabel = extraVideos.length ? 'Galería de fotos y vídeos' : 'Galería de imágenes';
       return '<section class="post-section post-media-block post-media-block--gallery" aria-label="' + sectionLabel + '">' +
         '<div class="section-head section-head--compact"><h2>Galería</h2><p class="post-gallery-count">' + countLabel + '</p></div>' +
-        '<div class="' + mosaicClass + '" data-post-carousel>' + slides + videoSlides + moreTile + '</div>' +
+        '<div class="' + mosaicClass + '" data-post-carousel>' + piezasHtml + moreTile + '</div>' +
       '</section>';
     }
 
+    var slides = g.map(function (item, i) {
+      var src = imagen(item.src || item.image || '', fallbackImage);
+      var alt = item.alt || ('Imagen ' + (i + 1));
+      var cap = item.caption ? '<figcaption>' + esc(item.caption) + '</figcaption>' : '';
+      return '<figure class="post-slide">' +
+        '<button type="button" class="post-slide-zoom" data-lightbox-open data-lightbox-index="' + i + '" aria-label="Ampliar imagen ' + (i + 1) + ' de ' + g.length + ': ' + esc(alt) + '">' +
+          '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" width="1200" height="800" decoding="async">' +
+          '<span class="post-slide-zoom-hint" aria-hidden="true">' + zoomIcon + '</span>' +
+        '</button>' + cap +
+      '</figure>';
+    }).join('');
     var dots = g.length > 1 ? '<div class="post-carousel-dots" role="tablist" aria-label="Seleccionar imagen">' + g.map(function (_, i) {
       return '<button type="button" class="post-carousel-dot' + (i === 0 ? ' active' : '') + '" data-index="' + i + '" aria-label="Imagen ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>';
     }).join('') + '</div>' : '';
@@ -907,12 +941,36 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 
+  // Botón «+N · Ver galería»: muestra todas las piezas ocultas en el propio
+  // mosaico y quita el botón. Después cada pieza se abre en el visor ampliado.
+  function expandMosaic(btn) {
+    var mosaic = btn && btn.closest ? btn.closest('.post-gallery-mosaic') : null;
+    if (!mosaic) return;
+    var extras = Array.prototype.slice.call(mosaic.querySelectorAll('.post-gallery-item--extra'));
+    extras.forEach(function (el) { el.classList.remove('post-gallery-item--extra'); });
+    var more = btn.closest('.post-gallery-more');
+    if (more && more.parentNode) more.parentNode.removeChild(more);
+    var total = mosaic.querySelectorAll('.post-gallery-item').length;
+    var cls = mosaic.className.split(/\s+/).filter(function (c) {
+      return !!c && !/^post-gallery-mosaic--n\d+$/.test(c) && c !== 'is-tail-1' && c !== 'is-tail-2' && c !== 'is-expanded' && c !== 'is-expanded-odd';
+    });
+    cls.push('post-gallery-mosaic--n' + total, 'is-expanded');
+    if (total % 3 === 1) cls.push('is-tail-1');
+    else if (total % 3 === 2) cls.push('is-tail-2');
+    if (total % 2 === 1) cls.push('is-expanded-odd');
+    mosaic.className = cls.join(' ');
+    var first = extras[0] ? extras[0].querySelector('[data-lightbox-open], a') : null;
+    if (first && typeof first.focus === 'function') { try { first.focus(); } catch (e) {} }
+  }
+
   function bindLightboxEvents() {
     if (typeof document === 'undefined' || document.__postLightboxEvents) return;
     document.__postLightboxEvents = true;
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+      var expander = t.closest('[data-gallery-expand]');
+      if (expander) { e.preventDefault(); expandMosaic(expander); return; }
       var opener = t.closest('[data-lightbox-open]');
       if (opener) {
         var carousel = opener.closest('[data-post-carousel]');

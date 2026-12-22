@@ -1186,17 +1186,24 @@ body.post-lightbox-open { overflow: hidden; }
 /* Galería mosaico (recuerdos) */
 .post-gallery-count { margin: .15rem 0 0; font-size: .88rem; color: var(--ink-soft); font-weight: 600; }
 .post-gallery-mosaic { display: grid; gap: .65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.post-gallery-mosaic .post-slide { min-width: 0; margin: 0; min-height: 0; }
+.post-gallery-mosaic .post-slide { min-width: 0; margin: 0; min-height: 0; align-self: start; }
 .post-gallery-mosaic .post-slide-zoom { height: 100%; display: block; }
 .post-gallery-mosaic .post-slide img { aspect-ratio: 4 / 3; width: 100%; height: 100%; object-fit: cover; display: block; }
 .post-gallery-mosaic.post-gallery-mosaic--n1 { grid-template-columns: 1fr; }
 .post-gallery-mosaic.post-gallery-mosaic--n1 .post-slide img { aspect-ratio: 16 / 9; max-height: 560px; }
 @media (max-width: 719px) {
   .post-gallery-mosaic.post-gallery-mosaic--n2 .post-slide img { aspect-ratio: 3 / 4; }
-  .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-item:first-child,
-  .post-gallery-mosaic.is-tail-1 .post-gallery-item:last-child { grid-column: span 2; }
+  /* Los vídeos verticales (TikTok, Instagram) nunca ocupan dos columnas:
+     mantienen formato vertical en su celda. */
+  .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-item:first-child:not(.post-gallery-video--vertical),
+  .post-gallery-mosaic.is-tail-1:not(.is-expanded) .post-gallery-item:last-child:not(.post-gallery-video--vertical) { grid-column: span 2; }
   .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-item:first-child img,
-  .post-gallery-mosaic.is-tail-1 .post-gallery-item:last-child img { aspect-ratio: 16 / 9; }
+  .post-gallery-mosaic.is-tail-1:not(.is-expanded) .post-gallery-item:last-child img { aspect-ratio: 16 / 9; }
+  /* Mosaico expandido («Ver galería»): en 2 columnas, si el total es impar la
+     última pieza ocupa las dos columnas. */
+  .post-gallery-mosaic.is-expanded.is-expanded-odd .post-gallery-item:last-child:not(.post-gallery-video--vertical) { grid-column: span 2; }
+  .post-gallery-mosaic.is-expanded.is-expanded-odd .post-gallery-item:last-child:not(.post-gallery-video--vertical) img,
+  .post-gallery-mosaic.is-expanded.is-expanded-odd .post-gallery-item:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
 }
 @media (min-width: 720px) {
   .post-gallery-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
@@ -1204,8 +1211,13 @@ body.post-lightbox-open { overflow: hidden; }
   .post-gallery-mosaic.post-gallery-mosaic--n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .post-gallery-mosaic.post-gallery-mosaic--n2 .post-slide img { aspect-ratio: 4 / 5; }
   .post-gallery-mosaic.post-gallery-mosaic--n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .post-gallery-mosaic.is-tail-2 .post-gallery-item:last-child { grid-column: span 2; }
+  .post-gallery-mosaic.is-tail-2 .post-gallery-item:last-child:not(.post-gallery-video--vertical) { grid-column: span 2; }
   .post-gallery-mosaic.is-tail-2 .post-gallery-item:last-child img { aspect-ratio: 16 / 9; }
+  /* Mosaico expandido: en 3 columnas, si el resto es 1 la última pieza ocupa
+     dos columnas (las filas de 3 ya quedan completas). */
+  .post-gallery-mosaic.is-expanded.is-tail-1 .post-gallery-item:last-child:not(.post-gallery-video--vertical) { grid-column: span 2; }
+  .post-gallery-mosaic.is-expanded.is-tail-1 .post-gallery-item:last-child:not(.post-gallery-video--vertical) img,
+  .post-gallery-mosaic.is-expanded.is-tail-1 .post-gallery-item:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
 }
 
 /* Vídeos en la galería mosaico (fichas de animales) */
@@ -1219,11 +1231,15 @@ body.post-lightbox-open { overflow: hidden; }
 .post-gallery-video-tile { text-decoration: none; background: linear-gradient(135deg,#2f3a28,#5c6f4b); aspect-ratio: 4 / 3; }
 .post-gallery-mosaic.post-gallery-mosaic--n1 .post-gallery-video-tile { aspect-ratio: 16 / 9; }
 @media (max-width: 719px) {
-  .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-video:first-child .post-gallery-video-tile,
-  .post-gallery-mosaic.is-tail-1 .post-gallery-video:last-child .post-gallery-video-tile { aspect-ratio: 16 / 9; }
+  /* En móvil, el vídeo vertical mantiene formato vertical en su celda. */
+  .post-gallery-mosaic .post-gallery-video--vertical .post-gallery-video-tile { aspect-ratio: 4 / 5; }
+  .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-video:first-child:not(.post-gallery-video--vertical) .post-gallery-video-tile,
+  .post-gallery-mosaic.is-tail-1:not(.is-expanded) .post-gallery-video:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
+  .post-gallery-mosaic.is-expanded.is-expanded-odd .post-gallery-video:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
 }
 @media (min-width: 720px) {
-  .post-gallery-mosaic.is-tail-2 .post-gallery-video:last-child .post-gallery-video-tile { aspect-ratio: 16 / 9; }
+  .post-gallery-mosaic.is-tail-2 .post-gallery-video:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
+  .post-gallery-mosaic.is-expanded.is-tail-1 .post-gallery-video:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
 }
 .post-gallery-video-tile img { opacity: .9; }
 .post-gallery-video-play { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
