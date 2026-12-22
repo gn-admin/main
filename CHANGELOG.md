@@ -4,6 +4,7 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
 ## 2026-12-22
 
+- Recuerdos · Tipo de recuerdo: en el gestor, el formulario de recuerdos añade la casilla «Es un recuerdo por un evento o momento que salió bien». El canal público envía el atributo `recuerdoTipo` (`evento` o `fallecimiento`; por defecto `fallecimiento`). En la ficha, los recuerdos de evento muestran el epígrafe «Así lo vivimos» y los de fallecimiento mantienen «Siempre en el recuerdo». La descripción de `/historias/recuerdos/` y sus metadatos pasan a ser neutros (sin dar a entender que todos son por fallecimiento). El recuerdo «Así vivimos nuestra primera Pop-Up de Adopciones» queda marcado como evento. Versiones: `post-template.js?v=42`.
 - Galería ampliada (visor): se corrige el desajuste de flechas y contenido en escritorio, tablet y móvil. La zona de la galería ya no se ensancha más que el diálogo; las flechas quedan dentro de los bordes y la foto o el vídeo se centra y se ajusta al espacio disponible. Versión: `main.css?v=56`.
 
 ## 2026-12-21

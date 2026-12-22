@@ -596,6 +596,7 @@
     var fromParam = opts.from;
     var ficha = isFichaPost(post);
     var tipo = tipoEditorial(post);
+    var esRecuerdoEvento = tipo === 'recuerdo' && String((post && post.recuerdoTipo) || '').toLowerCase() === 'evento';
     var tipoClase = tipo === 'evento' ? ' post-sheet--evento' : (tipo === 'recuerdo' ? ' post-sheet--recuerdo' : '');
     var heroClase = 'post-hero-story' + (tipo === 'evento' ? ' post-hero-story--evento' : (tipo === 'recuerdo' ? ' post-hero-story--recuerdo' : ''));
     var eyebrowHistoria = tipo === 'evento' ? 'Evento' : (tipo === 'recuerdo' ? 'Recuerdo' : (post.category || 'Historia'));
@@ -672,7 +673,7 @@
       : (tipo === 'evento'
         ? '<div class="section-head section-head--compact"><h2>Sobre el evento</h2></div>'
         : (tipo === 'recuerdo'
-          ? '<div class="section-head section-head--compact"><h2>Siempre en el recuerdo</h2></div>'
+          ? '<div class="section-head section-head--compact"><h2>' + (esRecuerdoEvento ? 'Así lo vivimos' : 'Siempre en el recuerdo') + '</h2></div>'
           : '<div class="section-head section-head--compact"><h2>La historia</h2></div>'));
     var relatedHtml = opts.related ? renderRelated(post, opts.related, {
       fallbackImage: fallbackImage,
