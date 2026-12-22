@@ -2,10 +2,14 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-22
+
+- Galería ampliada (visor): se corrige el desajuste de flechas y contenido en escritorio, tablet y móvil. La zona de la galería ya no se ensancha más que el diálogo; las flechas quedan dentro de los bordes y la foto o el vídeo se centra y se ajusta al espacio disponible. Versión: `main.css?v=56`.
+
 ## 2026-12-21
 
 - Recuerdos · Galería: los recuerdos pasan a usar el mismo esquema de galería que las fichas de animales (mosaico con fotos y vídeos integrados en una sola galería, visor ampliado mixto, límite de 6 piezas con botón «+N · Ver galería»). Los audios mantienen su bloque propio. Versiones: `post-template.js?v=41`.
-- Fichas de animales · Galería: la galería de fotos pasa del carrusel al mosaico de recuerdos (2 columnas en móvil, 3 en escritorio, con visor ampliado). Los vídeos de la ficha se integran como piezas de la misma galería: miniatura con botón de reproducción para YouTube (miniatura automática), Vimeo, TikTok, Instagram (reels y publicaciones) y vídeos propios (Drive o archivo directo mp4/webm/mov), y enlace externo para TikTok corto u otros; el visor ampliado reproduce el vídeo y comparte navegación con las fotos. Si la galería tiene más de 6 piezas, solo se muestran 5 más un botón «+N · Ver galería» que abre el visor con todas (así la ficha no crece en exceso). Los audios (p. ej. Cadena SER) mantienen su bloque propio. Versiones: `main.css?v=55`, `post-template.js?v=40`.
+- Fichas de animales · Galería: la galería de fotos pasa del carrusel al mosaico de recuerdos (2 columnas en móvil, 3 en escritorio, con visor ampliado). Los vídeos de la ficha se integran como piezas de la misma galería: miniatura con botón de reproducción para YouTube (miniatura automática), Vimeo, TikTok, Instagram (reels y publicaciones) y vídeos propios (Drive o archivo directo mp4/webm/mov), y enlace externo para TikTok corto u otros; el visor ampliado reproduce el vídeo y comparte navegación con las fotos. Si la galería tiene más de 6 piezas, solo se muestran 5 más un botón «+N · Ver galería» que abre el visor con todas (así la ficha no crece en exceso). Los audios (p. ej. Cadena SER) mantienen su bloque propio. Versiones: `main.css?v=56`, `post-template.js?v=40`.
 - Descripciones de publicaciones: el saneado del canal publico (Apps Script, `WebPublicaciones.gs`) conserva ya las etiquetas y estilos inline habituales del gestor (`div`, `span`, `article`, `aside`, `h1`, `mark`, `dl/dt/dd`, `section` y propiedades como `background-color`, `box-shadow`, `font-family`, `grid`, `transform`, `transition`, `max-width`, etc.). Se mantienen las restricciones de seguridad: sin `script`/`style`/`iframe`/formularios, sin eventos `on*`, sin `url()`, `expression()`, `!important` ni posicionamiento. Los estilos de las descripciones existentes se aplican de nuevo en la web sin tocar el HTML guardado.
 - Backend Apps Script: version 374 activa en GN-Backend. El siguiente deploy de Pages actualiza `data/publicaciones.json` y las fichas prerenderizadas.
 
