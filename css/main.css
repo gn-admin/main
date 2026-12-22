@@ -1183,7 +1183,11 @@ body.post-lightbox-open { overflow: hidden; }
   font-size: 1.1rem;
 }
 
-/* Galería mosaico (recuerdos) */
+/* Galería mosaico: 2 columnas en móvil y 3 en escritorio, con un ancho
+   máximo de 1000 px para que las fotos no salgan gigantes en pantallas
+   anchas. Cada número de piezas tiene una disposición sin huecos:
+   2 y 4 → filas de 2; 3 y 6 → filas de 3; 5 → 3 arriba y 2 abajo;
+   expandida → última pieza centrada (resto 1) o fila de 2 (resto 2). */
 .post-gallery-count { margin: .15rem 0 0; font-size: .88rem; color: var(--ink-soft); font-weight: 600; }
 .post-gallery-mosaic { display: grid; gap: .65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .post-gallery-mosaic .post-slide { min-width: 0; margin: 0; min-height: 0; align-self: start; }
@@ -1192,13 +1196,17 @@ body.post-lightbox-open { overflow: hidden; }
 .post-gallery-mosaic.post-gallery-mosaic--n1 { grid-template-columns: 1fr; }
 .post-gallery-mosaic.post-gallery-mosaic--n1 .post-slide img { aspect-ratio: 16 / 9; max-height: 560px; }
 @media (max-width: 719px) {
-  .post-gallery-mosaic.post-gallery-mosaic--n2 .post-slide img { aspect-ratio: 3 / 4; }
-  /* Los vídeos verticales (TikTok, Instagram) nunca ocupan dos columnas:
-     mantienen formato vertical en su celda. */
+  .post-gallery-mosaic.post-gallery-mosaic--n2 .post-slide img,
+  .post-gallery-mosaic.post-gallery-mosaic--n2 .post-gallery-video-tile { aspect-ratio: 4 / 5; }
+  /* 3 piezas: la primera ocupa toda la fila (16:9) y las otras dos comparten
+     fila. 5 piezas: 2×2 y la quinta ocupa toda la fila. Los vídeos verticales
+     (TikTok, Instagram) nunca ocupan dos columnas: mantienen su formato. */
   .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-item:first-child:not(.post-gallery-video--vertical),
-  .post-gallery-mosaic.is-tail-1:not(.is-expanded) .post-gallery-item:last-child:not(.post-gallery-video--vertical) { grid-column: span 2; }
-  .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-item:first-child img,
-  .post-gallery-mosaic.is-tail-1:not(.is-expanded) .post-gallery-item:last-child img { aspect-ratio: 16 / 9; }
+  .post-gallery-mosaic.post-gallery-mosaic--n5 .post-gallery-item:last-child:not(.post-gallery-video--vertical) { grid-column: span 2; }
+  .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-item:first-child:not(.post-gallery-video--vertical) img,
+  .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-item:first-child:not(.post-gallery-video--vertical) .post-gallery-video-tile,
+  .post-gallery-mosaic.post-gallery-mosaic--n5 .post-gallery-item:last-child:not(.post-gallery-video--vertical) img,
+  .post-gallery-mosaic.post-gallery-mosaic--n5 .post-gallery-item:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
   /* Mosaico expandido («Ver galería»): en 2 columnas, si el total es impar la
      última pieza ocupa las dos columnas. */
   .post-gallery-mosaic.is-expanded.is-expanded-odd .post-gallery-item:last-child:not(.post-gallery-video--vertical) { grid-column: span 2; }
@@ -1206,18 +1214,25 @@ body.post-lightbox-open { overflow: hidden; }
   .post-gallery-mosaic.is-expanded.is-expanded-odd .post-gallery-item:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
 }
 @media (min-width: 720px) {
-  .post-gallery-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
-  .post-gallery-mosaic.post-gallery-mosaic--n1 { grid-template-columns: 1fr; }
-  .post-gallery-mosaic.post-gallery-mosaic--n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .post-gallery-mosaic.post-gallery-mosaic--n2 .post-slide img { aspect-ratio: 4 / 5; }
-  .post-gallery-mosaic.post-gallery-mosaic--n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .post-gallery-mosaic.is-tail-2 .post-gallery-item:last-child:not(.post-gallery-video--vertical) { grid-column: span 2; }
-  .post-gallery-mosaic.is-tail-2 .post-gallery-item:last-child img { aspect-ratio: 16 / 9; }
-  /* Mosaico expandido: en 3 columnas, si el resto es 1 la última pieza ocupa
-     dos columnas (las filas de 3 ya quedan completas). */
-  .post-gallery-mosaic.is-expanded.is-tail-1 .post-gallery-item:last-child:not(.post-gallery-video--vertical) { grid-column: span 2; }
-  .post-gallery-mosaic.is-expanded.is-tail-1 .post-gallery-item:last-child:not(.post-gallery-video--vertical) img,
-  .post-gallery-mosaic.is-expanded.is-tail-1 .post-gallery-item:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
+  /* El título «Galería» y el mosaico comparten el mismo ancho y centro. */
+  .post-media-block--gallery { width: 100%; max-width: 1000px; margin-inline: auto; }
+  .post-media-block--gallery:has(.post-gallery-mosaic--n1) { max-width: 760px; }
+  .post-gallery-mosaic { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .85rem; width: 100%; max-width: 1000px; margin-inline: auto; }
+  .post-gallery-mosaic .post-gallery-item { grid-column: span 2; }
+  .post-gallery-mosaic.post-gallery-mosaic--n1 { grid-template-columns: 1fr; max-width: 760px; }
+  .post-gallery-mosaic.post-gallery-mosaic--n1 .post-gallery-item { grid-column: auto; }
+  .post-gallery-mosaic.post-gallery-mosaic--n2 .post-gallery-item,
+  .post-gallery-mosaic.post-gallery-mosaic--n4 .post-gallery-item { grid-column: span 3; }
+  /* Filas finales de 2 piezas (5 piezas o mosaico expandido con resto 2):
+     se centran con el mismo tamaño que las demás, sin ensanchar ni dejar
+     huecos. */
+  .post-gallery-mosaic.post-gallery-mosaic--n5 .post-gallery-item:nth-child(4),
+  .post-gallery-mosaic.is-expanded.is-tail-2 .post-gallery-item:nth-last-child(2) { grid-column: 2 / span 2; }
+  .post-gallery-mosaic.post-gallery-mosaic--n5 .post-gallery-item:nth-child(5),
+  .post-gallery-mosaic.is-expanded.is-tail-2 .post-gallery-item:last-child { grid-column: 4 / span 2; }
+  /* Mosaico expandido con resto 1: la última pieza queda centrada y con el
+     mismo tamaño que las demás, sin una fila coja. */
+  .post-gallery-mosaic.is-expanded.is-tail-1 .post-gallery-item:last-child { grid-column: 3 / 5; }
 }
 
 /* Vídeos en la galería mosaico (fichas de animales) */
@@ -1233,13 +1248,6 @@ body.post-lightbox-open { overflow: hidden; }
 @media (max-width: 719px) {
   /* En móvil, el vídeo vertical mantiene formato vertical en su celda. */
   .post-gallery-mosaic .post-gallery-video--vertical .post-gallery-video-tile { aspect-ratio: 4 / 5; }
-  .post-gallery-mosaic.post-gallery-mosaic--n3 .post-gallery-video:first-child:not(.post-gallery-video--vertical) .post-gallery-video-tile,
-  .post-gallery-mosaic.is-tail-1:not(.is-expanded) .post-gallery-video:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
-  .post-gallery-mosaic.is-expanded.is-expanded-odd .post-gallery-video:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
-}
-@media (min-width: 720px) {
-  .post-gallery-mosaic.is-tail-2 .post-gallery-video:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
-  .post-gallery-mosaic.is-expanded.is-tail-1 .post-gallery-video:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
 }
 .post-gallery-video-tile img { opacity: .9; }
 .post-gallery-video-play { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
