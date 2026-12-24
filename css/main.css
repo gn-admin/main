@@ -1183,9 +1183,9 @@ body.post-lightbox-open { overflow: hidden; }
   font-size: 1.1rem;
 }
 
-/* Galería mosaico: 2 columnas en móvil y 3 en escritorio, con un ancho
-   máximo de 1000 px para que las fotos no salgan gigantes en pantallas
-   anchas. Cada número de piezas tiene una disposición sin huecos:
+/* Galería mosaico: 2 columnas en móvil y 3 en escritorio, con el mismo
+   ancho y alineación que el resto de secciones. Cada número de piezas
+   tiene una disposición sin huecos:
    2 y 4 → filas de 2; 3 y 6 → filas de 3; 5 → 3 arriba y 2 abajo;
    expandida → última pieza centrada (resto 1) o fila de 2 (resto 2). */
 .post-gallery-count { margin: .15rem 0 0; font-size: .88rem; color: var(--ink-soft); font-weight: 600; }
@@ -1214,12 +1214,11 @@ body.post-lightbox-open { overflow: hidden; }
   .post-gallery-mosaic.is-expanded.is-expanded-odd .post-gallery-item:last-child:not(.post-gallery-video--vertical) .post-gallery-video-tile { aspect-ratio: 16 / 9; }
 }
 @media (min-width: 720px) {
-  /* El título «Galería» y el mosaico comparten el mismo ancho y centro. */
-  .post-media-block--gallery { width: 100%; max-width: 1000px; margin-inline: auto; }
-  .post-media-block--gallery:has(.post-gallery-mosaic--n1) { max-width: 760px; }
-  .post-gallery-mosaic { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .85rem; width: 100%; max-width: 1000px; margin-inline: auto; }
+  /* El título «Galería» y el mosaico ocupan el mismo ancho que las demás
+     secciones y se alinean a su borde izquierdo. */
+  .post-gallery-mosaic { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .85rem; width: 100%; }
   .post-gallery-mosaic .post-gallery-item { grid-column: span 2; }
-  .post-gallery-mosaic.post-gallery-mosaic--n1 { grid-template-columns: 1fr; max-width: 760px; }
+  .post-gallery-mosaic.post-gallery-mosaic--n1 { grid-template-columns: 1fr; }
   .post-gallery-mosaic.post-gallery-mosaic--n1 .post-gallery-item { grid-column: auto; }
   .post-gallery-mosaic.post-gallery-mosaic--n2 .post-gallery-item,
   .post-gallery-mosaic.post-gallery-mosaic--n4 .post-gallery-item { grid-column: span 3; }

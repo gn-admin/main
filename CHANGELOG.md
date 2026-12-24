@@ -2,6 +2,10 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-24
+
+- Galería en mosaico · Ancho y alineación: en escritorio la sección de galería y su mosaico ocupan el mismo ancho que las demás secciones y se alinean a su borde izquierdo; se eliminan el límite de 1000 px (760 px con una sola pieza) y el centrado automático. El diseño del mosaico y su orden no cambian. Versión: `main.css?v=59`.
+
 ## 2026-12-22
 
 - Galería en mosaico · Tamaño y armonía: el mosaico de las fichas se limita a 1000 px de ancho y se centra en escritorio (760 px si hay una sola pieza), con el título «Galería» alineado a su borde. Las fotos bajan de tamaño (3 columnas de 324 px y filas de 2 de 493 px, antes 379 y 574 px) y las galerías de 2 piezas pasan de formato vertical 4:5 a 4:3. Cada número de piezas se reparte sin huecos: 2 y 4 en filas de 2; 3 y 6 en filas de 3; 5 con 3 arriba y 2 centradas abajo; en el mosaico expandido, la fila final de 1 o 2 piezas se centra con el mismo tamaño. En móvil, las galerías de 4 piezas ya no dejan una celda vacía y las de 2 usan 4:5. Versión: `main.css?v=58`.
