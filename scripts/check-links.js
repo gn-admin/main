@@ -37,7 +37,10 @@ for (const file of htmlFiles) {
     if (!url || isExternal(url)) continue;
     const limpio = url.split('#')[0].split('?')[0];
     if (!limpio) continue;
-    const destino = path.resolve(path.dirname(file), limpio);
+    // Las rutas que empiezan por "/" son de la raíz del sitio, no del disco.
+    const destino = limpio.startsWith('/')
+      ? path.join(root, limpio.replace(/^\/+/, ''))
+      : path.resolve(path.dirname(file), limpio);
     if (!fs.existsSync(destino)) {
       errores.push(path.relative(root, file) + ' -> ' + url);
     }
