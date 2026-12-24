@@ -1,4 +1,18 @@
-﻿:root {
+﻿@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url('../assets/fonts/montserrat-latin.woff2') format('woff2');
+}
+:root {
   --brand: #338627;
   --brand-dark: #2f7a22;
   --brand-deep: #245417;

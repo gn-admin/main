@@ -95,7 +95,8 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 
 ## Paginas legales
 
-- `politicas-de-cookies/` explica cookies y almacenamiento local: preferencia en `nebak-cookie-consent-v2`, Google Fonts/Maps, reCAPTCHA, EmailJS, Google Forms y enlaces a redes sociales, con su duracion y como gestionarlas.
+- `politicas-de-cookies/` explica cookies y almacenamiento local: aviso informativo en `nebak-cookie-consent-v2` (sin cookies analíticas ni de marketing ni modal de opciones), fuentes propias en `assets/fonts/`, Google Maps, reCAPTCHA y EmailJS (estos dos solo al interactuar con formularios), Google Forms y enlaces a redes sociales.
+- `data/publicaciones-home.json` es una copia ligera (sin contenido ni metadatos) que genera `scripts/exportar-datos.js` para la portada; está ignorada en git y el chat/secciones siguen usando `data/publicaciones.json`.
 - `politica-de-privacidad/` detalla el tratamiento de datos: responsable, datos por canal, bases legales, Google Forms, destinatarios, transferencias, conservacion y derechos. Sustituye a `copia-de-politica-de-cookies/`, que redirige a la nueva ruta.
 - El banner solo guarda la preferencia; no carga analitica ni marketing de terceros mientras no se activen.
 

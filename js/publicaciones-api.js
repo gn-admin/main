@@ -19,6 +19,7 @@ var PublicacionesAPI = (function () {
 
   var LOCAL_DATA_URL = 'data/blog-posts.json';
   var STATIC_DATA_URL = 'data/publicaciones.json';
+  var STATIC_HOME_URL = 'data/publicaciones-home.json';
   var STATIC_TAXONOMIAS_URL = 'data/taxonomias.json';
 
   var FALLBACK_IMAGE = 'assets/images/brand/logo.jpg';
@@ -109,6 +110,8 @@ var PublicacionesAPI = (function () {
   var realBySlug = {};      // slug -> sección real que lo sirvió
   var staticData = null;    // { posts, site } de data/publicaciones.json
   var staticPending = null;
+  var homeStaticData = null; // { posts, site } de data/publicaciones-home.json
+  var homeStaticPending = null;
 
   // ---------- configuración ----------
 
@@ -300,6 +303,60 @@ var PublicacionesAPI = (function () {
       return result;
     });
     return staticPending;
+  }
+
+  // Portada: JSON ligero con solo los campos que usan marquesina, carrusel e
+  // historias. No sustituye a loadStatic(), que sigue sirviendo el catálogo
+  // completo al chat y a las secciones.
+  function loadHome() {
+    if (homeStaticData) return Promise.resolve(homeStaticData);
+    if (homeStaticPending) return homeStaticPending;
+    homeStaticPending = requestJson(staticUrl(STATIC_HOME_URL)).then(function (data) {
+      var rows = (data && Array.isArray(data.posts)) ? data.posts
+        : (data && Array.isArray(data.data) ? data.data : []);
+      var posts = rows.map(function (row) { return normalizePost(row, { canal: true }); }).filter(Boolean);
+      homeStaticData = { posts: posts, site: (data && data.site) || {} };
+      return homeStaticData;
+    }).catch(function (err) {
+      console.warn('[datos] no se pudo leer ' + STATIC_HOME_URL + '; se usa el catálogo completo: ' + (err && err.message));
+      return load().then(function () {
+        homeStaticData = { posts: mergedPosts(), site: fake ? fake.site : {} };
+        return homeStaticData;
+      });
+    }).then(function (result) {
+      homeStaticPending = null;
+      return result;
+    }, function (err) {
+      homeStaticPending = null;
+      throw err;
+    });
+    return homeStaticPending;
+  }
+
+  // Misma separación por sección que loadStatic(), pero sobre el JSON ligero.
+  function getHomePostsFor(section) {
+    if (!homeStaticData) return [];
+    var posts = homeStaticData.posts || [];
+    var def = SECTIONS[section];
+    if (!def || def.scope === 'view') return posts.slice();
+    if (section === 'otros') return posts.filter(esOtroPost);
+    if (section === 'acogidas') {
+      var list = posts.filter(function (p) { return fakeSectionFor(p) === 'acogidas'; });
+      var seen = {};
+      list.forEach(function (p) { if (p && p.slug) seen[p.slug] = true; });
+      posts.forEach(function (p) {
+        if (!p || p.status === 'gone' || p.redirect) return;
+        if (!isFosterActive(p)) return;
+        if (p.slug && seen[p.slug]) return;
+        seen[p.slug] = true;
+        list.push(p);
+      });
+      return list.slice();
+    }
+    if (def.scope === 'rest') {
+      return posts.filter(function (p) { return fakeSectionFor(p) === 'historias'; });
+    }
+    return posts.filter(function (p) { return fakeSectionFor(p) === section; });
   }
 
   // ---------- canal público (real, inactivo en Fase 1) ----------
@@ -813,8 +870,10 @@ var PublicacionesAPI = (function () {
 
   return {
     load: load,
+    loadHome: loadHome,
     getAllPosts: getAllPosts,
     getPostsFor: getPostsFor,
+    getHomePostsFor: getHomePostsFor,
     getPostBySlug: getPostBySlug,
     loadPost: loadPost,
     getSiteConfig: getSiteConfig,

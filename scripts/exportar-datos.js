@@ -150,6 +150,25 @@ function leerFixture(nombre) {
   return JSON.parse(fs.readFileSync(archivo, 'utf8'));
 }
 
+function normalizarIrun(valor) {
+  if (typeof valor === 'string') {
+    return valor.replace(/\bIrun\b/g, function (match, offset, texto) {
+      var antes = texto.slice(Math.max(0, offset - 20), offset);
+      if (/(?:Hoy por Hoy |Nebak Radio |Radio )$/.test(antes)) return match;
+      return 'Irún';
+    });
+  }
+  if (Array.isArray(valor)) return valor.map(normalizarIrun);
+  if (valor && typeof valor === 'object') {
+    var out = {};
+    for (var key in valor) {
+      if (Object.prototype.hasOwnProperty.call(valor, key)) out[key] = normalizarIrun(valor[key]);
+    }
+    return out;
+  }
+  return valor;
+}
+
 function guardar(nombre, obj, errores) {
   if (DRY) {
     console.log('  [dry] ' + nombre + ' listo');
@@ -196,12 +215,17 @@ async function exportar() {
       avisos.push('finales-felices-publicos: ' + err.message);
     }
   }
-  const posts = listado.items.concat(finalesFelices);
+  let posts = listado.items.concat(finalesFelices);
 
   // Resuelve enlaces cortos de TikTok para que el cliente pueda embeberlos.
   if (!FIXTURE) {
     try { await tiktokLinks.resolverVideosEnPosts(posts); } catch (err) { avisos.push("tiktok-links: " + err.message); }
   }
+
+  // Unifica el topónimo «Irún» en los textos exportados sin tocar los nombres
+  // propios de programas («Hoy por Hoy Irun», «Radio Irun», «Nebak Radio Irun»).
+  // El origen sigue en el gestor; esto mantiene la web coherente hasta corregirlo allí.
+  posts = normalizarIrun(posts);
 
   const publicaciones = {
     generatedAt: new Date().toISOString(),
@@ -216,6 +240,23 @@ async function exportar() {
     }
   };
   guardar('publicaciones.json', publicaciones, errores);
+
+  // Portada: copia ligera sin contenido ni metadatos que la home no usa.
+  // El chat y las secciones siguen leyendo publicaciones.json completo.
+  const HOME_FIELDS = ['slug', 'type', 'category', 'status', 'title', 'image', 'imageAlt', 'coverImage', 'animal', 'foster', 'publishedAt', 'date', 'dateFormatted', 'updatedAt', 'featured', 'destacado', 'urgent', 'isGroup', 'redirect'];
+  const publicacionesHome = {
+    generatedAt: publicaciones.generatedAt,
+    source: publicaciones.source,
+    site: publicaciones.site,
+    posts: posts.map(function (post) {
+      const out = {};
+      HOME_FIELDS.forEach(function (key) {
+        if (post && post[key] !== undefined) out[key] = post[key];
+      });
+      return out;
+    })
+  };
+  guardar('publicaciones-home.json', publicacionesHome, errores);
 
   const opcionales = [
     { nombre: 'retiradas.json', endpoint: 'retiradas', fixture: 'retiradas.json' },

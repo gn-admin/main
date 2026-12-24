@@ -241,7 +241,7 @@
     var entidad = {
       nombre: c.entidad_nombre || 'Asociación Pro-Bienestar Animal, Grupo Nebak',
       cif: c.entidad_cif || 'G75203562',
-      domicilio: c.entidad_domicilio || 'calle Santiago, n.º 27, 1.º izquierda, Irun, 20300',
+      domicilio: c.entidad_domicilio || 'calle Santiago, n.º 27, 1.º izquierda, Irún, 20304',
       email: c.entidad_email || 'nebakadopciones@gmail.com',
       telefono: c.entidad_telefono || '625140588 y 600042594',
       registro: c.entidad_registro || '',

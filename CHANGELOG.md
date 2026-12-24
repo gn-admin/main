@@ -4,6 +4,7 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
 ## 2026-12-24
 
+- Ajustes de auditoría web: `404.html` usa rutas absolutas para funcionar en cualquier ruta anidada; los formularios ya no precargan EmailJS/reCAPTCHA en todas las visitas (solo al interactuar con un formulario); el breadcrumb JSON-LD de las fichas enlaza a su sección real (Finales felices, Prensa, Recuerdos o Eventos); el aviso de cookies pasa a ser informativo, sin modal ni opciones, y la política se actualiza; el logo del JSON-LD usa `logo-grande.jpg` (640×640 con `width`/`height`); las fuentes Inter y Montserrat se sirven desde `assets/fonts/` y se retiran Google Fonts y sus orígenes de la CSP; la portada consume `data/publicaciones-home.json` (generado en cada exportación e ignorado en git) y no repinta las historias ya prerenderizadas; el footer enlaza directamente a `/historias/eventos/`. Se corrigen los textos fijos «Irun» → «Irún» y `scripts/exportar-datos.js` unifica el topónimo en los textos exportados respetando «Hoy por Hoy Irun», «Radio Irun» y «Nebak Radio Irun». Versiones: `main.css?v=60`, `main.js?v=48`, `publicaciones-api.js?v=16`, `home.js?v=19`, `blog-render.js?v=9`, `firma-contrato.js?v=4`.
 - Galería en mosaico · Ancho y alineación: en escritorio la sección de galería y su mosaico ocupan el mismo ancho que las demás secciones y se alinean a su borde izquierdo; se eliminan el límite de 1000 px (760 px con una sola pieza) y el centrado automático. El diseño del mosaico y su orden no cambian. Versión: `main.css?v=59`.
 
 ## 2026-12-22

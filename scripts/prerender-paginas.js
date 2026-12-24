@@ -77,8 +77,24 @@ const SECCIONES_META = {
   gatos: { url: 'gatos-en-adopcion/', nombre: 'Gatos en adopcion' },
   perros: { url: 'perros-en-adopcion/', nombre: 'Perros en adopcion' },
   otros: { url: 'otros-en-adopcion/', nombre: 'Otros en adopcion' },
+  finalesFelices: { url: 'historias/finales-felices/', nombre: 'Finales felices' },
+  eventos: { url: 'historias/eventos/', nombre: 'Eventos' },
+  recuerdos: { url: 'historias/recuerdos/', nombre: 'Recuerdos' },
+  prensa: { url: 'historias/prensa/', nombre: 'Prensa' },
   historias: { url: 'historias/eventos/', nombre: 'Eventos e historias' }
 };
+
+// El breadcrumb debe enlazar a la sección real de la ficha, no siempre al
+// listado de eventos. Las fichas de animal conservan su sección de especie.
+function seccionBreadcrumb(post) {
+  const categoria = String((post && post.category) || '').trim();
+  const tipo = String((post && post.type) || '').toLowerCase();
+  if (tipo === 'final_feliz' || /^finales?\s*felices$|^adoptados?$/i.test(categoria)) return 'finalesFelices';
+  if (/^prensa$/i.test(categoria)) return 'prensa';
+  if (/^recuerdos?$/i.test(categoria)) return 'recuerdos';
+  if (/^eventos?$/i.test(categoria)) return 'eventos';
+  return seccionDe(post);
+}
 
 function seccionUrl(siteUrl, seccion) {
   const base = String(siteUrl).replace(/\/+$/, '');
@@ -99,7 +115,7 @@ function esEvento(post) {
 
 function jsonLd(post, canonical, siteUrl) {
   const imagen = imagenSeo(post, siteUrl);
-  const seccion = seccionDe(post);
+  const seccion = seccionBreadcrumb(post);
   const principal = esEvento(post)
     ? {
         '@type': 'Event',
@@ -114,7 +130,7 @@ function jsonLd(post, canonical, siteUrl) {
         location: {
           '@type': 'Place',
           name: (post.event && post.event.location && post.event.location.name) || 'Grupo Nebak',
-          address: (post.event && post.event.location && post.event.location.address) || 'Irun, Gipuzkoa, ES'
+          address: (post.event && post.event.location && post.event.location.address) || 'Irún, Gipuzkoa, ES'
         },
         organizer: { '@type': 'Organization', name: 'Grupo Nebak', url: siteUrl }
       }

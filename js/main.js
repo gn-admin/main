@@ -179,9 +179,24 @@
     el.setAttribute('role', 'status');
   }
 
-  if (window.NebakFormsTransport && typeof window.NebakFormsTransport.preload === 'function') {
-    try { window.NebakFormsTransport.preload(); } catch (_) {}
+  // Los SDK de formularios (EmailJS y reCAPTCHA) se cargan solo cuando la
+  // persona interactúa con un formulario, no en todas las visitas.
+  var formsPreloaded = false;
+  function preloadForms() {
+    if (formsPreloaded) return;
+    formsPreloaded = true;
+    if (window.NebakFormsTransport && typeof window.NebakFormsTransport.preload === 'function') {
+      try { window.NebakFormsTransport.preload(); } catch (_) {}
+    }
   }
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('form')) preloadForms();
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('[data-open-form],[data-form-type],[data-static-form] button[type="submit"]')) preloadForms();
+  });
 
   // Year
   $$('[data-year]').forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
@@ -868,6 +883,7 @@
     }
     function open(type, ctx) {
       ensure();
+      preloadForms();
       ctx = ctx || {};
       type = typeAliases[type] || type;
       var cfg = types[type] || types['contacto-general'];
@@ -985,21 +1001,14 @@
     toastTimer = window.setTimeout(function () { toastEl.classList.remove('is-visible'); }, 2600);
   }
 
-  // Cookies (banner + modal)
+  // Cookies (aviso informativo; solo almacenamiento técnico necesario)
   (function initCookies() {
     var CONSENT_KEY = 'nebak-cookie-consent-v2';
     var banner = $('#cookieBanner');
-    var modal = $('#cookieModal');
-    var analyticsInput = $('#cookieAnalytics');
-    var marketingInput = $('#cookieMarketing');
-    if (!banner || !modal) return;
+    if (!banner) return;
 
     function readConsent() {
       try { return JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null'); } catch (e) { return null; }
-    }
-    function applyConsent(c) {
-      if (analyticsInput) analyticsInput.checked = !!(c && c.analytics);
-      if (marketingInput) marketingInput.checked = !!(c && c.marketing);
     }
     // El chat flota sobre el aviso: se mide su altura real porque a 320 px
     // envuelve más líneas y en horizontal no cabe el hueco fijo que había.
@@ -1019,15 +1028,12 @@
     }
     function showBanner() { banner.classList.add('is-visible'); banner.setAttribute('aria-hidden', 'false'); syncCookieSpace(); }
     function hideBanner() { banner.classList.remove('is-visible'); banner.setAttribute('aria-hidden', 'true'); syncCookieSpace(); }
-    function openModal() { applyConsent(readConsent() || { analytics: false, marketing: false }); modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); }
-    function closeModal() { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); }
-    function saveConsent(c, msg) {
-      try { localStorage.setItem(CONSENT_KEY, JSON.stringify(c)); } catch (e) {}
-      hideBanner(); closeModal(); showToast(msg || 'Preferencias de cookies guardadas.');
+    function saveConsent() {
+      try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ necessary: true, analytics: false, marketing: false, ts: Date.now() })); } catch (e) {}
+      hideBanner();
     }
 
-    var existing = readConsent();
-    if (existing) applyConsent(existing); else showBanner();
+    if (readConsent()) hideBanner(); else showBanner();
     if (typeof ResizeObserver === 'function') {
       try { new ResizeObserver(syncCookieSpace).observe(banner); } catch (e) {}
     }
@@ -1036,19 +1042,9 @@
     window.__nebakSyncCookieSpace = syncCookieSpace;
 
     var accept = $('[data-cookie-accept]');
-    var options = $('[data-cookie-options]');
     var close = $('[data-cookie-close]');
-    var save = $('[data-cookie-save]');
-    var rejectAll = $('[data-cookie-reject-all]');
-    var modalClose = $('[data-cookie-modal-close]');
-    if (accept) accept.addEventListener('click', function () { saveConsent({ necessary: true, analytics: true, marketing: false, ts: Date.now() }, 'Cookies aceptadas.'); });
-    if (options) options.addEventListener('click', openModal);
-    if (close) close.addEventListener('click', function () { hideBanner(); });
-    if (save) save.addEventListener('click', function () { saveConsent({ necessary: true, analytics: !!(analyticsInput && analyticsInput.checked), marketing: !!(marketingInput && marketingInput.checked), ts: Date.now() }); });
-    if (rejectAll) rejectAll.addEventListener('click', function () { saveConsent({ necessary: true, analytics: false, marketing: false, ts: Date.now() }, 'Solo se usarán cookies necesarias.'); });
-    if (modalClose) modalClose.addEventListener('click', closeModal);
-    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+    if (accept) accept.addEventListener('click', saveConsent);
+    if (close) close.addEventListener('click', saveConsent);
   })();
 
   // Chat assistant with inline forms and animal search

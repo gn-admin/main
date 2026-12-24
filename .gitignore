@@ -17,6 +17,7 @@ docs-local/
 # Datos obsoletos ya consolidados (si se conservan localmente)
 data/animal-posts.json
 data/blog-list.json
+data/publicaciones-home.json
 
 # Secretos y entorno
 .env

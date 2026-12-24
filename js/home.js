@@ -354,12 +354,15 @@
     var api = (typeof PublicacionesAPI !== 'undefined') ? PublicacionesAPI : null;
     if (!api) return;
 
-    var sections = ['gatos', 'perros', 'otros', 'acogidas', 'eventos', 'historias'];
-    api.load(sections).then(function () {
+    var loadHome = (typeof api.loadHome === 'function') ? api.loadHome() : api.load();
+    var getHomePosts = (typeof api.getHomePostsFor === 'function')
+      ? api.getHomePostsFor.bind(api)
+      : api.getPostsFor.bind(api);
+    loadHome.then(function () {
       // Animals for marquee + carousel. Se combinan por turnos para que las
       // especies de «otros» no queden siempre detrás de perros y gatos.
       var groups = ['gatos', 'perros', 'otros', 'acogidas'].map(function (s) {
-        return api.getPostsFor(s) || [];
+        return getHomePosts(s) || [];
       });
       var animals = [];
       var max = groups.reduce(function (n, list) { return Math.max(n, list.length); }, 0);
@@ -400,8 +403,8 @@
       // Events + stories: eventos, recuerdos y prensa (sin finales felices ni
       // fichas de animales). Máximo 4: la destacada de cada categoría o, si no
       // hay, la más reciente; el resto se completa con las mejores restantes.
-      if (eventsGrid) {
-        var editorialPosts = uniquePosts((api.getPostsFor('eventos') || []).concat(api.getPostsFor('historias') || []));
+      if (eventsGrid && !eventsGrid.querySelector('.home-story-card')) {
+        var editorialPosts = uniquePosts((getHomePosts('eventos') || []).concat(getHomePosts('historias') || []));
         var stories = pickHomeStories(editorialPosts, MAX_HOME_STORIES);
         if (!stories.length) {
           eventsGrid.innerHTML = '<div class="home-stories-empty"><strong>Próximamente</strong><p>Todavía no hay eventos ni historias publicados. Vuelve pronto para ver las novedades.</p></div>';

@@ -15,8 +15,8 @@
   }
 
   function renderError(root, message) {
-    root.innerHTML = '<a class="card-link" href="../historias/">← Volver a historias</a>' +
-      '<div class="post-sheet" style="margin-top:1rem"><h1>No encontramos esta ficha</h1><p>' + esc(message) + '</p><p><a class="btn btn-primary" href="../historias/">Ver historias</a></p></div>';
+    root.innerHTML = '<a class="card-link" href="../historias/eventos/">← Volver a historias</a>' +
+      '<div class="post-sheet" style="margin-top:1rem"><h1>No encontramos esta ficha</h1><p>' + esc(message) + '</p><p><a class="btn btn-primary" href="../historias/eventos/">Ver historias</a></p></div>';
   }
 
   function getCatalogPosts() {
