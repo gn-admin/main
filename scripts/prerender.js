@@ -20,6 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const paginasMod = require(path.join(__dirname, 'prerender-paginas.js'));
+const listadosMod = require('./prerender-listados.js');
 const tiktokLinks = require('./tiktok-links.js');
 
 const RAIZ = path.resolve(__dirname, '..');
@@ -668,6 +669,12 @@ async function main(argv) {
       }
     } catch (err) {
       console.warn('home: no se pudieron inyectar las historias: ' + (err && err.message ? err.message : err));
+    }
+    try {
+      var cambiosListados = listadosMod.actualizarListados(RAIZ, datos.publicaciones || []);
+      console.log('listados: ' + cambiosListados.length + ' páginas actualizadas' + (cambiosListados.length ? ' (' + cambiosListados.join(', ') + ')' : ''));
+    } catch (err) {
+      console.warn('listados: no se pudieron inyectar las tarjetas: ' + (err && err.message ? err.message : err));
     }
   }
   var erroresSalida = validarSalida({

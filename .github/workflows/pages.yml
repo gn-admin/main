@@ -56,6 +56,8 @@ jobs:
         env:
           SITE_URL: https://www.gruponebak.net
         run: node scripts/prerender.js --site-url "$SITE_URL"
+      - name: Minificar CSS y JS
+        run: node scripts/minificar.js
       - name: Check links
         run: node scripts/check-links.js .
       - name: Upload artifact

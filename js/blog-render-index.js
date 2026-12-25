@@ -350,12 +350,15 @@
     CATEGORIAS.forEach(function (t) { if (t.slug === slug) cat = t; });
     if (!cat) return;
 
-    catWrap.innerHTML = emptyHTML('Cargando historias…');
+    // Si el listado ya viene prerenderizado, se mantiene visible mientras carga.
+    var teniaContenido = !!catWrap.querySelector('.listing-card, .final-feliz');
+    if (!teniaContenido) catWrap.innerHTML = emptyHTML('Cargando historias…');
     loadPosts().then(function (posts) {
       var list = posts.filter(function (p) { return storyType(p) === cat.key; });
       if (cat.key === 'adopted') renderFinales(catWrap, list);
       else fillFilteredBlock(catWrap, cat, list);
     }).catch(function () {
+      if (teniaContenido) return;
       catWrap.innerHTML = emptyHTML('No se han podido cargar las historias. Inténtalo de nuevo más tarde.');
     });
   });

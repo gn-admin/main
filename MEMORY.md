@@ -7,7 +7,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 - Sitio estatico de Grupo Nebak desplegado en GitHub Pages desde `gn-admin/main`.
 - URL: https://www.gruponebak.net/
 - Rama canonica: `main`.
-- Build: `.github/workflows/pages.yml` (tests, exportacion de datos, prerender, check-links, deploy).
+- Build: `.github/workflows/pages.yml` (tests, exportacion de datos, prerender, minificacion de CSS/JS con `scripts/minificar.js`, check-links, deploy).
 - No hay service worker propio; el cliente usa `cache: 'no-store'`.
 
 ## Arquitectura de datos
@@ -50,6 +50,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 
 ## Listados de adopción
 
+- Prerender de listados: `scripts/prerender-listados.js` (integrado en `scripts/prerender.js`, solo con `!args.dry && !args.fixture`) genera tarjetas estáticas de adopción e historias dentro de los marcadores `<!-- listado:start -->` / `<!-- listado:end -->` de las 7 páginas de listado; Finales felices genera las figuras `final-feliz`. El cliente sigue aplicando filtros y orden sobre ese contenido y conserva las tarjetas estáticas si falla la carga de datos. El script solo inyecta tarjetas (no el panel de filtros). Las historias se filtran como `HistoriasAPI` (secciones historias, eventos y finalesFelices; fuera `Adoptados` u `Otros` sin `final_feliz`). Los listados usan `../publicaciones/<slug>.html` (o `../../` en historias).
 - `tagFlags()` (`js/main.js`) deduce la insignia «Necesidades especiales» de la etiqueta `necesidades especiales`, de `animal.health.specialNeeds` o de términos médicos concretos (ciego, tuerto, neuronal, discapacidad, parálisis, epilepsia), nunca de palabras genéricas como «cuidados» o «especial». En «Otros en adopción», las aves sin insignias muestran su especie (`Ave`, `Pájaro`).
 
 ## Navegación y tema navideño
@@ -58,11 +59,16 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 
 ## SEO
 
+- FAQPage: Protocolo, Acoge, Voluntariado y Donaciones llevan 5 preguntas visibles con `<details class="faq-item">` y un único nodo `FAQPage` dentro del `@graph` existente (`https://www.gruponebak.net/<ruta>/#faq`); los textos del HTML y del JSON-LD coinciden.
 - Se inyectaron metadatos (canonical, Open Graph, Twitter Card, JSON-LD) en las paginas principales.
 - Terminología: Grupo Nebak se describe como asociación (no protectora ni refugio). La definición oficial ("Somos una asociación dedicada al bienestar de los animales de la comarca del Bidasoa") se usa como texto de referencia en title/description, pie de página, JSON-LD y "Sobre Nebak"; se conserva "en Irún desde 2018". Los pies de página combinan la definición con "En Irún desde 2018.". El alias `protectora` se retiró de `ORIGEN_PROPIO` en `js/busqueda-publicaciones.js`.
 - El prerender ahora incluye paginas institucionales y legales en `PAGINAS_FIJAS`.
 - Pruebas SEO en `tests/seo-paginas.test.js` (locales).
 - Sitemap y robots se generan en cada deploy.
+
+## Accesibilidad
+
+- Foco visible global con color solido `--brand-deep`; anillo de foco en componentes especiales (chips, enlaces de tarjetas, etc.) y `:focus-visible` en `summary` de FAQ. Las etiquetas `.tag` usan `--brand-deep` para mantener contraste.
 
 ## Adopciones: origen (Nebak / Ayuntamiento)
 
@@ -74,6 +80,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 
 ## Formularios
 
+- Validación propia accesible: `validarCampo`/`validarFormulario` muestran `.field-error` en español, marcan `aria-invalid="true"` y enlazan `aria-describedby`; se aplica en formularios estáticos, modal y chat. Los formularios sin `id` reciben uno único (`nebak-form-N`) para no duplicar IDs de error.
 - Modo activo: `enabled: true` en `js/forms-config.js`.
 - EmailJS: service `service_k6jkxaq`, plantilla unica `tpl_contacto_general`.
 - reCAPTCHA v2 invisible (site key publica documentada en `local/CONFIDENTIAL.md`).
@@ -102,6 +109,7 @@ Memoria tecnica del proyecto. Consolidada a partir de la documentacion anterior 
 
 ## Busqueda y chat
 
+- Carga diferida: `js/chat.js` (chat completo, `?v=1`) se carga al pulsar el botón; `js/busqueda-publicaciones.js` se carga solo al enfocar búsqueda o abrir el chat. Los HTML no incluyen la etiqueta del buscador; `js/main.js` expone `window.NebakCore` y el chat usa `window.NebakChat`.
 - `js/busqueda-publicaciones.js` busca por campos y sinonimos con coherencia de especie.
 - El chat (Nebi) es conversacional: entiende saludo, agradecimiento, peticion de ayuda y respuestas cortas (`si`, `no`, `vale`) sobre la ultima sugerencia.
 - Busca con chips de filtro (todos, adopcion, gatos, perros, acogida, eventos, historias) y muestra tarjetas con portada, categoria y fecha.
