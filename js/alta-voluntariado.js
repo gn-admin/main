@@ -243,13 +243,19 @@
       errorEn('altaArchivoError', 'No se pudo abrir el editor del compromiso. Recarga la página e inténtalo de nuevo.');
       return;
     }
-    window.NebakCompromisoEditor.open({
+    var opciones = {
       nombre: datos.nombre || '',
       dni: dniVerificado || datos.dni || '',
       direccion: datos.direccion_postal || '',
       volverA: porId('altaEditar'),
       onSubmit: function (file) { return subirArchivo(file); }
-    });
+    };
+    // La compensación por gastos la fija el gestor y viaja en `validar`. Si el
+    // backend aún no la envía, el editor mantiene el campo editable de antes.
+    if (datos && Object.prototype.hasOwnProperty.call(datos, 'compensacion_gastos')) {
+      opciones.compensacion = String(datos.compensacion_gastos || '');
+    }
+    window.NebakCompromisoEditor.open(opciones);
   }
 
   function mostrarOk(titulo, mensaje, completo) {

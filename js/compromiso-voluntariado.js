@@ -34,9 +34,14 @@
     ['desde', 'Fecha de inicio', 'date', 'Compromiso'],
     ['hasta', 'Fecha de fin', 'date'],
     ['act', 'Actividades y proyectos', 'list'],
-    ['comp_on', 'Se acordará una compensación económica por gastos (opcional)', 'check'],
-    ['comp', 'Límite de compensación por gastos', 'text'],
     ['firma', 'Fecha de firma', 'date', 'Fecha']
+  ];
+
+  // Campos de compensación antiguos: solo se muestran si el backend todavía no
+  // envía la compensación fijada por el gestor (`opciones.compensacion`).
+  var COMP_CAMPOS = [
+    ['comp_on', 'Se acordará una compensación económica por gastos (opcional)', 'check'],
+    ['comp', 'Límite de compensación por gastos', 'text']
   ];
 
   // [placeholder, ayuda] por campo.
@@ -88,6 +93,7 @@
   var ocupado = false;
   var inicializado = false;
   var datosAplicados = false;
+  var compensacionGestor = false;
   var pasos = [];
   var abiertosAntes = 1;
   var primerRender = true;
@@ -179,7 +185,7 @@
     if (k === 'fm') return d ? d.toLocaleDateString('es-ES', { month: 'long' }) : '';
     if (k === 'fy') return d ? d.getFullYear() : '';
     if (k === 'act') return String(V.act || '').split('\n').filter(Boolean).map(function (l) { return '• ' + l; }).join('\n');
-    if (k === 'comp') return V.comp_on ? (V.comp || '') : '';
+    if (k === 'comp') return compensacionGestor ? (V.comp || '') : (V.comp_on ? (V.comp || '') : '');
     // El documento ya escribe «calle» antes del hueco: no se repite.
     if (k === 'v_calle' || k === 't_calle') return sinCalle(V[k]);
     if (k === 'v_dni' || k === 't_dni') return dni(V[k]).ok ? dniN(V[k]) : (V[k] || '');
@@ -197,14 +203,14 @@
   var comprobaciones = [
     function () { return ['v_nom', 'v_dni', 'v_calle'].every(okk); },
     function () { return !V.menor || CAMPOS_TUTOR.every(okk); },
-    function () { return ['desde', 'hasta', 'act'].concat(V.comp_on ? ['comp'] : []).every(filled); },
+    function () { return ['desde', 'hasta', 'act'].concat(!compensacionGestor && V.comp_on ? ['comp'] : []).every(filled); },
     function () { return filled('firma'); },
     function () { return !!S.sv && (!V.menor || !!S.st); }
   ];
 
   function camposObligatorios() {
     return ['v_nom', 'v_dni', 'v_calle', 'desde', 'hasta', 'act', 'firma']
-      .concat(V.menor ? CAMPOS_TUTOR : [], V.comp_on ? ['comp'] : []);
+      .concat(V.menor ? CAMPOS_TUTOR : [], !compensacionGestor && V.comp_on ? ['comp'] : []);
   }
 
   function faltanCampos() {
@@ -226,11 +232,27 @@
     return d.getFullYear() + '-' + m + '-' + dia;
   }
 
+  // Campos visibles: con la compensación fijada por el gestor se quitan los
+  // campos antiguos (casilla y límite); sin ella (backend anterior) se mantienen.
+  function camposFormulario() {
+    if (compensacionGestor) return CAMPOS;
+    var i = CAMPOS.findIndex(function (f) { return f[0] === 'firma'; });
+    return CAMPOS.slice(0, i).concat(COMP_CAMPOS, CAMPOS.slice(i));
+  }
+
+  // Compensación definida por el gestor: solo lectura, ya escrita en el documento.
+  function bloqueCompGestor() {
+    return '<label>Compensación por gastos</label>' +
+      '<div class="comped-ro" id="compEdCompRo"></div>' +
+      '<div class="comped-hint">La fija la asociación y se escribe en el apartado V.e del documento.</div>';
+  }
+
   // Construye el HTML de los campos (con sus ayudas y avisos de validación).
   function htmlCampos() {
     var h = '', g = 0;
-    CAMPOS.forEach(function (f) {
+    camposFormulario().forEach(function (f) {
       var id = f[0], texto = f[1], tipo = f[2], grupo = f[3];
+      if (id === 'firma' && compensacionGestor) h += bloqueCompGestor();
       if (grupo) {
         if (g++) h += '</fieldset>';
         h += '<fieldset><legend>' + grupo + '</legend>';
@@ -307,6 +329,8 @@
   function render() {
     $$('.comped-bl').forEach(function (s) { s.textContent = val(s.dataset.f); });
     $$('.comped-fp').forEach(flow);
+    var ro = document.getElementById('compEdCompRo');
+    if (ro) ro.textContent = String(V.comp || '').trim() || 'Sin límite definido por la asociación.';
 
     var m = !!V.menor;
     var tutor = document.getElementById('compEdTutor');
@@ -688,6 +712,7 @@
 
   function aplicarDatos() {
     var o = opciones || {};
+    V.comp = compensacionGestor ? String(o.compensacion || '').trim() : '';
     V.v_nom = String(o.nombre || '').trim();
     V.v_dni = dniN(o.dni || '');
     V.v_calle = String(o.direccion || '').trim();
@@ -748,7 +773,9 @@
       '</div>';
     document.body.appendChild(root);
 
-    $$('.comped-paper [data-f]').forEach(function (s) { s.dataset.ph = PISTAS[s.dataset.f] || ''; });
+    $$('.comped-paper [data-f]').forEach(function (s) {
+      s.dataset.ph = compensacionGestor && s.dataset.f === 'comp' ? '' : (PISTAS[s.dataset.f] || '');
+    });
 
     pasos = Array.prototype.slice.call(root.querySelectorAll('#compEdForm fieldset'));
 
@@ -821,6 +848,7 @@
 
   function abrir(opts) {
     opciones = opts || {};
+    compensacionGestor = opciones.compensacion !== undefined;
     ultimoFoco = document.activeElement;
     if (!inicializado) construir();
     if (!datosAplicados) { aplicarDatos(); datosAplicados = true; }

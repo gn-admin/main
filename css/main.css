@@ -2550,6 +2550,7 @@ body.comped-open { overflow: hidden; }
 .comped-formpane label.comped-chk input { width: 1.05rem; height: 1.05rem; margin: 1px 0 0; flex: none; accent-color: var(--brand); }
 .comped-formpane label.comped-chk-sm { font-size: .78rem; color: var(--muted); }
 .comped-hint { margin-top: 3px; font-size: .74rem; line-height: 1.4; color: var(--muted); }
+.comped-ro { display: flex; align-items: center; min-height: 44px; margin-top: 3px; padding: .55rem .65rem; border: 1px solid var(--border); border-radius: 10px; background: #f6f7f4; color: var(--ink); font-size: .86rem; line-height: 1.4; }
 .comped-vmsg { margin-top: 3px; font-size: .76rem; line-height: 1.35; }
 .comped-vmsg.comped-ok { color: #2f7a1f; }
 .comped-vmsg.comped-warn { color: #a86a00; }
