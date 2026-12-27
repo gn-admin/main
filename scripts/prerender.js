@@ -32,9 +32,9 @@ const PAGINAS_FIJAS = [
   'otros-en-adopcion/',
   'protocolo/',
   'acoge/',
-  'hazte-socio/',
+  'hazte-voluntario/',
   'donaciones/',
-  'historias/eventos/',
+  'historias/otros/',
   'historias/recuerdos/',
   'historias/finales-felices/',
   'historias/prensa/',
@@ -317,6 +317,29 @@ async function descargarListado(consultar, pageSize) {
   return { items: items, paginas: Math.min(totalPages, MAX_PAGINAS), duplicados: duplicados };
 }
 
+// Los finales felices viven en su propio endpoint público del canal (no salen
+// en el listado general). Se añaden al lote para prerenderizar su galería.
+async function descargarFinalesFelices(consultar, pageSize) {
+  var items = [];
+  var vistos = {};
+  var page = 1;
+  var totalPages = 1;
+  do {
+    var res = await consultar('finales-felices-publicos', { pageSize: pageSize, page: page });
+    if (!res || res.status !== 'success') throw new Error('Finales felices: ' + ((res && res.error) || (res && res.status)));
+    (Array.isArray(res.data) ? res.data : []).forEach(function (fila) {
+      if (!fila || String(fila.type || '') !== 'final_feliz') return;
+      var clave = fila.id || fila.title;
+      if (clave && vistos[clave]) return;
+      if (clave) vistos[clave] = true;
+      items.push(fila);
+    });
+    totalPages = (res.pagination && Number(res.pagination.totalPages)) || 1;
+    page += 1;
+  } while (page <= totalPages && page <= MAX_PAGINAS);
+  return items;
+}
+
 // ---------- fixtures ----------
 
 function leerJson(dir, nombre) {
@@ -374,6 +397,9 @@ function construirPlan(datos, opciones) {
 
   var paginas = [];
   publicaciones.forEach(function (pub) {
+    // Los finales felices son solo galería (sin ficha ni slug): no generan
+    // página estática, pero sí alimentan el listado de /historias/finales-felices/.
+    if (pub && String(pub.type || '') === 'final_feliz') return;
     var slug = slugSeguro(pub && pub.slug);
     if (!slug) {
       errores.push('Slug no válido: ' + JSON.stringify(pub && pub.slug));
@@ -575,8 +601,14 @@ async function main(argv) {
   } else {
     var consultar = clienteCanal(config);
     var listado = await descargarListado(consultar, config.pageSize);
+    var finalesFelices = [];
+    try {
+      finalesFelices = await descargarFinalesFelices(consultar, config.pageSize);
+    } catch (err) {
+      console.warn('aviso: finales-felices-publicos: ' + (err && err.message ? err.message : err));
+    }
     datos = {
-      publicaciones: listado.items,
+      publicaciones: listado.items.concat(finalesFelices),
       retiradas: (await consultar('retiradas', {})).data || [],
       redirects: (await consultar('redirects', {})).data || [],
       sitemap: await consultar('sitemap', {})
@@ -612,7 +644,7 @@ async function main(argv) {
   }
   var shell = fs.readFileSync(path.join(RAIZ, 'post', 'index.html'), 'utf8').replace(/\.\.\/js\//g, 'js/');
   var porSlug = {};
-  datos.publicaciones.forEach(function (pub) { porSlug[pub.slug] = pub; });
+  datos.publicaciones.forEach(function (pub) { if (pub && pub.slug) porSlug[pub.slug] = pub; });
 
   var paginas = plan.paginas.map(function (pagina) {
     if (pagina.estado === 'retirada') {

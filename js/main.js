@@ -413,7 +413,6 @@
       return {
         urgente: /urgent|urgente/.test(t),
         cachorro: /cachorr|gatit|\bbebes?\b/.test(t) || /\bmeses?\b/.test(ageTxt),
-        adulto: /adult|senior/.test(t) || /\ba[nñ]os?\b/.test(ageTxt),
         especial: /necesidades especiales/.test(tagsTxt) || saludEsp ||
           /\b(cieg[oa]s?|tuert[oa]s?|neuron\w*|discapacidad(?:es)?|paralisis|epilepsia)\b/.test(t)
       };
@@ -487,11 +486,10 @@
           } catch (e) {}
         }
         var taxonomyStatuses = null; // null = no cargado; [] = sin taxonomías
-        var CHIP_KEYS = ['urgente','cachorro','adulto','especial'];
 
-        // En las páginas de adopción el filtro de perfil se deriva del texto
-        // (cachorros, adultos, urgente, necesidades especiales); las taxonomías
-        // de estado del canal (en_adopcion, reservado...) no aportan aquí.
+        // En las páginas de adopción el filtro de perfil se reduce al origen
+        // (Propios/Ayuntamiento) y Urgente; las taxonomías de estado del canal
+        // (en_adopcion, reservado...) no aportan aquí.
         var esAdopcion = /gatos|perros|otro/i.test(cat);
         var tipoTax = /grupo/i.test(cat) ? 'animal_grupo'
           : (/evento/i.test(cat) ? 'evento' : 'animal');
@@ -530,9 +528,6 @@
             addChip('nebak', 'Propios');
             addChip('ayuntamiento', 'Ayuntamiento');
             addChip('urgente', 'Urgente');
-            addChip('cachorro', 'Cachorros');
-            addChip('adulto', 'Adultos / Senior');
-            addChip('especial', 'Necesidades especiales');
           }
           chipsWrap.innerHTML = chips.join('');
         }
@@ -559,9 +554,6 @@
               } else {
                 var f = tagFlags(p);
                 if (state.filter === 'urgente' && !f.urgente) return false;
-                if (state.filter === 'cachorro' && !f.cachorro) return false;
-                if (state.filter === 'adulto' && !f.adulto) return false;
-                if (state.filter === 'especial' && !f.especial) return false;
               }
             }
             return true;

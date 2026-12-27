@@ -54,13 +54,14 @@
     if (c.indexOf('caso externo') !== -1) return true;
     if (c.indexOf('acogida') !== -1 || c.indexOf('acogidas') !== -1) return true;
     if (c.indexOf('gatos en adopcion') !== -1 || c.indexOf('perros en adopcion') !== -1) return true;
+    if (c.indexOf('otros en adopcion') !== -1) return true;
     if (c.indexOf('grupo') !== -1) return true;
     return false;
   }
 
-  // Mapea una publicación a una de las categorías de Historias. El tipo manda
-  // para finales felices y eventos; después decide la categoría pública.
-  function storyType(post) {
+  // Tipo interno de una publicación. Los eventos y las demás historias se
+  // agrupan en la categoría pública «Otros» (other).
+  function storyKind(post) {
     var c = norm(post && post.category);
     var ty = norm(post && post.type);
     var t = norm((post && post.title) || '');
@@ -69,33 +70,39 @@
     if (/prensa|entrevista|periodic|noticia|radio/.test(c)) return 'prensa';
     if (/d\.e\.p|fallec|recuerdo|memoria/.test(c)) return 'memory';
     if (/adoptad|final feliz|adopcion/.test(c)) return 'adopted';
-    if (/historia/.test(c)) return 'memory';
+    if (/historia/.test(c)) return 'other';
     if (ty === 'recuerdo') return 'memory';
     if (/evento|jornada|campan/.test(t)) return 'evento';
     if (/d\.e\.p|fallec|recuerdo/.test(t)) return 'memory';
     if (/adoptad|final feliz|adopcion/.test(t)) return 'adopted';
     if (/prensa|entrevista|radio/.test(t)) return 'prensa';
-    return 'memory';
+    return 'other';
   }
 
-  // Cuatro categorías de Historias. El menú principal las despliega en un
-  // submenú y cada una tiene su propia pantalla en /historias/<slug>/.
+  function storyType(post) {
+    var kind = storyKind(post);
+    return kind === 'evento' ? 'other' : kind;
+  }
+
+  // Cuatro categorías públicas de Historias: Finales felices, Recuerdos,
+  // Prensa y Otros (eventos y otras historias). El menú principal las
+  // despliega en un submenú y cada una tiene su pantalla en /historias/<slug>/.
   var CATEGORIAS = [
     {
-      key: 'evento', slug: 'eventos', label: 'Eventos', link: 'Ver evento',
-      empty: 'Todavía no hay eventos publicados.'
+      key: 'adopted', slug: 'finales-felices', label: 'Finales felices', link: 'Ver historia',
+      empty: 'Todavía no hay finales felices publicados.'
     },
     {
       key: 'memory', slug: 'recuerdos', label: 'Recuerdos', link: 'Ver recuerdo',
       empty: 'Todavía no hay recuerdos publicados.'
     },
     {
-      key: 'adopted', slug: 'finales-felices', label: 'Finales felices', link: 'Ver historia',
-      empty: 'Todavía no hay finales felices publicados.'
-    },
-    {
       key: 'prensa', slug: 'prensa', label: 'Prensa', link: 'Ver noticia',
       empty: 'Todavía no hay publicaciones de prensa.'
+    },
+    {
+      key: 'other', slug: 'otros', label: 'Otros', link: 'Ver historia',
+      empty: 'Todavía no hay más historias publicadas.'
     }
   ];
 
@@ -231,20 +238,41 @@
   }
 
   // Tipo de animal del final feliz: el backend lo envía normalizado en
-  // `animalType`; se acepta también `especie` por compatibilidad.
+  // `animalType`; se aceptan también `especie`, `species` y `animal.species`,
+  // y si falta se deduce del título o se usa una etiqueta genérica.
+  function tipoAnimalEspecie(raw) {
+    var s = norm(raw).trim();
+    if (!s) return '';
+    if (s.indexOf('perr') === 0 || /\bperr[oa]s?\b|\bcachorr/.test(s)) return 'Perro';
+    if (s.indexOf('gat') === 0 || /\bgat[oa]s?\b|\bgatit|\bfelin/.test(s)) return 'Gato';
+    if (/^otr[oa]s?$/.test(s)) return 'Otro';
+    if (/^aves?$|^pajar[oa]s?$/.test(s)) return 'Ave';
+    if (/^conej/.test(s)) return 'Conejo';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
   function tipoAnimalFinalFeliz(p) {
-    var raw = norm((p && (p.animalType || p.animal_type || p.especie)) || '').trim();
-    if (!raw) return '';
-    if (raw.indexOf('perr') === 0) return 'Perro';
-    if (raw.indexOf('gat') === 0) return 'Gato';
-    if (raw === 'otro' || raw === 'otros' || raw === 'otra' || raw === 'otras') return 'Otro';
-    return raw.charAt(0).toUpperCase() + raw.slice(1);
+    var directo = (p && (p.animalType || p.animal_type || p.especie || p.species ||
+      (p.animal && p.animal.species))) || '';
+    var tipo = tipoAnimalEspecie(directo);
+    if (!tipo) {
+      var titulo = norm((p && p.title) || '');
+      if (/\bperr[oa]s?\b|\bcachorr/.test(titulo)) tipo = 'Perro';
+      else if (/\bgat[oa]s?\b|\bgatit|\bfelin/.test(titulo)) tipo = 'Gato';
+      else if (/\bconej/.test(titulo)) tipo = 'Conejo';
+      else if (/\baves?\b|\bpajar/.test(titulo)) tipo = 'Ave';
+      else if (/\bhuron/.test(titulo)) tipo = 'Hurón';
+      else if (/\btortuga/.test(titulo)) tipo = 'Tortuga';
+    }
+    return tipo || 'Animal adoptado';
   }
 
   // Finales felices: galería sin filtros con imagen, título y tipo de animal.
   function renderFinales(container, list) {
     if (!list.length) {
-      container.innerHTML = emptyHTML(esc(CATEGORIAS[2].empty));
+      var vacio = '';
+      CATEGORIAS.forEach(function (t) { if (t.key === 'adopted') vacio = t.empty; });
+      container.innerHTML = emptyHTML(esc(vacio || 'Todavía no hay finales felices publicados.'));
       return;
     }
     container.innerHTML = '<div class="finales-grid">' + list.map(function (p) {
@@ -254,11 +282,112 @@
       return '<figure class="final-feliz">' +
         '<img src="' + esc(imgUrl(p.image)) + '" alt="' + esc(alt) + '" loading="lazy" onerror="window.__nebakImgFallback(this)">' +
         '<figcaption>' +
-          (tipo ? '<span class="final-feliz-tipo">' + esc(tipo) + '</span>' : '') +
+          '<span class="final-feliz-tipo">' + esc(tipo) + '</span>' +
           '<span class="final-feliz-nombre">' + esc(titulo) + '</span>' +
         '</figcaption>' +
       '</figure>';
     }).join('') + '</div>';
+  }
+
+  // Carrusel de animales en adopción de la página de Finales felices.
+  function uniquePosts(posts) {
+    var seen = {};
+    var out = [];
+    (posts || []).forEach(function (p) {
+      if (!p || !p.slug || p.status === 'gone' || p.redirect || seen[p.slug]) return;
+      seen[p.slug] = true;
+      out.push(p);
+    });
+    return out;
+  }
+
+  function sortByRecent(list) {
+    return (list || []).slice().sort(function (a, b) {
+      var da = String((a && (a.publishedAt || a.date || a.updatedAt)) || '');
+      var db = String((b && (b.publishedAt || b.date || b.updatedAt)) || '');
+      return db.localeCompare(da);
+    });
+  }
+
+  function speciesKeyOf(post) {
+    var raw = post && post.animal && post.animal.species;
+    if (!raw) raw = (post && post.category) || '';
+    var s = norm(raw);
+    if (s.indexOf('gat') !== -1) return 'gato';
+    if (s.indexOf('perr') !== -1) return 'perro';
+    if (s.indexOf('acogid') !== -1) return 'acogida';
+    return s.trim() || 'otros';
+  }
+
+  // Primero urgentes, después el más reciente de cada especie y el resto de
+  // huecos hasta 10 con los más recientes (mismo criterio que la portada).
+  function pickCarouselAnimals(animals, max) {
+    var limit = max > 0 ? max : 10;
+    var pool = uniquePosts(animals);
+    var recent = sortByRecent(pool);
+    var out = [];
+    var seen = {};
+    function add(p) {
+      if (!p || !p.slug || seen[p.slug] || out.length >= limit) return false;
+      seen[p.slug] = true;
+      out.push(p);
+      return true;
+    }
+    sortByRecent(pool.filter(function (p) { return p && p.urgent; })).forEach(add);
+    var speciesSeen = {};
+    recent.forEach(function (p) {
+      var key = speciesKeyOf(p);
+      if (!key || speciesSeen[key]) return;
+      speciesSeen[key] = true;
+      add(p);
+    });
+    recent.forEach(add);
+    return out;
+  }
+
+  function loadAdoptionPosts() {
+    var api = (typeof PublicacionesAPI !== 'undefined') ? PublicacionesAPI : null;
+    if (!api) return Promise.resolve([]);
+    var secciones = ['gatos', 'perros', 'otros', 'acogidas'];
+    return api.load(secciones).then(function () {
+      var groups = secciones.map(function (s) { return api.getPostsFor(s) || []; });
+      var out = [];
+      var max = groups.reduce(function (n, list) { return Math.max(n, list.length); }, 0);
+      for (var i = 0; i < max; i++) {
+        groups.forEach(function (list) { if (list[i]) out.push(list[i]); });
+      }
+      return uniquePosts(out);
+    }).catch(function () { return []; });
+  }
+
+  function renderAdoptionCarousel(animals) {
+    var section = document.querySelector('[data-finales-carousel-section]');
+    if (!section) return;
+    var root = section.querySelector('[data-finales-carousel]');
+    var track = section.querySelector('[data-finales-carousel-track]');
+    if (!root || !track) return;
+    var list = pickCarouselAnimals(animals, 10);
+    if (!list.length) {
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    track.innerHTML = list.map(function (p) {
+      var url = urlFicha(p, 'finales-felices');
+      var img = imgUrl(p.image || (p.coverImage && p.coverImage.src));
+      var alt = p.imageAlt || p.title || 'Animal en adopción';
+      var meta = p.category || 'Adopción';
+      var badges = (window.NebakBadges && typeof window.NebakBadges.html === 'function') ? window.NebakBadges.html(p) : '';
+      return '<div class="carousel-slide"><article class="card">' +
+        '<a href="' + esc(url) + '"><img src="' + esc(img) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" onerror="window.__nebakImgFallback(this)"></a>' +
+        '<div class="card-body">' + badges +
+          '<p class="meta">' + esc(meta) + '</p>' +
+          '<h3>' + esc(p.title || '') + '</h3>' +
+          '<a class="card-link" href="' + esc(url) + '">Ver ficha →</a>' +
+        '</div>' +
+      '</article></div>';
+    }).join('');
+    initCarousel(root);
   }
 
   function initCarousel(root) {
@@ -355,8 +484,12 @@
     if (!teniaContenido) catWrap.innerHTML = emptyHTML('Cargando historias…');
     loadPosts().then(function (posts) {
       var list = posts.filter(function (p) { return storyType(p) === cat.key; });
-      if (cat.key === 'adopted') renderFinales(catWrap, list);
-      else fillFilteredBlock(catWrap, cat, list);
+      if (cat.key === 'adopted') {
+        renderFinales(catWrap, list);
+        if (typeof PublicacionesAPI !== 'undefined') loadAdoptionPosts().then(renderAdoptionCarousel);
+      } else {
+        fillFilteredBlock(catWrap, cat, list);
+      }
     }).catch(function () {
       if (teniaContenido) return;
       catWrap.innerHTML = emptyHTML('No se han podido cargar las historias. Inténtalo de nuevo más tarde.');

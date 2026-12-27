@@ -190,21 +190,21 @@ function generarListadoAdopcion(seccion, publicaciones, prefix) {
 // ---------- historias ----------
 
 const CATEGORIAS_HISTORIAS = {
-  eventos: {
-    key: 'evento', archivo: 'historias/eventos/index.html', label: 'Eventos', link: 'Ver evento',
-    empty: 'Todavía no hay eventos publicados.'
+  'finales-felices': {
+    key: 'adopted', archivo: 'historias/finales-felices/index.html', label: 'Finales felices', link: 'Ver historia',
+    empty: 'Todavía no hay finales felices publicados.'
   },
   recuerdos: {
     key: 'memory', archivo: 'historias/recuerdos/index.html', label: 'Recuerdos', link: 'Ver recuerdo',
     empty: 'Todavía no hay recuerdos publicados.'
   },
-  'finales-felices': {
-    key: 'adopted', archivo: 'historias/finales-felices/index.html', label: 'Finales felices', link: 'Ver historia',
-    empty: 'Todavía no hay finales felices publicados.'
-  },
   prensa: {
     key: 'prensa', archivo: 'historias/prensa/index.html', label: 'Prensa', link: 'Ver noticia',
     empty: 'Todavía no hay publicaciones de prensa.'
+  },
+  otros: {
+    key: 'other', archivo: 'historias/otros/index.html', label: 'Otros', link: 'Ver historia',
+    empty: 'Todavía no hay más historias publicadas.'
   }
 };
 const PREFIX_HISTORIAS = '../../';
@@ -220,11 +220,11 @@ function esExcluidaHistorias(cat) {
   return false;
 }
 
-// HistoriasAPI solo mezcla las secciones historias, eventos y finalesFelices.
-// Las categorías de otras secciones quedan fuera salvo los finales felices.
+// HistoriasAPI mezcla las secciones historias, eventos, finalesFelices y
+// adoptados. Las categorías de animales en adopción quedan fuera.
 function esCategoriaDeOtraSeccion(p) {
   const c = String((p && p.category) || '').trim();
-  return c === 'Otros' || c === 'Otros en adopción' || c === 'Adoptados' || c === 'Apadrinamiento';
+  return c === 'Otros' || c === 'Otros en adopción' || c === 'Apadrinamiento';
 }
 
 function poolHistorias(posts) {
@@ -265,13 +265,31 @@ function fichaHistoriaHTML(p, cat, prefix) {
   '</article>';
 }
 
+function tipoAnimalEspecie(raw) {
+  const s = norm(raw).trim();
+  if (!s) return '';
+  if (s.indexOf('perr') === 0 || /\bperr[oa]s?\b|\bcachorr/.test(s)) return 'Perro';
+  if (s.indexOf('gat') === 0 || /\bgat[oa]s?\b|\bgatit|\bfelin/.test(s)) return 'Gato';
+  if (/^otr[oa]s?$/.test(s)) return 'Otro';
+  if (/^aves?$|^pajar[oa]s?$/.test(s)) return 'Ave';
+  if (/^conej/.test(s)) return 'Conejo';
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 function tipoAnimalFinalFeliz(p) {
-  const raw = norm((p && (p.animalType || p.animal_type || p.especie)) || '').trim();
-  if (!raw) return '';
-  if (raw.indexOf('perr') === 0) return 'Perro';
-  if (raw.indexOf('gat') === 0) return 'Gato';
-  if (raw === 'otro' || raw === 'otros' || raw === 'otra' || raw === 'otras') return 'Otro';
-  return raw.charAt(0).toUpperCase() + raw.slice(1);
+  const directo = (p && (p.animalType || p.animal_type || p.especie || p.species ||
+    (p.animal && p.animal.species))) || '';
+  let tipo = tipoAnimalEspecie(directo);
+  if (!tipo) {
+    const titulo = norm((p && p.title) || '');
+    if (/\bperr[oa]s?\b|\bcachorr/.test(titulo)) tipo = 'Perro';
+    else if (/\bgat[oa]s?\b|\bgatit|\bfelin/.test(titulo)) tipo = 'Gato';
+    else if (/\bconej/.test(titulo)) tipo = 'Conejo';
+    else if (/\baves?\b|\bpajar/.test(titulo)) tipo = 'Ave';
+    else if (/\bhuron/.test(titulo)) tipo = 'Hurón';
+    else if (/\btortuga/.test(titulo)) tipo = 'Tortuga';
+  }
+  return tipo || 'Animal adoptado';
 }
 
 function generarCategoriaHistorias(slug, publicaciones) {
@@ -287,7 +305,7 @@ function generarCategoriaHistorias(slug, publicaciones) {
       return '<figure class="final-feliz">' +
         '<img src="' + esc(imgOf(p, PREFIX_HISTORIAS)) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" onerror="window.__nebakImgFallback(this)">' +
         '<figcaption>' +
-          (tipo ? '<span class="final-feliz-tipo">' + esc(tipo) + '</span>' : '') +
+          '<span class="final-feliz-tipo">' + esc(tipo) + '</span>' +
           '<span class="final-feliz-nombre">' + esc(titulo) + '</span>' +
         '</figcaption>' +
       '</figure>';

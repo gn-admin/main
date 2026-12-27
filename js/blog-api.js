@@ -3,9 +3,10 @@ var HistoriasAPI = (function () {
   'use strict';
   var FALLBACK_IMAGE = 'assets/images/brand/logo.jpg';
 
-  // El feed de historias es el resto editorial; los eventos van en su propia
-  // sección del canal y se suman para que salgan en la pestaña Eventos.
-  var SECCIONES = ['historias', 'eventos', 'finalesFelices'];
+  // El feed de historias es el resto editorial; los eventos, los finales
+  // felices y los adoptados van en sus propias secciones del canal y se suman
+  // para alimentar las categorías públicas de Historias.
+  var SECCIONES = ['historias', 'eventos', 'finalesFelices', 'adoptados'];
 
   function api() {
     return (typeof PublicacionesAPI !== 'undefined') ? PublicacionesAPI : null;

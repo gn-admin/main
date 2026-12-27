@@ -176,14 +176,15 @@
     if (cat === 'Gatos en adopción') return { href: '../gatos-en-adopcion/', label: 'Volver a gatos en adopción' };
     if (cat === 'Perros en adopción') return { href: '../perros-en-adopcion/', label: 'Volver a perros en adopción' };
     if (cat === 'Otros en adopción' || cat === 'Otros') return { href: '../otros-en-adopcion/', label: 'Volver a otros en adopción' };
-    if (/^eventos?$/i.test(cat)) return { href: '../historias/eventos/', label: 'Volver a eventos' };
-    if (/^recuerdos?$/i.test(cat)) return { href: '../historias/recuerdos/', label: 'Volver a recuerdos' };
-    if (/^prensa$/i.test(cat)) return { href: '../historias/prensa/', label: 'Volver a prensa' };
-    if (/^(historias?|otras historias)$/i.test(cat)) return { href: '../historias/recuerdos/', label: 'Volver a recuerdos' };
-    if (from === 'eventos') return { href: '../', label: 'Volver al inicio' };
-    if (from === 'historias') return { href: '../historias/eventos/', label: 'Volver a eventos' };
-    if (/evento/i.test(cat)) return { href: '../historias/eventos/', label: 'Volver a eventos' };
-    return { href: '../historias/eventos/', label: 'Volver a eventos' };
+    if (from === 'finales-felices' || from === 'finalesfelices' || from === 'adopted') return { href: '../historias/finales-felices/', label: 'Volver a finales felices' };
+    if (cat === 'Adoptados' || /^finales?\s*felices$/i.test(cat)) return { href: '../historias/finales-felices/', label: 'Volver a finales felices' };
+    if (from === 'prensa' || /^prensa$/i.test(cat)) return { href: '../historias/prensa/', label: 'Volver a prensa' };
+    if (from === 'recuerdos' || /^recuerdos?$/i.test(cat)) return { href: '../historias/recuerdos/', label: 'Volver a recuerdos' };
+    if (/^eventos?$/i.test(cat)) return { href: '../historias/otros/', label: 'Volver a historias' };
+    if (/^(historias?|otras historias)$/i.test(cat)) return { href: '../historias/otros/', label: 'Volver a historias' };
+    if (from === 'eventos' || from === 'historias') return { href: '../historias/otros/', label: 'Volver a historias' };
+    if (/evento/i.test(cat)) return { href: '../historias/otros/', label: 'Volver a historias' };
+    return { href: '../historias/otros/', label: 'Volver a historias' };
   }
 
   function isFichaPost(post) {

@@ -1,37 +1,92 @@
 {
-  "generatedAt": "2026-11-23T15:22:10.265Z",
+  "generatedAt": "2026-12-21T13:44:10.062Z",
   "source": "gas-canal",
   "status": "success",
   "data": [
     {
-      "slug": "prueba-retirada-playwright",
-      "tipo": "evento",
-      "retiradoEn": "2026-11-20T08:48:44.172Z"
-    },
-    {
-      "slug": "demo-lua",
+      "slug": "mimi-18205",
       "tipo": "animal",
-      "retiradoEn": "2026-11-20T09:57:37.863Z"
+      "retiradoEn": "2026-12-18T10:36:50.028Z"
     },
     {
-      "slug": "demo-kira",
+      "slug": "mimi",
       "tipo": "animal",
-      "retiradoEn": "2026-11-20T09:57:49.451Z"
+      "retiradoEn": "2026-12-18T10:36:50.028Z"
     },
     {
-      "slug": "demo-simba",
+      "slug": "yuki-18473",
       "tipo": "animal",
-      "retiradoEn": "2026-11-20T09:58:11.823Z"
+      "retiradoEn": "2026-12-18T10:20:38.523Z"
     },
     {
-      "slug": "demo-mercadillo-primavera",
-      "tipo": "evento",
-      "retiradoEn": "2026-11-20T09:58:47.386Z"
+      "slug": "yuki",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T10:20:38.523Z"
     },
     {
-      "slug": "caso-externo-gate",
-      "tipo": "historia",
-      "retiradoEn": "2026-11-23T15:21:39.573Z"
+      "slug": "nai-18474",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T11:09:36.942Z"
+    },
+    {
+      "slug": "nai",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T11:09:36.942Z"
+    },
+    {
+      "slug": "milo-18509",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T11:05:41.842Z"
+    },
+    {
+      "slug": "milo",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T11:05:41.842Z"
+    },
+    {
+      "slug": "pantera-18511",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T11:05:11.306Z"
+    },
+    {
+      "slug": "pantera",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T11:05:11.306Z"
+    },
+    {
+      "slug": "blacky-18536",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T11:02:33.144Z"
+    },
+    {
+      "slug": "blacky",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T11:02:33.144Z"
+    },
+    {
+      "slug": "perico-18639",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T11:04:44.231Z"
+    },
+    {
+      "slug": "perico",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T11:04:44.231Z"
+    },
+    {
+      "slug": "eki-18675",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T23:06:06.949Z"
+    },
+    {
+      "slug": "eki",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-18T23:06:06.949Z"
+    },
+    {
+      "slug": "prueba-campo",
+      "tipo": "animal",
+      "retiradoEn": "2026-12-15T19:40:15.135Z"
     }
   ]
 }

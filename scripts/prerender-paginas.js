@@ -25,10 +25,17 @@ function absoluta(siteUrl, valor) {
 }
 
 function seccionDe(post) {
-  const categoria = String((post && post.category) || '');
-  if (/gatos/i.test(categoria)) return 'gatos';
-  if (/perros/i.test(categoria)) return 'perros';
-  if (/otros/i.test(categoria)) return 'otros';
+  const categoria = String((post && post.category) || '').trim();
+  const tipo = String((post && post.type) || '').toLowerCase();
+  const cat = categoria.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (tipo === 'final_feliz' || /^finales? felices$|^adoptados?$/.test(cat)) return 'finalesFelices';
+  if (/^prensa$/.test(cat)) return 'prensa';
+  if (/^recuerdos?$/.test(cat)) return 'recuerdos';
+  if (/^eventos?$/.test(cat)) return 'eventos';
+  if (/^(otras historias|otros|historias?)$/.test(cat)) return 'historias';
+  if (/^gatos/.test(cat)) return 'gatos';
+  if (/^perros/.test(cat)) return 'perros';
+  if (/^otros/.test(cat)) return 'otros';
   return 'historias';
 }
 
@@ -78,10 +85,10 @@ const SECCIONES_META = {
   perros: { url: 'perros-en-adopcion/', nombre: 'Perros en adopcion' },
   otros: { url: 'otros-en-adopcion/', nombre: 'Otros en adopcion' },
   finalesFelices: { url: 'historias/finales-felices/', nombre: 'Finales felices' },
-  eventos: { url: 'historias/eventos/', nombre: 'Eventos' },
+  eventos: { url: 'historias/otros/', nombre: 'Otros' },
   recuerdos: { url: 'historias/recuerdos/', nombre: 'Recuerdos' },
   prensa: { url: 'historias/prensa/', nombre: 'Prensa' },
-  historias: { url: 'historias/eventos/', nombre: 'Eventos e historias' }
+  historias: { url: 'historias/otros/', nombre: 'Otros' }
 };
 
 // El breadcrumb debe enlazar a la sección real de la ficha, no siempre al
@@ -93,6 +100,7 @@ function seccionBreadcrumb(post) {
   if (/^prensa$/i.test(categoria)) return 'prensa';
   if (/^recuerdos?$/i.test(categoria)) return 'recuerdos';
   if (/^eventos?$/i.test(categoria)) return 'eventos';
+  if (/^(otras historias|otros|historias?)$/i.test(categoria)) return 'historias';
   return seccionDe(post);
 }
 
@@ -248,7 +256,7 @@ function generarHtml(post, pagina, shell, siteUrl, relacionadas) {
   );
   html = html.replace(
     '</body>',
-    '<script src="../js/post-template.js?v=44"></script>\n' +
+    '<script src="../js/post-template.js?v=45"></script>\n' +
     '<script>PostTemplate.initCarousels(document);</script>\n\n' +
     '</body>'
   );
@@ -284,7 +292,7 @@ function paginaRetirada(shell) {
         '<p class="lead">Esta publicación se retiró y ya no está disponible. Si llegaste desde un enlace antiguo, puedes volver al inicio o consultar las adopciones e historias actuales.</p>' +
         '<div class="actions">' +
           '<a class="btn btn-primary" href="../">Volver al inicio</a>' +
-          '<a class="btn btn-secondary" href="../historias/eventos/">Ver eventos</a>' +
+          '<a class="btn btn-secondary" href="../historias/otros/">Ver historias</a>' +
         '</div>' +
       '</div></header>' +
     '</article>';
@@ -303,7 +311,7 @@ function paginaRedirect(destino) {
     '  <meta name="robots" content="noindex,follow">\n' +
     '  <link rel="canonical" href="' + url + '">\n' +
     '  <meta http-equiv="refresh" content="0; url=' + url + '">\n' +
-    '  <link rel="stylesheet" href="../css/main.css?v=61">\n' +
+    '  <link rel="stylesheet" href="../css/main.css?v=63">\n' +
     '  <script>location.replace(' + json + ');</script>\n' +
     '</head>\n<body>\n' +
     '  <main id="contenido" class="section"><div class="container" style="max-width:720px">\n' +

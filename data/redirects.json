@@ -1,6 +1,556 @@
 {
-  "generatedAt": "2026-11-23T15:22:12.508Z",
+  "generatedAt": "2026-12-21T13:44:09.761Z",
   "source": "gas-canal",
   "status": "success",
-  "data": []
+  "data": [
+    {
+      "from": "https://gruponebak.net/animales/nico",
+      "to": "https://gruponebak.net/animales/nico-17103",
+      "status": 301,
+      "type": "animal",
+      "slug": "nico",
+      "currentSlug": "nico-17103",
+      "changedAt": "2026-12-17T15:33:31.025Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/choco",
+      "to": "https://gruponebak.net/animales/choco-17546",
+      "status": 301,
+      "type": "animal",
+      "slug": "choco",
+      "currentSlug": "choco-17546",
+      "changedAt": "2026-12-15T10:54:20.052Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/kenza",
+      "to": "https://gruponebak.net/animales/kenza-17893",
+      "status": 301,
+      "type": "animal",
+      "slug": "kenza",
+      "currentSlug": "kenza-17893",
+      "changedAt": "2026-12-15T11:03:02.272Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/nikito",
+      "to": "https://gruponebak.net/animales/nikito-17916",
+      "status": 301,
+      "type": "animal",
+      "slug": "nikito",
+      "currentSlug": "nikito-17916",
+      "changedAt": "2026-12-17T15:34:04.504Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/max-2",
+      "to": "https://gruponebak.net/animales/max-17961",
+      "status": 301,
+      "type": "animal",
+      "slug": "max-2",
+      "currentSlug": "max-17961",
+      "changedAt": "2026-12-16T11:43:52.485Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/linda-2",
+      "to": "https://gruponebak.net/animales/linda-18025",
+      "status": 301,
+      "type": "animal",
+      "slug": "linda-2",
+      "currentSlug": "linda-18025",
+      "changedAt": "2026-12-17T15:30:07.496Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/zipi",
+      "to": "https://gruponebak.net/animales/zipi-18050",
+      "status": 301,
+      "type": "animal",
+      "slug": "zipi",
+      "currentSlug": "zipi-18050",
+      "changedAt": "2026-12-17T15:42:00.568Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/virutas",
+      "to": "https://gruponebak.net/animales/virutas-18053",
+      "status": 301,
+      "type": "animal",
+      "slug": "virutas",
+      "currentSlug": "virutas-18053",
+      "changedAt": "2026-12-17T15:39:17.976Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/bombon",
+      "to": "https://gruponebak.net/animales/bombon-18076",
+      "status": 301,
+      "type": "animal",
+      "slug": "bombon",
+      "currentSlug": "bombon-18076",
+      "changedAt": "2026-12-17T15:22:49.204Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/vizca",
+      "to": "https://gruponebak.net/animales/vizca-18087",
+      "status": 301,
+      "type": "animal",
+      "slug": "vizca",
+      "currentSlug": "vizca-18087",
+      "changedAt": "2026-12-17T15:40:55.524Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/kuki",
+      "to": "https://gruponebak.net/animales/kuki-18096",
+      "status": 301,
+      "type": "animal",
+      "slug": "kuki",
+      "currentSlug": "kuki-18096",
+      "changedAt": "2026-12-17T15:29:06.123Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/canela",
+      "to": "https://gruponebak.net/animales/canela-18106",
+      "status": 301,
+      "type": "animal",
+      "slug": "canela",
+      "currentSlug": "canela-18106",
+      "changedAt": "2026-12-17T15:23:33.682Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/pastor",
+      "to": "https://gruponebak.net/animales/pastor-18114",
+      "status": 301,
+      "type": "animal",
+      "slug": "pastor",
+      "currentSlug": "pastor-18114",
+      "changedAt": "2026-12-17T15:36:02.046Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/kuti",
+      "to": "https://gruponebak.net/animales/kuti-18132",
+      "status": 301,
+      "type": "animal",
+      "slug": "kuti",
+      "currentSlug": "kuti-18132",
+      "changedAt": "2026-12-15T11:03:57.409Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/napoleon",
+      "to": "https://gruponebak.net/animales/napoleon-18152",
+      "status": 301,
+      "type": "animal",
+      "slug": "napoleon",
+      "currentSlug": "napoleon-18152",
+      "changedAt": "2026-12-17T15:33:23.053Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/rocky",
+      "to": "https://gruponebak.net/animales/rocky-18168",
+      "status": 301,
+      "type": "animal",
+      "slug": "rocky",
+      "currentSlug": "rocky-18168",
+      "changedAt": "2026-12-17T15:37:15.633Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/boss",
+      "to": "https://gruponebak.net/animales/boss-18174",
+      "status": 301,
+      "type": "animal",
+      "slug": "boss",
+      "currentSlug": "boss-18174",
+      "changedAt": "2026-12-17T15:23:08.897Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/caramelo",
+      "to": "https://gruponebak.net/animales/caramelo-18179",
+      "status": 301,
+      "type": "animal",
+      "slug": "caramelo",
+      "currentSlug": "caramelo-18179",
+      "changedAt": "2026-12-15T10:53:37.348Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/pan2",
+      "to": "https://gruponebak.net/animales/pan2-18225",
+      "status": 301,
+      "type": "animal",
+      "slug": "pan2",
+      "currentSlug": "pan2-18225",
+      "changedAt": "2026-12-17T15:35:19.464Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/flequi",
+      "to": "https://gruponebak.net/animales/flequi-18138",
+      "status": 301,
+      "type": "animal",
+      "slug": "flequi",
+      "currentSlug": "flequi-18138",
+      "changedAt": "2026-12-17T15:26:22.787Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/bully",
+      "to": "https://gruponebak.net/animales/bully-18169",
+      "status": 301,
+      "type": "animal",
+      "slug": "bully",
+      "currentSlug": "bully-18169",
+      "changedAt": "2026-12-17T15:23:18.490Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/tambor",
+      "to": "https://gruponebak.net/animales/tambor-18249",
+      "status": 301,
+      "type": "animal",
+      "slug": "tambor",
+      "currentSlug": "tambor-18249",
+      "changedAt": "2026-12-17T15:38:43.712Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/copito",
+      "to": "https://gruponebak.net/animales/copito-18250",
+      "status": 301,
+      "type": "animal",
+      "slug": "copito",
+      "currentSlug": "copito-18250",
+      "changedAt": "2026-12-15T10:55:19.196Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/elegancia",
+      "to": "https://gruponebak.net/animales/elegancia-18251",
+      "status": 301,
+      "type": "animal",
+      "slug": "elegancia",
+      "currentSlug": "elegancia-18251",
+      "changedAt": "2026-12-17T15:25:05.855Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/colorin",
+      "to": "https://gruponebak.net/animales/colorin-18256",
+      "status": 301,
+      "type": "animal",
+      "slug": "colorin",
+      "currentSlug": "colorin-18256",
+      "changedAt": "2026-12-17T15:24:14.237Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/escapi",
+      "to": "https://gruponebak.net/animales/escapi-18297",
+      "status": 301,
+      "type": "animal",
+      "slug": "escapi",
+      "currentSlug": "escapi-18297",
+      "changedAt": "2026-12-17T15:25:32.099Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/lur",
+      "to": "https://gruponebak.net/animales/lur-18305",
+      "status": 301,
+      "type": "animal",
+      "slug": "lur",
+      "currentSlug": "lur-18305",
+      "changedAt": "2026-12-17T15:31:36.593Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/oscar",
+      "to": "https://gruponebak.net/animales/oscar-18379",
+      "status": 301,
+      "type": "animal",
+      "slug": "oscar",
+      "currentSlug": "oscar-18379",
+      "changedAt": "2026-12-17T15:34:56.388Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/nacex",
+      "to": "https://gruponebak.net/animales/nacex-18421",
+      "status": 301,
+      "type": "animal",
+      "slug": "nacex",
+      "currentSlug": "nacex-18421",
+      "changedAt": "2026-12-17T15:33:00.771Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/nami",
+      "to": "https://gruponebak.net/animales/nami-18442",
+      "status": 301,
+      "type": "animal",
+      "slug": "nami",
+      "currentSlug": "nami-18442",
+      "changedAt": "2026-12-17T15:33:08.835Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/mimi-2",
+      "to": "https://gruponebak.net/animales/mimi-18448",
+      "status": 301,
+      "type": "animal",
+      "slug": "mimi-2",
+      "currentSlug": "mimi-18448",
+      "changedAt": "2026-12-17T15:32:22.831Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/erika",
+      "to": "https://gruponebak.net/animales/erika-18456",
+      "status": 301,
+      "type": "animal",
+      "slug": "erika",
+      "currentSlug": "erika-18456",
+      "changedAt": "2026-12-17T15:25:13.850Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/puma",
+      "to": "https://gruponebak.net/animales/puma-18478",
+      "status": 301,
+      "type": "animal",
+      "slug": "puma",
+      "currentSlug": "puma-18478",
+      "changedAt": "2026-12-17T15:37:10.874Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/alai",
+      "to": "https://gruponebak.net/animales/alai-18479",
+      "status": 301,
+      "type": "animal",
+      "slug": "alai",
+      "currentSlug": "alai-18479",
+      "changedAt": "2026-12-17T15:21:49.040Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/dracula",
+      "to": "https://gruponebak.net/animales/dracula-18487",
+      "status": 301,
+      "type": "animal",
+      "slug": "dracula",
+      "currentSlug": "dracula-18487",
+      "changedAt": "2026-12-17T15:24:36.967Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/simba",
+      "to": "https://gruponebak.net/animales/simba-18489",
+      "status": 301,
+      "type": "animal",
+      "slug": "simba",
+      "currentSlug": "simba-18489",
+      "changedAt": "2026-12-17T15:37:54.230Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/gris",
+      "to": "https://gruponebak.net/animales/gris-18494",
+      "status": 301,
+      "type": "animal",
+      "slug": "gris",
+      "currentSlug": "gris-18494",
+      "changedAt": "2026-12-17T15:26:47.764Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/kiwi",
+      "to": "https://gruponebak.net/animales/kiwi-18524",
+      "status": 301,
+      "type": "animal",
+      "slug": "kiwi",
+      "currentSlug": "kiwi-18524",
+      "changedAt": "2026-12-17T15:28:10.564Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/sua",
+      "to": "https://gruponebak.net/animales/sua-18526",
+      "status": 301,
+      "type": "animal",
+      "slug": "sua",
+      "currentSlug": "sua-18526",
+      "changedAt": "2026-12-17T15:38:20.317Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/ura",
+      "to": "https://gruponebak.net/animales/ura-18527",
+      "status": 301,
+      "type": "animal",
+      "slug": "ura",
+      "currentSlug": "ura-18527",
+      "changedAt": "2026-12-17T15:39:03.090Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/boris",
+      "to": "https://gruponebak.net/animales/boris-18547",
+      "status": 301,
+      "type": "animal",
+      "slug": "boris",
+      "currentSlug": "boris-18547",
+      "changedAt": "2026-12-15T10:51:21.671Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/katia",
+      "to": "https://gruponebak.net/animales/katia-18558",
+      "status": 301,
+      "type": "animal",
+      "slug": "katia",
+      "currentSlug": "katia-18558",
+      "changedAt": "2026-12-17T15:27:11.507Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/mastin",
+      "to": "https://gruponebak.net/animales/canelon-18571",
+      "status": 301,
+      "type": "animal",
+      "slug": "mastin",
+      "currentSlug": "canelon-18571",
+      "changedAt": "2026-12-14T23:12:27.122Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/canelon",
+      "to": "https://gruponebak.net/animales/canelon-18571",
+      "status": 301,
+      "type": "animal",
+      "slug": "canelon",
+      "currentSlug": "canelon-18571",
+      "changedAt": "2026-12-17T15:23:37.727Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/pelusa",
+      "to": "https://gruponebak.net/animales/pelusa-18613",
+      "status": 301,
+      "type": "animal",
+      "slug": "pelusa",
+      "currentSlug": "pelusa-18613",
+      "changedAt": "2026-12-17T15:36:30.197Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/ninfa",
+      "to": "https://gruponebak.net/animales/ninfa-18628",
+      "status": 301,
+      "type": "animal",
+      "slug": "ninfa",
+      "currentSlug": "ninfa-18628",
+      "changedAt": "2026-12-17T15:33:52.509Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/esperanza",
+      "to": "https://gruponebak.net/animales/esperanza-18661",
+      "status": 301,
+      "type": "animal",
+      "slug": "esperanza",
+      "currentSlug": "esperanza-18661",
+      "changedAt": "2026-12-17T15:25:38.340Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/ferran",
+      "to": "https://gruponebak.net/animales/ferran-18486",
+      "status": 301,
+      "type": "animal",
+      "slug": "ferran",
+      "currentSlug": "ferran-18486",
+      "changedAt": "2026-12-17T15:26:03.154Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/orixo",
+      "to": "https://gruponebak.net/animales/orixo-18136",
+      "status": 301,
+      "type": "animal",
+      "slug": "orixo",
+      "currentSlug": "orixo-18136",
+      "changedAt": "2026-12-17T15:34:35.507Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/sol",
+      "to": "https://gruponebak.net/animales/sol-18542",
+      "status": 301,
+      "type": "animal",
+      "slug": "sol",
+      "currentSlug": "sol-18542",
+      "changedAt": "2026-12-17T15:38:17.985Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/swimming",
+      "to": "https://gruponebak.net/animales/swimming-18556",
+      "status": 301,
+      "type": "animal",
+      "slug": "swimming",
+      "currentSlug": "swimming-18556",
+      "changedAt": "2026-12-17T15:38:41.731Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/pool",
+      "to": "https://gruponebak.net/animales/pool-18557",
+      "status": 301,
+      "type": "animal",
+      "slug": "pool",
+      "currentSlug": "pool-18557",
+      "changedAt": "2026-12-17T15:36:50.942Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/lunnys",
+      "to": "https://gruponebak.net/animales/lunnys-18538",
+      "status": 301,
+      "type": "animal",
+      "slug": "lunnys",
+      "currentSlug": "lunnys-18538",
+      "changedAt": "2026-12-17T15:31:12.149Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/ben",
+      "to": "https://gruponebak.net/animales/ben-18576",
+      "status": 301,
+      "type": "animal",
+      "slug": "ben",
+      "currentSlug": "ben-18576",
+      "changedAt": "2026-12-17T15:22:22.613Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/princesa",
+      "to": "https://gruponebak.net/animales/princesa-18582",
+      "status": 301,
+      "type": "animal",
+      "slug": "princesa",
+      "currentSlug": "princesa-18582",
+      "changedAt": "2026-12-17T15:36:52.807Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/oto",
+      "to": "https://gruponebak.net/animales/oto-18646",
+      "status": 301,
+      "type": "animal",
+      "slug": "oto",
+      "currentSlug": "oto-18646",
+      "changedAt": "2026-12-17T15:35:16.929Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/aitanita",
+      "to": "https://gruponebak.net/animales/aitanita-18658",
+      "status": 301,
+      "type": "animal",
+      "slug": "aitanita",
+      "currentSlug": "aitanita-18658",
+      "changedAt": "2026-12-17T15:20:23.619Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/sofi",
+      "to": "https://gruponebak.net/animales/sofi-18673",
+      "status": 301,
+      "type": "animal",
+      "slug": "sofi",
+      "currentSlug": "sofi-18673",
+      "changedAt": "2026-12-17T15:37:56.680Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/j-p",
+      "to": "https://gruponebak.net/animales/j-p-18689",
+      "status": 301,
+      "type": "animal",
+      "slug": "j-p",
+      "currentSlug": "j-p-18689",
+      "changedAt": "2026-12-17T15:27:14.375Z"
+    },
+    {
+      "from": "https://gruponebak.net/animales/felix",
+      "to": "https://gruponebak.net/animales/felix-18502",
+      "status": 301,
+      "type": "animal",
+      "slug": "felix",
+      "currentSlug": "felix-18502",
+      "changedAt": "2026-12-15T11:01:15.253Z"
+    },
+    {
+      "from": "https://gruponebak.net/historias/asi-vivimos-nuestra-primera-pop-up-de-adopciones",
+      "to": "https://gruponebak.net/historias/primera-pop-up-de-adopciones",
+      "status": 301,
+      "type": "recuerdo",
+      "slug": "asi-vivimos-nuestra-primera-pop-up-de-adopciones",
+      "currentSlug": "primera-pop-up-de-adopciones",
+      "changedAt": "2026-12-21T12:03:45.010Z"
+    }
+  ]
 }

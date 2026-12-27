@@ -7,8 +7,9 @@
  *      y, si coincide, se muestra SOLO el formulario del documento de la fase.
  *   3. El documento se descarga desde el enlace, se firma y se sube con un
  *      segundo reCAPTCHA (también se puede subir un archivo firmado a mano).
- *      «Editar y firmar online» abre el editor de PDF de la fase: el genérico
- *      para curso y el interactivo de compromiso (compromiso-voluntariado.js).
+ *      «Editar y firmar online» abre el editor interactivo de la fase: el
+ *      manual de formación (formacion-voluntariado.js) para curso y el
+ *      compromiso (compromiso-voluntariado.js) para compromiso.
  *
  * Contrato con el Web App de Apps Script:
  *   GET  alta-voluntariado-estado?t=...            -> existe, fase, estado
@@ -38,7 +39,6 @@
   var token = '';
   var datos = null;
   var dniVerificado = '';
-  var documentoCache = null;
   var recaptcha = { cargando: null, widget: null, usado: false, pendiente: null, timer: null };
 
   function porId(id) { return document.getElementById(id); }
@@ -139,38 +139,6 @@
     return fase === 'compromiso' ? 'Documento de compromiso' : 'Documento de curso';
   }
 
-  // Extrae el ID de un enlace de archivo de Drive. Sirve para saber si el
-  // documento de la fase se puede pedir al Web App y editar en el navegador.
-  function driveIdDocumento(url) {
-    var u = String(url || '');
-    var m = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i);
-    if (m) return m[1];
-    m = u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]+)/i);
-    return m ? m[1] : '';
-  }
-
-  function base64ABytes(b64) {
-    var bin = window.atob(String(b64 || ''));
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return bytes;
-  }
-
-  // El PDF de la fase se pide una sola vez al Web App (base64) y se reutiliza
-  // mientras dure la página. Evita descargarlo y volver a subirlo a mano.
-  function cargarDocumentoFase() {
-    if (documentoCache) return Promise.resolve(documentoCache);
-    return pedir('alta-voluntariado-documento', { t: token, dni: dniVerificado }).then(function (d) {
-      var bytes = base64ABytes(d && d.archivo_base64);
-      if (!bytes.length) throw new Error('No se pudo cargar el documento de esta fase.');
-      documentoCache = bytes;
-      return bytes;
-    }).catch(function (err) {
-      if (err && (err.code === 403 || err.code === 404 || err.code === 409 || err.code === 410)) throw err;
-      throw new Error('No se pudo preparar el documento para editarlo. Descárgalo, fírmalo y súbelo desde el formulario.');
-    });
-  }
-
   function pintarProgreso(paso) {
     var items = document.querySelectorAll('#altaProgreso .alta-progress-step');
     for (var i = 0; i < items.length; i++) {
@@ -199,13 +167,10 @@
         descarga.textContent = fase === 'compromiso' ? 'Abrir documento de compromiso' : 'Descargar documento de curso';
       }
       if (titulo) titulo.textContent = fase === 'compromiso' ? 'Documento de compromiso' : 'Documento de curso';
-      // El compromiso se rellena con su editor interactivo, que no necesita
-      // el PDF de Drive. El curso mantiene el editor genérico sobre el PDF.
-      var editable = fase === 'compromiso' || !!driveIdDocumento(url);
-      if (editar) editar.hidden = !editable;
-      if (nota) nota.textContent = editable
-        ? 'Descárgalo y fírmalo, o edítalo aquí mismo y envíalo sin salir.'
-        : 'Descárgalo, fírmalo y súbelo aquí.';
+      // El manual y el compromiso se rellenan con sus editores interactivos,
+      // que no necesitan el PDF de Drive.
+      if (editar) editar.hidden = false;
+      if (nota) nota.textContent = 'Descárgalo y fírmalo, o edítalo aquí mismo y envíalo sin salir.';
       wrap.hidden = false;
       sinDoc.hidden = true;
     } else {
@@ -220,19 +185,19 @@
   function abrirEditor() {
     if (!datos) return;
     var fase = datos.fase === 'compromiso' ? 'compromiso' : 'curso';
-    if (fase === 'compromiso') {
-      abrirCompromiso();
+    if (fase === 'compromiso') abrirCompromiso();
+    else abrirFormacion();
+  }
+
+  function abrirFormacion() {
+    errorEn('altaArchivoError', '');
+    if (!window.NebakFormacionEditor) {
+      errorEn('altaArchivoError', 'No se pudo abrir el editor del manual. Recarga la página e inténtalo de nuevo.');
       return;
     }
-    if (!window.NebakPdfEditor) return;
-    var url = String(datos.documento_pdf_url || '');
-    if (!driveIdDocumento(url)) return;
-    errorEn('altaArchivoError', '');
-    window.NebakPdfEditor.open({
-      loader: cargarDocumentoFase,
-      downloadUrl: url,
-      title: nombreFase(fase),
-      filename: 'documento-' + fase + '-firmado.pdf',
+    window.NebakFormacionEditor.open({
+      nombre: datos.nombre || '',
+      volverA: porId('altaEditar'),
       onSubmit: function (file) { return subirArchivo(file); }
     });
   }
@@ -410,7 +375,6 @@
     var boton = porId('altaDniBtn');
     var valor = input ? input.value : '';
     errorEn('altaDniError', '');
-    documentoCache = null;
     if (!valor.trim()) { errorEn('altaDniError', 'Introduce tu DNI/NIE.'); return; }
     if (!validarDni(valor)) { errorEn('altaDniError', 'El DNI/NIE no tiene un formato válido.'); return; }
 

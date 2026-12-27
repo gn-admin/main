@@ -69,7 +69,7 @@
   // Mismo criterio de tipos que la pantalla de historias (blog-render-index.js):
   // la home muestra eventos, recuerdos y prensa (como la entrevista de
   // Cadena SER), nunca finales felices ni fichas de animales.
-  function storyType(post) {
+  function storyKind(post) {
     var c = weight(post && post.category);
     var ty = weight(post && post.type);
     var t = weight((post && post.title) || '');
@@ -79,13 +79,19 @@
     if (/prensa|entrevista|periodic|noticia|radio/.test(c)) return 'prensa';
     if (/d\.e\.p|fallec|recuerdo|memoria/.test(c)) return 'memory';
     if (/adoptad|final feliz|adopcion/.test(c)) return 'adopted';
-    if (/historia/.test(c)) return 'memory';
+    if (/historia/.test(c)) return 'other';
     if (ty === 'recuerdo') return 'memory';
     if (/evento|jornada|campan/.test(t)) return 'evento';
     if (/d\.e\.p|fallec|recuerdo/.test(t)) return 'memory';
     if (/adoptad|final feliz|adopcion/.test(t)) return 'adopted';
     if (/prensa|entrevista|radio/.test(t)) return 'prensa';
-    return 'memory';
+    return 'other';
+  }
+
+  // Categoría pública de Historias: eventos y otras historias van a «Otros».
+  function storyType(post) {
+    var kind = storyKind(post);
+    return kind === 'evento' ? 'other' : kind;
   }
 
   function esFichaAnimal(post) {
@@ -101,7 +107,7 @@
 
   var MAX_HOME_STORIES = 4;
   var HOME_STORY_KEYS = ['evento', 'memory', 'prensa'];
-  var HOME_STORY_LABELS = { evento: 'Evento', memory: 'Recuerdo', prensa: 'Prensa' };
+  var HOME_STORY_LABELS = { evento: 'Evento', memory: 'Recuerdo', prensa: 'Prensa', other: 'Historia', adopted: 'Final feliz' };
 
   function sortByRecent(list) {
     return (list || []).slice().sort(function (a, b) {
@@ -134,11 +140,11 @@
     var limit = max > 0 ? max : MAX_HOME_STORIES;
     var pool = uniquePosts(posts).filter(function (p) {
       if (esFichaAnimal(p)) return false;
-      return HOME_STORY_KEYS.indexOf(storyType(p)) !== -1;
+      return HOME_STORY_KEYS.indexOf(storyKind(p)) !== -1;
     });
     var buckets = {};
     HOME_STORY_KEYS.forEach(function (key) {
-      buckets[key] = sortStoriesBest(pool.filter(function (p) { return storyType(p) === key; }));
+      buckets[key] = sortStoriesBest(pool.filter(function (p) { return storyKind(p) === key; }));
     });
     var picked = [];
     var seen = {};
@@ -165,7 +171,7 @@
   }
 
   function homeStoryCardHTML(p) {
-    var type = storyType(p);
+    var type = storyKind(p);
     var url = fichaUrl(p);
     var img = imgOf(p);
     var alt = altOf(p);
