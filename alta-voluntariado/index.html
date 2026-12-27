@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#338627">
-  <link rel="stylesheet" href="../css/main.css?v=61">
+  <link rel="stylesheet" href="../css/main.css?v=63">
   <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com https://www.google.com; worker-src 'self' blob:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none';">
 </head>
@@ -88,7 +88,7 @@
           <div class="alta-field">
             <label for="altaArchivo">Documento firmado (PDF o imagen, máx. 5 MB)</label>
             <label class="alta-drop" for="altaArchivo">
-              <span class="alta-drop-icon" aria-hidden="true">ï¼‹</span>
+              <span class="alta-drop-icon" aria-hidden="true">＋</span>
               <span class="alta-drop-text"><strong>Selecciona el documento firmado</strong><small>PDF, JPG, PNG o WebP · máximo 5 MB</small></span>
               <input id="altaArchivo" name="archivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
             </label>
@@ -102,7 +102,7 @@
         </form>
       </div>
 
-      <div id="altaOk" class="alta-card alta-card--ok" role="status" aria-live="polite" hidden>
+      <div id="altaOk" class="alta-card alta-card--ok" role="status" aria-live="polite" tabindex="-1" hidden>
         <span class="alta-ok-mark" aria-hidden="true">✓</span>
         <h2 id="altaOkTitulo">Documento recibido</h2>
         <p id="altaOkTexto"></p>
@@ -147,7 +147,7 @@
     <div class="pdfed-group">
       <button id="pdfEdZoomOut" class="pdfed-tb" type="button" title="Alejar">−</button>
       <span id="pdfEdZoomLbl" class="pdfed-zoom">100%</span>
-      <button id="pdfEdZoomIn" class="pdfed-tb" type="button" title="Acercar">ï¼‹</button>
+      <button id="pdfEdZoomIn" class="pdfed-tb" type="button" title="Acercar">＋</button>
       <button id="pdfEdZoomFit" class="pdfed-tb" type="button" title="Ajustar al ancho">Ajustar</button>
     </div>
     <div id="pdfEdSel" class="pdfed-group pdfed-sel">
@@ -184,7 +184,8 @@
 
 <script src="../js/data-source.js?v=8"></script>
 <script src="../js/editor-pdf.js?v=3"></script>
-<script src="../js/alta-voluntariado.js?v=6"></script>
+<script src="../js/compromiso-voluntariado.js?v=3"></script>
+<script src="../js/alta-voluntariado.js?v=8"></script>
 <script src="../js/tema-config.js?v=1"></script>
 <script src="../js/navidad.js?v=6"></script>
 </body>

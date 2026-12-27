@@ -5,8 +5,10 @@
  *   1. El enlace se comprueba al cargar (alta-voluntariado-estado).
  *   2. Siempre se pide primero el DNI/NIE. Al enviar se valida con reCAPTCHA
  *      y, si coincide, se muestra SOLO el formulario del documento de la fase.
- *   3. El documento se descarga desde el enlace de la fase, se firma y se sube
- *      con un segundo reCAPTCHA.
+ *   3. El documento se descarga desde el enlace, se firma y se sube con un
+ *      segundo reCAPTCHA (también se puede subir un archivo firmado a mano).
+ *      «Editar y firmar online» abre el editor de PDF de la fase: el genérico
+ *      para curso y el interactivo de compromiso (compromiso-voluntariado.js).
  *
  * Contrato con el Web App de Apps Script:
  *   GET  alta-voluntariado-estado?t=...            -> existe, fase, estado
@@ -197,7 +199,9 @@
         descarga.textContent = fase === 'compromiso' ? 'Abrir documento de compromiso' : 'Descargar documento de curso';
       }
       if (titulo) titulo.textContent = fase === 'compromiso' ? 'Documento de compromiso' : 'Documento de curso';
-      var editable = !!driveIdDocumento(url);
+      // El compromiso se rellena con su editor interactivo, que no necesita
+      // el PDF de Drive. El curso mantiene el editor genérico sobre el PDF.
+      var editable = fase === 'compromiso' || !!driveIdDocumento(url);
       if (editar) editar.hidden = !editable;
       if (nota) nota.textContent = editable
         ? 'Descárgalo y fírmalo, o edítalo aquí mismo y envíalo sin salir.'
@@ -214,16 +218,36 @@
   }
 
   function abrirEditor() {
-    if (!datos || !window.NebakPdfEditor) return;
+    if (!datos) return;
+    var fase = datos.fase === 'compromiso' ? 'compromiso' : 'curso';
+    if (fase === 'compromiso') {
+      abrirCompromiso();
+      return;
+    }
+    if (!window.NebakPdfEditor) return;
     var url = String(datos.documento_pdf_url || '');
     if (!driveIdDocumento(url)) return;
-    var fase = datos.fase === 'compromiso' ? 'compromiso' : 'curso';
     errorEn('altaArchivoError', '');
     window.NebakPdfEditor.open({
       loader: cargarDocumentoFase,
       downloadUrl: url,
       title: nombreFase(fase),
       filename: 'documento-' + fase + '-firmado.pdf',
+      onSubmit: function (file) { return subirArchivo(file); }
+    });
+  }
+
+  function abrirCompromiso() {
+    errorEn('altaArchivoError', '');
+    if (!window.NebakCompromisoEditor) {
+      errorEn('altaArchivoError', 'No se pudo abrir el editor del compromiso. Recarga la página e inténtalo de nuevo.');
+      return;
+    }
+    window.NebakCompromisoEditor.open({
+      nombre: datos.nombre || '',
+      dni: dniVerificado || datos.dni || '',
+      direccion: datos.direccion_postal || '',
+      volverA: porId('altaEditar'),
       onSubmit: function (file) { return subirArchivo(file); }
     });
   }
@@ -235,6 +259,17 @@
     texto('altaOkTitulo', titulo);
     texto('altaOkTexto', mensaje);
     if (completo) pintarProgreso(3);
+    // Se acerca y recibe el foco cuando el editor ya se ha cerrado y la página
+    // vuelve a estar activa (si viene de ahí); en móvil puede quedar fuera de vista.
+    var ok = porId('altaOk');
+    if (ok) {
+      setTimeout(function () {
+        if (typeof ok.scrollIntoView === 'function') ok.scrollIntoView({ block: 'center' });
+        if (typeof ok.focus === 'function') {
+          try { ok.focus({ preventScroll: true }); } catch (e) { ok.focus(); }
+        }
+      }, 0);
+    }
   }
 
   function pintarEstado(d) {
