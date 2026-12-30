@@ -137,7 +137,7 @@
             <div class="point"><strong>Protocolo</strong><span>Adopción responsable con acompañamiento y seguimiento</span></div>
           </div>
           <div class="actions">
-            <a class="btn btn-primary" href="#animales-en-adopcion" data-adoption-open>Ver animales en adopción</a>
+            <a class="btn btn-primary" href="#animales-en-adopcion">Ver animales en adopción</a>
             <a class="btn btn-secondary" href="acoge/">Quiero acoger</a>
             <a class="btn btn-secondary" href="#eventos-e-historias">Ver eventos e historias</a>
           </div>
@@ -364,6 +364,55 @@
       <span>Hecho con cariño por los animales</span>
     </div>
   </footer>
+  <!-- Selector de adopción: especie -> origen -->
+  <div class="form-modal adoption-picker" id="adoptionPicker" aria-hidden="true">
+    <div class="form-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="adoptionPickerTitle">
+      <div class="form-modal-header">
+        <div class="form-modal-header-copy">
+          <p class="eyebrow" id="adoptionPickerKicker">Adopción</p>
+          <h2 id="adoptionPickerTitle">¿Qué animales quieres ver?</h2>
+        </div>
+        <button type="button" class="form-modal-close" data-picker-close aria-label="Cerrar selector"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="form-modal-body">
+        <div class="picker-step" data-picker-step="species">
+          <p class="form-modal-intro">Elige una especie; después podrás acotar por origen.</p>
+          <div class="picker-options picker-options--species">
+            <button type="button" class="picker-option" data-picker-species="gatos">
+              <span class="picker-option-title">Gatos</span>
+              <span class="picker-option-desc">Gatetes y colonias felinas</span>
+            </button>
+            <button type="button" class="picker-option" data-picker-species="perros">
+              <span class="picker-option-title">Perros</span>
+              <span class="picker-option-desc">Perros que buscan hogar</span>
+            </button>
+            <button type="button" class="picker-option" data-picker-species="otros">
+              <span class="picker-option-title">Otros</span>
+              <span class="picker-option-desc">Conejos, cobayas y más</span>
+            </button>
+          </div>
+        </div>
+        <div class="picker-step" data-picker-step="origin" hidden>
+          <p class="form-modal-intro">Puedes elegir los <strong data-picker-species-label>gatos</strong> propios de Nebak, los que llegan del ayuntamiento o verlos todos.</p>
+          <div class="picker-options">
+            <button type="button" class="picker-option" data-picker-origin="nebak">
+              <span class="picker-option-title">Propios</span>
+              <span class="picker-option-desc">Animales que gestiona directamente la asociación</span>
+            </button>
+            <button type="button" class="picker-option" data-picker-origin="ayuntamiento">
+              <span class="picker-option-title">Ayuntamiento</span>
+              <span class="picker-option-desc">Animales procedentes del servicio municipal</span>
+            </button>
+            <button type="button" class="picker-option" data-picker-origin="todos">
+              <span class="picker-option-title">Todos</span>
+              <span class="picker-option-desc">Todo el listado, sin filtrar por origen</span>
+            </button>
+          </div>
+          <p class="picker-back"><button type="button" data-picker-back>← Cambiar de especie</button></p>
+        </div>
+      </div>
+    </div>
+  </div>
   <!-- Selector de categoría de historias (inicio) -->
   <div class="form-modal stories-picker" id="storiesPicker" aria-hidden="true">
     <div class="form-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="storiesPickerTitle">

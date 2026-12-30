@@ -2,6 +2,10 @@
 
 Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
+## 2026-12-30
+
+- Inicio · Adopción: se restaura el modal `#adoptionPicker` en portada (se había retirado en la auditoría del 24 dic). El CTA «Ver animales en adopción» del hero mantiene el desplazamiento al carrusel; los botones «Ver gatos/perros/otros en adopción» abren el paso de origen (`Propios`, `Ayuntamiento` o `Todos`) y navegan con `?origen=nebak|ayuntamiento` (o sin parámetro con `Todos`). El modal conserva la vuelta a la selección de especie, el cierre por Escape/fondo y la atracción de foco.
+
 ## 2026-12-27
 
 - Alta de voluntariado · Curso: el editor genérico de PDF se sustituye por el Manual de Formación Inicial interactivo (`js/formacion-voluntariado.js`, `NebakFormacionEditor`): a la izquierda las 13 páginas A4 del manual (portada, índice, 11 secciones y glosario) y a la derecha el formulario. La portada (nombre, fecha y firma dibujada) es obligatoria para activar «Descargar PDF» y «Enviar documento firmado»; nombre y fecha se precargan. Cada página admite notas opcionales y las páginas 7, 8 y 9 checklists, que se reflejan al instante en el documento y se imprimen en el PDF; pulsar un hueco o una casilla del documento lleva a su campo. El PDF se genera con html2canvas + jsPDF (13 páginas, ~2,1 MB) y se envía con `alta-voluntariado-subir-documento` (`tipo: formacion`) y su reCAPTCHA. «Editar y firmar online» queda visible en la fase de curso aunque el enlace sea una carpeta de Drive (el manual ya no depende del PDF de Drive). Se retiran `editor-pdf.js` y el bloque `#pdfEd` de `alta-voluntariado/index.html` (siguen en `firma-contrato/`). Estilos nuevos `.formed-*` en `css/main.css`. El recorrido de Playwright (`tests/voluntariado-playwright.js`) cubre compromiso y curso, incluida la descarga. Versiones: `main.css?v=65`, `formacion-voluntariado.js?v=1`, `alta-voluntariado.js?v=10`.
