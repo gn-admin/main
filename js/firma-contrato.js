@@ -896,13 +896,14 @@
         mime_type: file.type || '',
         nombre_archivo: file.name,
         terminos_aceptados: true
+      }).then(function () {
+        ultimoFirmado = {
+          base64: base64,
+          nombre: file.name || 'contrato-firmado',
+          mime: file.type || mimePorNombre(file.name)
+        };
       });
     }).then(function () {
-      ultimoFirmado = {
-        base64: base64,
-        nombre: file.name || 'contrato-firmado',
-        mime: file.type || mimePorNombre(file.name)
-      };
       mostrarOk('Contrato firmado', 'Hemos guardado tu contrato firmado. Puedes descargar tu copia aquí; también te la enviamos por email.');
     }).catch(function (err) {
       errorEn('fcManualError', respuestaError(err));
