@@ -4,6 +4,7 @@ Historial resumido del proyecto. Ordenado de mas reciente a mas antiguo.
 
 ## 2026-12-30
 
+- Firma de contrato · Descarga del contrato firmado: al terminar la firma (editor online o archivo subido) la tarjeta final muestra el botón «Descargar contrato firmado» con el mismo archivo enviado. El correo de confirmación adjunta el PDF firmado cuando el documento es PDF (las fotos de papel no se adjuntan). Versión: `firma-contrato.js?v=5`.
 - Inicio · Adopción: se restaura el modal `#adoptionPicker` en portada (se había retirado en la auditoría del 24 dic). El CTA «Ver animales en adopción» del hero mantiene el desplazamiento al carrusel; los botones «Ver gatos/perros/otros en adopción» abren el paso de origen (`Propios`, `Ayuntamiento` o `Todos`) y navegan con `?origen=nebak|ayuntamiento` (o sin parámetro con `Todos`). El modal conserva la vuelta a la selección de especie, el cierre por Escape/fondo y la atracción de foco.
 
 ## 2026-12-27

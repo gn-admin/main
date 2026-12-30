@@ -41,6 +41,7 @@
   var contrato = null;
   var modeloContrato = null;
   var tutorFirma = '';
+  var ultimoFirmado = null;
   var pdfCache = null;
   var assets = null;
   var recaptcha = { cargando: null, widget: null, usado: false, pendiente: null, timer: null };
@@ -347,8 +348,8 @@
     });
   }
 
-  function descargarBytes(bytes, nombre) {
-    var blob = new Blob([bytes], { type: 'application/pdf' });
+  function descargarBytes(bytes, nombre, mime) {
+    var blob = new Blob([bytes], { type: mime || 'application/pdf' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -620,8 +621,18 @@
     ocultar('fcOk', false);
     texto('fcOkTitulo', titulo);
     texto('fcOkTexto', mensaje);
+    ocultar('fcDescargarFirmado', !ultimoFirmado);
     texto('fcEstado', 'Firmado');
     pintarProgreso(4);
+  }
+
+  function mimePorNombre(nombre) {
+    var n = String(nombre || '').toLowerCase();
+    if (n.slice(-4) === '.pdf') return 'application/pdf';
+    if (n.slice(-4) === '.png') return 'image/png';
+    if (n.slice(-4) === '.webp') return 'image/webp';
+    if (n.slice(-4) === '.jpg' || n.slice(-5) === '.jpeg') return 'image/jpeg';
+    return 'application/pdf';
   }
 
   function alValidarDni(ev) {
@@ -852,9 +863,15 @@
         nombre_archivo: file.name,
         f2_firma: datos.f2Firma,
         terminos_aceptados: true
+      }).then(function () {
+        ultimoFirmado = {
+          base64: datos.base64,
+          nombre: file.name || nombrePdf(),
+          mime: 'application/pdf'
+        };
       });
     }).then(function () {
-      mostrarOk('Contrato firmado', 'Hemos guardado tu contrato firmado. El equipo de la asociación ya puede consultarlo.');
+      mostrarOk('Contrato firmado', 'Hemos guardado tu contrato firmado. Puedes descargar tu copia aquí; también te la enviamos por email.');
     });
   }
 
@@ -881,7 +898,12 @@
         terminos_aceptados: true
       });
     }).then(function () {
-      mostrarOk('Contrato firmado', 'Hemos guardado tu contrato firmado. El equipo de la asociación ya puede consultarlo.');
+      ultimoFirmado = {
+        base64: base64,
+        nombre: file.name || 'contrato-firmado',
+        mime: file.type || mimePorNombre(file.name)
+      };
+      mostrarOk('Contrato firmado', 'Hemos guardado tu contrato firmado. Puedes descargar tu copia aquí; también te la enviamos por email.');
     }).catch(function (err) {
       errorEn('fcManualError', respuestaError(err));
     }).then(function () {
@@ -953,6 +975,11 @@
     if (archivo) archivo.addEventListener('change', actualizarArchivo);
     var descargar = porId('fcDescargar');
     if (descargar) descargar.addEventListener('click', alDescargar);
+    var descargarFirmado = porId('fcDescargarFirmado');
+    if (descargarFirmado) descargarFirmado.addEventListener('click', function () {
+      if (!ultimoFirmado) return;
+      descargarBytes(base64ABytes(ultimoFirmado.base64), ultimoFirmado.nombre, ultimoFirmado.mime);
+    });
     var editar = porId('fcEditar');
     if (editar) editar.addEventListener('click', abrirEditor);
     var tutorLimpiar = porId('fcTutorLimpiar');
